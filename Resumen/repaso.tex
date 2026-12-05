@@ -1,0 +1,1340 @@
+\documentclass[11pt,a4paper]{article}
+\input{preambulo.tex}
+\hypersetup{pdftitle={Computabilidad y Complejidad. Definiciones y propiedades},
+  pdfsubject={Repaso de las nueve unidades},pdflang={es},bookmarksdepth=2}
+\setcounter{tocdepth}{1}
+\setlength{\parskip}{4pt plus 1pt}
+\newcommand{\concepto}[1]{\par\noindent\textbf{#1.}\enspace\ignorespaces}
+\pagestyle{myheadings}
+\markright{Computabilidad y Complejidad}
+\begin{document}
+\thispagestyle{plain}
+{\LARGE\bfseries Computabilidad y Complejidad\par}
+{\large Definiciones y propiedades de las nueve unidades\par}
+\smallskip
+\begingroup
+\setlength{\parskip}{0pt}
+\tableofcontents
+\endgroup
+
+\section{Problemas computacionales, lógica y conjuntos}
+\markright{Unidad 1\enspace $\cdot$\enspace Problemas computacionales, lógica y conjuntos}
+
+La especificación de un problema fija qué entradas son válidas y qué resultado se admite para cada una. La lógica expresa esas condiciones. Los conjuntos permiten reunir todas las instancias que las satisfacen.
+
+\subsection{Especificación y verdad lógica}
+
+\concepto{Problema, instancia y algoritmo} Un problema determina un conjunto de instancias admisibles $\mathcal I$ y, para cada $x\in\mathcal I$, un conjunto de soluciones $\operatorname{Sol}(x)$. Un algoritmo resuelve el problema si termina para cada $x\in\mathcal I$ y entrega un elemento de $\operatorname{Sol}(x)$. En un problema de decisión, la salida indica si la instancia cumple una condición. Una vez codificadas las entradas, las instancias afirmativas forman un lenguaje.
+
+\concepto{Proposición y valuación} Una \emph{proposición} es un enunciado declarativo al que le corresponde un
+valor de verdad, verdadero (\(\mathrm{V}\)) o falso (\(\mathrm{F}\)).
+Una \emph{valuación} asigna uno de esos dos valores a cada variable
+proposicional de una fórmula. Su tabla de verdad muestra el resultado
+para cada asignación posible.
+
+\concepto{Conectivos} $\neg p$ invierte el valor de $p$. Una conjunción $p\land q$ exige que ambas fórmulas sean verdaderas y una disyunción $p\lor q$ exige al menos una. El condicional $p\to q$ es falso precisamente cuando $p$ es verdadero y $q$ falso. El bicondicional $p\leftrightarrow q$ exige que coincidan ambos valores.
+
+\concepto{Tautología, contradicción y consecuencia} Una tautología es verdadera en toda valuación y una contradicción es falsa en toda valuación. Las premisas implican lógicamente una conclusión si toda valuación que hace verdaderas las premisas hace verdadera también la conclusión. Dos fórmulas son lógicamente equivalentes si coinciden en toda valuación.
+
+\concepto{Recíproca, contrarrecíproca y bicondicional} La \emph{recíproca} de \(p\to q\) es \(q\to p\). La
+\emph{contrarrecíproca}, también llamada \emph{contrapositiva}, es
+\(\neg q\to\neg p\). Se cumplen
+\begin{align*}
+  (p\to q)&\Leftrightarrow(\neg q\to\neg p),\\
+  (p\leftrightarrow q)&\Leftrightarrow
+    \bigl((p\to q)\land(q\to p)\bigr).
+\end{align*}
+La recíproca y el condicional pueden tomar valores distintos.
+
+\concepto{Leyes de los conectivos} Para fórmulas $p,q,r$, el símbolo $\Leftrightarrow$ indica equivalencia en toda valuación.
+
+\begingroup
+\renewcommand{\arraystretch}{1.20}
+\begin{center}
+  \begin{tabular}{@{}ll@{}}
+    \toprule
+    Ley & Equivalencias \\
+    \midrule
+    Doble negación & \(\neg\neg p\Leftrightarrow p\) \\
+    Conmutatividad & \(p\lor q\Leftrightarrow q\lor p\) \\
+                   & \(p\land q\Leftrightarrow q\land p\) \\
+                   & \((p\leftrightarrow q)\Leftrightarrow(q\leftrightarrow p)\) \\
+    Asociatividad & \((p\lor q)\lor r\Leftrightarrow p\lor(q\lor r)\) \\
+                  & \((p\land q)\land r\Leftrightarrow p\land(q\land r)\) \\
+    Distributividad & \(p\lor(q\land r)\Leftrightarrow(p\lor q)\land(p\lor r)\) \\
+                    & \(p\land(q\lor r)\Leftrightarrow(p\land q)\lor(p\land r)\) \\
+    Idempotencia & \(p\lor p\Leftrightarrow p\) \\
+                  & \(p\land p\Leftrightarrow p\) \\
+    Leyes de De Morgan & \(\neg(p\lor q)\Leftrightarrow\neg p\land\neg q\) \\
+                        & \(\neg(p\land q)\Leftrightarrow\neg p\lor\neg q\) \\
+    \bottomrule
+  \end{tabular}
+\end{center}
+\endgroup
+
+\concepto{Inferencia} De $p$ y $p\to q$ se infiere $q$ por \emph{modus ponens}. De $\neg q$ y $p\to q$ se infiere $\neg p$ por \emph{modus tollens}. Si además de $p\to q$ se conoce $q\to r$, se obtiene $p\to r$. Negar el condicional equivale a afirmar $p\land\neg q$.
+
+\subsection{Cuantificación y operaciones con conjuntos}
+
+\concepto{Predicado y alcance} Un predicado $P(x)$ expresa una condición sobre una variable en un dominio $D$. El cuantificador liga las apariciones de $x$ dentro de su alcance. En $\forall x\in D\,P(x)$ deben satisfacer la condición todos los elementos de $D$. En $\exists x\in D\,P(x)$ basta un testigo. Si $D$ es vacío, la primera afirmación es verdadera y la segunda es falsa.
+
+\concepto{Negación de una proposición cuantificada} Para un mismo dominio \(D\),
+\begin{align*}
+  \neg\bigl(\forall x\in D\,P(x)\bigr)
+    &\Leftrightarrow \exists x\in D\,\neg P(x),\\
+  \neg\bigl(\exists x\in D\,P(x)\bigr)
+    &\Leftrightarrow \forall x\in D\,\neg P(x).
+\end{align*}
+
+\concepto{Orden de cuantificación} En $\forall x\,\exists y\,P(x,y)$ se puede elegir un testigo $y$ para cada $x$. En $\exists y\,\forall x\,P(x,y)$ se exige un mismo testigo que sirva simultáneamente para todos los $x$. Esta dependencia reaparece al definir cotas uniformes de tiempo.
+
+\concepto{Pertenencia e inclusión} $x\in A$ afirma que $x$ es un elemento de $A$. La inclusión $A\subseteq B$ significa que $\forall x\,(x\in A\to x\in B)$. Un solo elemento de $A\setminus B$ refuta la inclusión. La inclusión es reflexiva y transitiva. $A=B$ equivale a $A\subseteq B$ y $B\subseteq A$. La inclusión propia $A\subsetneq B$ exige además $A\ne B$.
+
+\concepto{Operaciones entre conjuntos} Sean \(A,B\) conjuntos. Cada operación queda determinada por la
+condición de pertenencia indicada en la tabla.
+
+\begin{center}
+  \begin{tabular}{@{}lll@{}}
+    \toprule
+    Operación & Conjunto & Condición para que \(x\) pertenezca \\
+    \midrule
+    Unión & \(A\cup B\) & \((x\in A)\lor(x\in B)\) \\
+    Intersección & \(A\cap B\) & \((x\in A)\land(x\in B)\) \\
+    Diferencia & \(A\setminus B\) & \((x\in A)\land(x\notin B)\) \\
+    Complemento en \(U\) & \(\overline A=U\setminus A\) &
+      \((x\in U)\land(x\notin A)\) \\
+    \bottomrule
+  \end{tabular}
+\end{center}
+
+El apunte escribe \(A-B\) para la diferencia. Si \(A\subseteq B\),
+el complemento de \(A\) relativo a \(B\) es \(B\setminus A\).
+En las leyes con \(\overline A\), \(U\) es el \emph{universo} común
+y contiene a todos los conjuntos que se complementan.
+
+\concepto{Leyes de conjuntos} En un mismo universo, $\overline{A\cup B}=\overline A\cap\overline B$, $\overline{A\cap B}=\overline A\cup\overline B$ y $A\setminus B=A\cap\overline B$. Unión e intersección son asociativas, conmutativas y distributivas una respecto de la otra. El vacío está incluido en todo conjunto. Es neutro para la unión y absorbente para la intersección.
+
+\subsection{Relaciones, funciones y conjunto de partes}
+
+\concepto{Pares ordenados y producto cartesiano} En un par ordenado \((a,b)\), \(a\) ocupa la primera posición y
+\(b\) la segunda. Dos pares son iguales si coinciden sus
+componentes en el mismo orden.
+
+El \emph{producto cartesiano} de \(A\) y \(B\) reúne los pares
+cuya primera componente pertenece a \(A\) y cuya segunda pertenece
+a \(B\).
+\[
+  A\times B=\{(a,b)\mid (a\in A)\land(b\in B)\}.
+\]
+\(A^2\) abrevia \(A\times A\). Para \(n\ge 1\), \(A^n\) reúne las
+\(n\)-tuplas ordenadas \((a_1,\ldots,a_n)\) con cada \(a_i\in A\).
+
+\concepto{Relación, función parcial y función total} Una relación de \(A\) en \(B\) se representa por un subconjunto de
+\(A\times B\). Una \emph{función parcial} \(f\) de \(A\) en \(B\)
+tiene un gráfico \(G_f\subseteq A\times B\) que asigna a cada
+\(a\in A\) a lo sumo un valor en \(B\).
+
+La condición formal de unicidad es
+\[
+  \forall a\in A\ \forall b,b'\in B\quad
+  \Bigl[\bigl(((a,b)\in G_f)\land((a,b')\in G_f)\bigr)\to(b=b')\Bigr].
+\]
+Si \((a,b)\in G_f\), se escribe \(f(a)=b\). Los \(a\in A\) que
+tienen un valor asignado forman el \emph{dominio efectivo}. \(B\) es
+el \emph{codominio}.
+
+La función es \emph{total} si también se cumple
+\[
+  \forall a\in A\ \exists b\in B\quad (a,b)\in G_f .
+\]
+Para una función total escribiremos \(f\colon A\to B\), con
+dominio \(A\). En la notación del apunte también se usa \(A\) como
+conjunto de partida para funciones parciales.
+
+\concepto{Conjunto de partes o conjunto potencia} \(\rho(A)\) es el conjunto de todos los subconjuntos de \(A\).
+\[
+  \rho(A)=\{B\mid B\subseteq A\},
+  \qquad
+  B\in\rho(A)\ \Leftrightarrow\ B\subseteq A.
+\]
+El apunte también menciona la notación \(2^A\) para este conjunto.
+
+La pertenencia a $\rho(A)$ expresa una inclusión en $A$. Siempre se cumplen $\varnothing\in\rho(A)$ y $A\in\rho(A)$. En particular, $\rho(\varnothing)=\{\varnothing\}$ tiene exactamente un elemento.
+
+\section{Cardinalidad y límites de la computabilidad}
+\markright{Unidad 2\enspace $\cdot$\enspace Cardinalidad y límites de la computabilidad}
+
+La cardinalidad permite comparar familias completas de objetos. Aplicada a las descripciones finitas de programas y a las funciones que podrían calcular, establece un límite independiente del lenguaje de programación.
+
+\subsection{Comparación mediante funciones}
+
+\concepto{Cardinalidad finita} $|A|$ cuenta los elementos distintos de un conjunto finito. Se toma $\mathbb N=\{0,1,2,\ldots\}$. Si $|A|=n$, entonces $|\rho(A)|=2^n$ porque cada elemento puede incluirse o excluirse al formar un subconjunto. La fórmula abarca $n=0$.
+
+\concepto{Función inyectiva} Una función \(f\colon A\to B\) es \emph{inyectiva} si asigna imágenes
+distintas a elementos distintos. Para cualesquiera \(x,y\in A\),
+\begin{align*}
+  x\ne y &\Rightarrow f(x)\ne f(y),\\
+  f(x)=f(y) &\Rightarrow x=y.
+\end{align*}
+Las dos formulaciones son contrarrecíprocas. Cada elemento de \(B\)
+tiene a lo sumo una \emph{preimagen}, es decir, un elemento de \(A\)
+al que \(f\) asigna ese valor.
+
+\concepto{Principio del palomar} Si cada uno de \(m\) objetos se asigna a uno de \(n\) casilleros y
+\(m>n\), algún casillero recibe dos objetos distintos.
+
+\concepto{Sobreyectividad y biyección} Una función $f\colon A\to B$ es sobreyectiva si todo $b\in B$ tiene alguna preimagen. Es biyectiva si cada $b$ tiene exactamente una preimagen. En ese caso admite una función inversa $f^{-1}\colon B\to A$.
+
+\concepto{Comparación por inyecciones} Para cualesquiera conjuntos \(A,B\), la comparación de cardinalidades
+se establece por
+\[
+  |A|\le |B|
+  \quad\Leftrightarrow\quad
+  \text{existe una función inyectiva \(f\colon A\to B\)}.
+\]
+Esta formulación extiende la comparación a los conjuntos infinitos.
+En ese caso, el \emph{número cardinal} permite comparar tamaños más
+allá de los valores naturales.
+
+\concepto{Cantor--Schröder--Bernstein} Si existen inyecciones \(f\colon A\to B\) y \(g\colon B\to A\),
+existe una biyección \(h\colon A\to B\).
+
+\concepto{Orden cardinal} $|A|=|B|$ equivale a la existencia de una biyección entre $A$ y $B$. La comparación es estricta cuando existe una inyección de $A$ en $B$ y ninguna de $B$ en $A$. Una inclusión propia de conjuntos infinitos puede preservar la cardinalidad. En particular, $n\mapsto 2n$ es una biyección de $\mathbb N$ en los naturales pares.
+
+\subsection{Numerabilidad y diagonalización}
+
+\concepto{Numerable y a lo sumo numerable} En la convención de la materia, un conjunto es numerable si su cardinal es $\aleph_0=|\mathbb N|$. Un conjunto a lo sumo numerable admite una inyección en $\mathbb N$ y puede ser finito. Todo subconjunto infinito de $\mathbb N$ se enumera en orden creciente.
+
+\concepto{Enumeración de pares} El conjunto $\mathbb N^2$ es numerable. Los pares $(i,j)$ se agrupan por suma $s=i+j$ y cada grupo tiene $s+1$ elementos. Si $T_s=s(s+1)/2$, el índice $T_s+i$ recorre todos los naturales exactamente una vez. Los enteros y los racionales también son numerables. Para los racionales se pueden recorrer pares de enteros con denominador positivo y conservar las representaciones irreducibles.
+
+\concepto{Teorema de Cantor} Para todo conjunto $A$ se cumple $|A|<|\rho(A)|$. Hay una inyección $a\mapsto\{a\}$. Dada cualquier función $f\colon A\to\rho(A)$, el conjunto $D=\{a\in A\mid a\notin f(a)\}$ difiere de $f(a)$ en el elemento $a$. Por lo tanto, $D$ queda fuera de la imagen.
+
+\concepto{Cardinal del continuo} $|\mathbb R|=|\rho(\mathbb N)|=2^{\aleph_0}>\aleph_0$. La hipótesis del continuo afirma que ese cardinal es $\aleph_1$, el menor cardinal mayor que $\aleph_0$. Bajo la hipótesis de consistencia de ZFC (teoría de conjuntos de Zermelo--Fraenkel con elección), la hipótesis del continuo es independiente de sus axiomas.
+
+\subsection{Funciones características y programas}
+
+\concepto{Conjuntos de funciones y función característica} Sea \(\mathcal F\) el conjunto de todas las funciones totales
+\(\mathbb N\to\mathbb N\). Sea \(\mathcal F_{01}\subseteq\mathcal F\)
+el conjunto de aquellas que solo toman valores en \(\{0,1\}\).
+
+Para cada \(A\subseteq\mathbb N\), la \emph{función característica}
+\(\chi_A\) pertenece a \(\mathcal F_{01}\) y se define por
+\[
+  \chi_A(n)=
+  \begin{cases}
+    1, & n\in A,\\
+    0, & n\notin A.
+  \end{cases}
+\]
+
+\concepto{Correspondencia entre subconjuntos y funciones binarias} La aplicación \(A\mapsto\chi_A\) es una biyección de
+\(\rho(\mathbb N)\) en \(\mathcal F_{01}\). Por tanto,
+\[
+  |\mathbb N|<|\rho(\mathbb N)|=|\mathcal F_{01}|\le|\mathcal F|.
+\]
+
+\concepto{Límite por cardinalidad} Los textos finitos sobre un alfabeto finito se pueden enumerar por longitud. Los programas válidos son un subconjunto a lo sumo numerable y cada programa que termina en toda entrada calcula una sola función total. Hay, en cambio, $2^{\aleph_0}$ funciones características. De aquí se obtiene la existencia de problemas de decisión sin algoritmo. La identificación de lenguajes particulares requiere un argumento adicional, como la diagonalización de la unidad 4.
+
+\section{Máquinas de Turing y lenguajes formales}
+\markright{Unidad 3\enspace $\cdot$\enspace Máquinas de Turing y lenguajes formales}
+
+Una máquina de Turing formaliza un cómputo por pasos. Con una convención de salida calcula funciones. Con estados de aceptación y rechazo determina el lenguaje de entradas que acepta.
+
+\subsection{Cinta, transiciones y configuraciones}
+
+\concepto{Componentes y alfabetos} Una máquina de Turing tiene una cinta infinita hacia ambos lados,
+dividida en celdas, y un cabezal que lee y escribe en una celda por
+vez. Su control se encuentra en un estado de un conjunto finito.
+En el modelo básico, cada paso desplaza el cabezal una celda a la
+derecha (\(\derecha\)) o una a la izquierda (\(\izquierda\)).
+
+Un \emph{alfabeto} es un conjunto finito y no vacío de símbolos
+tomados como unidades indivisibles. \(\Sigma\) es el alfabeto de
+entrada y \(\Gamma\) el de cinta. Se exige
+\(\Sigma\subsetneq\Gamma\) y \(B\in\Gamma\setminus\Sigma\), donde
+\(B\) es el símbolo \emph{blanco}.
+
+\concepto{Máquina de cómputo con transición parcial} El modelo se escribe \(M=\langle Q,\Sigma,\Gamma,\delta,q_0\rangle\),
+con \(Q\) finito y \(q_0\in Q\). La función de transición parcial es
+\[
+  \delta\colon Q\times\Gamma
+    \rightharpoonup Q\times\Gamma\times\{\derecha,\izquierda\}.
+\]
+La flecha \(\rightharpoonup\) indica que puede haber pares sin
+transición. Si \(\delta(q,a)=(p,b,m)\), en el estado \(q\) y al leer
+\(a\), la máquina escribe \(b\) en la celda actual, pasa al estado
+\(p\) y mueve el cabezal en la dirección \(m\). Las tres acciones
+corresponden a un único paso, incluso si \(b=a\) o \(p=q\).
+
+Si \(\delta(q,a)\) queda indefinida, la ejecución se detiene en la
+configuración actual. El contenido de la cinta al detenerse
+constituye el resultado, según el formato de salida del problema.
+
+\concepto{Descripción instantánea} Una configuración registra el estado, el contenido de la cinta
+y la posición del cabezal. La escribimos como \(u\,q\,a v\)
+con \(u,v\in\Gamma^*\), \(a\in\Gamma\) y \(q\) el estado.
+La cinta descrita es \(\cdots B\,uav\,B\cdots\), y el cabezal
+lee \(a\), el símbolo inmediatamente posterior a \(q\).
+La ventana escrita incluye el cabezal y todas las celdas no
+blancas. Después de un número finito de pasos, solo puede
+haber un número finito de celdas no blancas, porque la entrada
+es finita y cada paso escribe en una única celda. Se usan
+nombres de estados disjuntos de \(\Gamma\) para distinguir la
+marca de estado de los símbolos de cinta.
+
+Escribimos \(C_{\mathrm{ini}}(w)=q_0w\) para \(w\ne\lambda\) y
+\(C_{\mathrm{ini}}(\lambda)=q_0B\).
+
+\concepto{Paso, cómputo y traza} \(C\vdash_M C'\) indica que \(M\) pasa de \(C\) a \(C'\) en
+un paso. \(C\vdash_M^* C'\) indica que llega en una cantidad
+finita de pasos, que puede ser cero. Por eso \(C\vdash_M^* C\).
+Una \emph{traza} escribe las configuraciones observadas en
+orden, con un \(\vdash_M\) por cada paso que se muestra.
+Al concatenar dos trazas finitas con una configuración
+común en el enlace se obtiene otra traza finita.
+
+\concepto{Detención explícita} En la variante con estado de parada $q_d$, cada par formado por un estado de trabajo y un símbolo tiene transición definida. La ejecución termina al entrar en $q_d$. La totalidad de la transición en los estados de trabajo es compatible con una ejecución infinita. Los modelos con parada explícita y con transición parcial pueden simularse manteniendo el resultado escrito al terminar.
+
+\subsection{Palabras, gramáticas y autómatas}
+
+\concepto{Palabra, longitud y conjunto de palabras} Una \emph{palabra}, también llamada cadena o sentencia sobre
+\(\Sigma\), es una secuencia finita de símbolos del alfabeto.
+\(|w|\) cuenta los símbolos de la palabra \(w\). En particular,
+\(|\lambda|=0\).
+
+Para \(n\in\mathbb N=\{0,1,2,\ldots\}\), \(\Sigma^n\) denota
+el conjunto de palabras de longitud \(n\). Así,
+\(\Sigma^0=\{\lambda\}\) y
+\(\Sigma^*=\bigcup_{n\in\mathbb N}\Sigma^n\).
+
+\concepto{Concatenación} Para palabras $u,v,w$, se cumple $(uv)w=u(vw)$, $w\lambda=\lambda w=w$ y $|uv|=|u|+|v|$. Las potencias se definen por $w^0=\lambda$ y $w^{i+1}=ww^i$. La concatenación puede cambiar si se invierte el orden de los factores.
+
+\concepto{Lenguaje sobre un alfabeto} Un \emph{lenguaje} \(L\) sobre \(\Sigma\) es un subconjunto de
+\(\Sigma^*\). Para un alfabeto fijo, la familia de todos sus
+lenguajes es \(\mathcal L=\rho(\Sigma^*)\), donde \(\rho\) es
+el conjunto de partes. El complemento de \(L\) se toma
+respecto de ese alfabeto,
+\[
+  \overline L=\Sigma^*\setminus L.
+\]
+
+\concepto{Gramática y derivación} Una gramática es una tupla \(G=(V,\Sigma,\Pi,S)\),
+donde \(V\) es un conjunto finito de variables o
+\emph{no terminales}, disjunto del alfabeto de
+terminales \(\Sigma\), \(S\in V\) es la variable
+inicial y \(\Pi\) es un conjunto finito de
+producciones. Una producción \(\alpha\to\beta\)
+tiene \(\alpha,\beta\in(V\cup\Sigma)^*\), con
+al menos una variable en \(\alpha\).
+
+La relación de derivación de un paso se escribe
+\(u\alpha v\Rightarrow_G u\beta v\) al aplicar
+\(\alpha\to\beta\). La relación
+\(\Rightarrow_G^*\) permite cero o más pasos.
+El lenguaje generado es
+\[
+  L(G)=\{w\in\Sigma^*\mid S\Rightarrow_G^* w\}.
+\]
+
+\concepto{Restricciones sobre las producciones} \leavevmode
+\begin{itemize}
+  \item En una gramática \emph{regular} o de
+    tipo \(3\), se pueden usar producciones
+    lineales por derecha \(A\to aB\),
+    \(A\to a\) y \(A\to\lambda\), con
+    \(A,B\in V\) y \(a\in\Sigma\).
+    La clase generada se denota \(\mathrm{REG}\).
+  \item En una gramática \emph{libre de contexto}
+    o de tipo \(2\), se exige que el lado
+    izquierdo sea una sola variable. Las
+    producciones son \(A\to\gamma\) con
+    \(\gamma\in(V\cup\Sigma)^*\).
+    La clase se denota \(\mathrm{CFL}\).
+  \item En la forma \emph{no contractiva} de
+    las gramáticas de tipo \(1\), cada
+    producción \(\alpha\to\beta\) cumple
+    \(|\alpha|\le|\beta|\). Se admite
+    \(S\to\lambda\) si \(S\) no aparece
+    en el lado derecho de ninguna producción.
+    La clase se denota \(\mathrm{CSL}\) y
+    se llama \emph{sensible al contexto}.
+\end{itemize}
+
+\concepto{Tipo 0} Una gramática sin restricciones admite toda producción cuyo lado izquierdo contenga al menos una variable. Los lenguajes que genera son exactamente los reconocibles por máquinas de Turing.
+
+\concepto{Autómata finito determinista} Tiene un conjunto finito \(Q\) de estados, una
+transición \(\delta\colon Q\times\Sigma\to Q\),
+un estado inicial \(q_0\in Q\) y un conjunto
+\(F\subseteq Q\) de estados finales. Lee los
+símbolos de izquierda a derecha. La transición
+extendida se define por
+\[
+  \delta^*(q,\lambda)=q,\qquad
+  \delta^*(q,wa)=\delta(\delta^*(q,w),a)
+  \quad(w\in\Sigma^*,\ a\in\Sigma).
+\]
+Acepta \(w\) si \(\delta^*(q_0,w)\in F\).
+
+\concepto{Autómata a pila no determinista} Además de un control finito, tiene una pila de
+símbolos de un alfabeto finito \(\Gamma_P\).
+La cima es el símbolo de la izquierda. Al
+estar en \(p\), con \(X\) en la cima, puede
+tomar una alternativa \((q,\gamma)\) de
+\(\Delta(p,a,X)\), donde
+\(a\in\Sigma\cup\{\lambda\}\) y
+\(\gamma\in\Gamma_P^*\). Cambia a \(q\) y
+reemplaza \(X\) por \(\gamma\).
+
+Si \(a\in\Sigma\), consume ese símbolo de
+la entrada. Si \(a=\lambda\), deja intacta
+la posición de lectura. La pila empieza
+con un símbolo \(Z_0\). En la convención
+por pila vacía, se acepta si alguna
+ejecución consume la entrada completa y
+vacía la pila.
+
+\concepto{Cinta linealmente acotada} Un autómata linealmente acotado es una MT no determinista cuya cinta utilizable en entradas de longitud $n$ tiene tamaño $O(n)$ para $n\ge1$. La entrada vacía se trata por separado. Para una entrada fija hay finitas configuraciones posibles. Explorar el grafo de configuraciones alcanzables permite decidir si alguna es aceptante, incluso cuando hay ciclos.
+
+\concepto{Jerarquía de lenguajes} Los autómatas finitos reconocen exactamente los lenguajes regulares. Los autómatas a pila no deterministas reconocen los libres de contexto y los linealmente acotados no deterministas reconocen los sensibles al contexto. Si $\claseR$ y $\claseRE$ denotan los decidibles y los reconocibles, respectivamente, se cumple
+
+\[\mathrm{REG}\subsetneq\mathrm{CFL}\subsetneq\mathrm{CSL}\subsetneq\claseR\subsetneq\claseRE.\]
+
+El lenguaje $\{a^nb^n\mid n\ge0\}$ separa las dos primeras clases y $\{a^nb^nc^n\mid n\ge1\}$ separa las dos siguientes.
+
+\concepto{Bombeo de los lenguajes libres de contexto} Para cada \(L\in\mathrm{CFL}\) existe
+\(p\ge1\) tal que toda palabra
+\(w\in L\) con \(|w|\ge p\) se
+puede escribir \(w=uvxyz\) con
+\[
+  |vxy|\le p,\qquad |vy|>0,\qquad
+  uv^i xy^i z\in L\quad\text{para todo }i\ge0.
+\]
+
+La propiedad de bombeo es necesaria para pertenecer a $\mathrm{CFL}$. Para refutar la pertenencia con este resultado, dada la longitud de bombeo se necesita una palabra para la cual toda descomposición permitida falle para algún exponente.
+
+\subsection{Reconocimiento y equivalencia de modelos}
+
+\concepto{Máquina de Turing reconocedora} \(M=\langle Q,\Sigma,\Gamma,\delta,q_0,q_A,q_R\rangle\) tiene
+dos estados de parada distintos, \(q_A\) para aceptar y \(q_R\)
+para rechazar. Ambos están fuera de \(Q\). La transición del
+modelo de referencia es total sobre \(Q\times\Gamma\).
+\[
+  \delta\colon Q\times\Gamma
+    \longrightarrow (Q\cup\{q_A,q_R\})\times\Gamma
+    \times\{\derecha,\izquierda\}.
+\]
+La ejecución se detiene cuando entra en uno de esos dos
+estados. Cada estado de trabajo tiene una transición para
+cualquier símbolo de cinta.
+
+\concepto{Resultados posibles de una ejecución} Para cada \(w\in\Sigma^*\) hay tres comportamientos.
+
+\begin{center}
+  \begin{tabular}{@{}ll@{}}
+    \toprule
+    Ejecución de \(M\) & Pertenencia de \(w\) \\
+    \midrule
+    Se detiene en \(q_A\) & \(w\in L(M)\) \\
+    Se detiene en \(q_R\) & \(w\in\overline{L(M)}\) \\
+    Continúa infinitamente & \(w\in\overline{L(M)}\) \\
+    \bottomrule
+  \end{tabular}
+\end{center}
+
+Por tanto, \(L(M)\) y \(\overline{L(M)}=\Sigma^*\setminus L(M)\)
+particionan \(\Sigma^*\). Si todas las entradas terminan, la
+máquina decide la pertenencia a \(L(M)\).
+
+\concepto{Relación entre cómputo y reconocimiento} Para una función total \(f\colon\Sigma^*\to\Delta^*\), con
+\(\Delta\) un alfabeto de salida, tomamos un separador
+\(\#\notin\Sigma\cup\Delta\) y representamos su gráfico por
+\[
+  G_f=\{w\#f(w)\mid w\in\Sigma^*\}.
+\]
+Si \(f\) es computable, \(G_f\) es decidible. Si \(G_f\) es
+reconocible, \(f\) es computable.
+
+\concepto{Equivalencia de máquinas y de modelos} Dos máquinas reconocedoras \(M_1,M_2\) sobre el mismo alfabeto
+de entrada son \emph{equivalentes} si \(L(M_1)=L(M_2)\).
+Dos modelos son equivalentes si para cada máquina de un modelo
+hay una máquina equivalente en el otro, en ambos sentidos.
+
+\concepto{Variantes equivalentes} Empezar en el primer o el último símbolo, permitir un movimiento que deje quieto el cabezal o usar un número fijo de cintas conserva las clases de lenguajes reconocibles y decidibles. Una cinta puede representar el contenido de varias mediante separadores y marcas de posición. La simulación preserva el resultado de la ejecución y puede modificar su costo temporal.
+
+\section{Lenguajes decidibles y reconocibles}
+\markright{Unidad 4\enspace $\cdot$\enspace Lenguajes decidibles y reconocibles}
+
+La garantía de detención determina qué información aporta una simulación cuando se pregunta por la pertenencia de una palabra. La relación entre un lenguaje y su complemento caracteriza exactamente la decidibilidad.
+
+\subsection{Clases, cierres y enumeraciones}
+
+\concepto{Lenguaje recursivamente enumerable y lenguaje recursivo} Un lenguaje \(L\) es \emph{recursivamente enumerable} o
+\emph{reconocible}, \(L\in\claseRE\), si existe una máquina de
+Turing \(M\) con \(L=L(M)\). \(L(M)\) es el conjunto de entradas
+en las que \(M\) llega a su estado de aceptación \(q_A\).
+
+Un lenguaje \(L\) es \emph{recursivo} o \emph{decidible},
+\(L\in\claseR\), si existe una máquina \(M\) con \(L=L(M)\)
+que se detiene para toda entrada de \(\Sigma^*\). Llamamos
+\emph{decisora} a una máquina con esa garantía de detención.
+
+\concepto{Clases definidas por complemento} Para \(L\subseteq\Sigma^*\),
+\[
+  L\in\claseCoR\ \Leftrightarrow\ \overline L\in\claseR,
+  \qquad
+  L\in\claseCoRE\ \Leftrightarrow\ \overline L\in\claseRE .
+\]
+
+\concepto{Caracterización por un lenguaje y su complemento} \[
+   \claseR=\claseRE\cap\claseCoRE .
+\]
+Equivalentemente, \(L\) es decidible si y solo si tanto
+\(L\) como \(\overline L\) son reconocibles.
+
+\concepto{Detención y complementación} En una decisora se pueden intercambiar aceptación y rechazo para decidir el complemento. Para dos reconocedoras, una de $L$ y otra de $\overline L$, se alterna un paso de cada ejecución sobre la misma palabra. Una de las dos debe aceptar en tiempo finito. Si acepta la reconocedora de $L$, se responde sí. Si acepta la de $\overline L$, se responde no. En cambio, intercambiar los estados finales de una reconocedora conserva todas sus divergencias.
+
+\concepto{Cierres} $\claseR$ es cerrada por complemento, unión e intersección. Para la intersección pueden ejecutarse dos decisoras en secuencia y exigir ambas aceptaciones. El caso de la unión exige al menos una. La garantía de detención vale en las cuatro combinaciones de respuestas.
+
+\concepto{Orden canónico} Fijado un orden entre los símbolos de \(\Sigma\), el orden
+canónico de \(\Sigma^*\) enumera primero las palabras más
+cortas. Entre palabras de la misma longitud usa el orden
+lexicográfico. Denotamos por \(w_i\) la palabra en posición
+\(i\ge 1\). La primera es \(w_1=\lambda\).
+
+\concepto{Enumeración efectiva} Un enumerador debe emitir todas las palabras del lenguaje y únicamente esas palabras. Puede emitir repeticiones. Para un lenguaje decidible se filtran las palabras en orden canónico con una decisora. Para un reconocible se intercalan simulaciones, dedicando tiempo progresivamente a cada entrada. Así una ejecución infinita no bloquea la emisión de otras palabras. Recíprocamente, esperar a que un enumerador emita una palabra dada permite reconocer el lenguaje.
+
+\subsection{Codificación y simulación universal}
+
+\concepto{Quíntuplas codificadas} Se numera \(Q=\{q_0,\ldots,q_K\}\), se toma
+\(\Gamma=\{B,a_1,\ldots,a_n\}\) y se acuerda que
+\(\Sigma=\{a_1,\ldots,a_m\}\) para \(1\le m\le n\).
+La máquina es del modelo reconocedor D-I-S, con
+\(\delta\) total en \(Q\times\Gamma\). Cada etiqueta
+se escribe como un bloque de unos.
+
+\begin{center}
+  \begin{tabular}{@{}lll@{}}
+    \toprule
+    Campo & Elemento & Código \\
+    \midrule
+    Estado & \(q_A,\ q_R,\ q_i\) & \(1,\ 11,\ 1^{i+3}\) \\
+    Símbolo de cinta & \(B,\ a_i\) & \(1,\ 1^{i+1}\) \\
+    Movimiento & \(\derecha,\ \izquierda,\ \quieto\) & \(1,\ 11,\ 111\) \\
+    \bottomrule
+  \end{tabular}
+\end{center}
+
+La transición \(\delta(p,x)=(q,y,d)\) se representa
+por los códigos de \((p,x,q,y,d)\) separados por
+un \(0\). Los campos se interpretan por su posición.
+El código \(\langle M\rangle\) concatena las
+quíntuplas de \(M\) con separadores \(00\).
+
+\concepto{Sintaxis del código} Con el alfabeto fijado, la buena formación es decidible. Un recorrido finito verifica los separadores, los campos de cada quíntupla y que cada par de estado de trabajo y símbolo tenga una única transición. La validez del código se comprueba antes de simular el comportamiento que describe.
+
+\concepto{Máquina de Turing universal} Una \emph{máquina de Turing universal} (MTU) recibe la
+descripción \(\langle M\rangle\) de otra máquina y una
+palabra \(w\), y simula a \(M\) sobre \(w\). La versión de
+cómputo reproduce la salida de \(M\) cuando termina.
+La versión reconocedora reproduce la aceptación, el
+rechazo o la ejecución infinita.
+
+\concepto{Lenguaje universal} \(L_u\) reúne los pares válidos \((\langle M\rangle,w)\)
+tales que \(M\) acepta \(w\). Al usar la codificación
+anterior, esos pares son palabras
+\(\langle M\rangle\,\mathtt{000}\,w\) de \(\Sigma^*\).
+
+\subsection{Diagonalización y clasificación}
+
+\concepto{Máquina de índice $i$} Fijamos $\Sigma=\{0,1\}$. A cada palabra $w_i$ en orden canónico se le asigna la máquina $M_i$ que codifica. Si el código es inválido, se le asigna una máquina que rechaza todo. Así cada índice tiene una máquina asociada y toda máquina codificable aparece en la lista.
+
+\concepto{Lenguaje diagonal} $L_D=\{w_i\mid w_i\notin L(M_i)\}$. La fila $i$ difiere de $L_D$ en la entrada $w_i$. Por ello ninguna máquina de la lista reconoce $L_D$. Su complemento sí es reconocible mediante simulación de la máquina sobre su propio código y espera de la aceptación.
+
+\concepto{Lenguaje fuera de ambas clases} Si $L_\star=\{1w\mid w\in L_D\}\cup\{0w\mid w\notin L_D\}$, una reconocedora de $L_\star$ permitiría reconocer $L_D$ anteponiendo un $1$. Una reconocedora de $\overline{L_\star}$ permitiría hacerlo anteponiendo un $0$. Por lo tanto, $L_\star$ queda fuera de ambas clases.
+
+\begin{center}\begin{tabular}{@{}ll@{}}\toprule Región & Lenguajes de la unidad \\ \midrule
+$\claseRE\cap\claseCoRE=\claseR$ & $\varnothing$, $\Sigma^*$, códigos bien formados \\
+$\claseRE\setminus\claseCoRE$ & $L_u$, $\overline{L_D}$ \\
+$\claseCoRE\setminus\claseRE$ & $L_D$, $\overline{L_u}$ \\
+Fuera de $\claseRE\cup\claseCoRE$ & $L_\star$ \\ \bottomrule\end{tabular}\end{center}
+
+\section{Reducibilidad e indecidibilidad}
+\markright{Unidad 5\enspace $\cdot$\enspace Reducibilidad e indecidibilidad}
+
+Una reducción transforma instancias preservando su respuesta. Sirve para usar una solución disponible y, en sentido contrapuesto, para trasladar un resultado de imposibilidad.
+
+\subsection{Reducciones computables y transferencia}
+
+\concepto{Reducción computable} Sean \(A,C\subseteq\Sigma^*\), con \(\Sigma\) un alfabeto
+finito y no vacío. Escribimos \(A\le_m C\) si existe una
+función total computable \(f\colon\Sigma^*\to\Sigma^*\)
+tal que
+\[
+  \forall w\in\Sigma^*\qquad
+  w\in A \ \Leftrightarrow\ f(w)\in C .
+\]
+La función \(f\) es una \emph{reducción} de \(A\) a \(C\).
+Su máquina de cómputo \(M_f\) se detiene con la salida
+\(f(w)\) para cada \(w\), incluida la palabra vacía \(\lambda\).
+
+\concepto{Composición y complementos} Para \(A,C,E\subseteq\Sigma^*\) se cumplen las siguientes
+propiedades.
+\begin{enumerate}
+  \item \(A\le_m A\).
+  \item Si \(A\le_m C\) y \(C\le_m E\), entonces \(A\le_m E\).
+  \item La misma función reduce \(A\) a \(C\) y
+    \(\overline A\) a \(\overline C\), donde
+    \(\overline A=\Sigma^*\setminus A\) y análogamente para \(C\).
+\end{enumerate}
+
+\concepto{Corrección de la transformación} La bicondicional se verifica sobre las instancias positivas y sobre las negativas. Si el problema de origen exige una codificación particular, las cadenas inválidas siguen perteneciendo al dominio de la función total y deben transformarse en instancias negativas del destino.
+
+\concepto{Transferencia desde el destino} Si \(A\le_m C\), entonces se cumplen
+\[
+  C\in\claseR\ \Rightarrow\ A\in\claseR,\qquad
+  C\in\claseRE\ \Rightarrow\ A\in\claseRE .
+\]
+
+\concepto{Uso por contrarrecíproca} Para \(A\le_m C\) se cumple
+\[
+  A\notin\claseR\ \Rightarrow\ C\notin\claseR,\qquad
+  A\notin\claseRE\ \Rightarrow\ C\notin\claseRE .
+\]
+También se cumple \(C\in\claseCoRE\Rightarrow A\in\claseCoRE\)
+y su contrarrecíproca.
+
+La composición que explica la transferencia primero calcula $f(w)$ y luego simula la máquina del destino. Si esta es una decisora, ambos pasos siempre terminan. Una reconocedora solo garantiza la aceptación en tiempo finito de las entradas positivas. Para probar indecidibilidad se elige como origen un problema cuya indecidibilidad ya se conoce.
+
+\subsection{Aceptar, detenerse y comparar lenguajes}
+
+Usamos $\mathcal C$ para los códigos válidos de máquinas sobre el alfabeto binario. El delimitador $\mathtt{000}$ separa el código de la entrada o de un segundo código.
+
+\concepto{Problema de la detención} El lenguaje del \emph{Halting Problem} es
+\[
+  \mathrm{HP}=
+  \bigl\{\langle M\rangle\,\mathtt{000}\,w\mid
+     \langle M\rangle\in\mathcal C,\
+     M\text{ se detiene sobre }w\bigr\}.
+\]
+En el modelo reconocedor, detenerse significa llegar
+a \(q_A\) o a \(q_R\). El lenguaje universal \(L_u\)
+reúne los pares válidos en los que \(M\) llega a \(q_A\).
+En particular, \(L_u\subseteq\mathrm{HP}\). Una máquina
+que rechaza en un paso con entrada \(\lambda\) da un
+par que está en \(\mathrm{HP}\) y queda fuera de \(L_u\).
+
+\concepto{Indecidibilidad de la detención} Se cumple \(L_u\le_m\mathrm{HP}\). En consecuencia,
+\(\mathrm{HP}\in\claseRE\setminus\claseR\).
+
+La transformación de $L_u$ a $\mathrm{HP}$ conserva la simulación de $M$ en $w$, convierte su aceptación en parada y desvía su rechazo hacia una ejecución infinita. Así la máquina transformada se detiene exactamente en las instancias afirmativas de aceptación. Reconocer $\mathrm{HP}$ directamente solo requiere esperar a que la simulación llegue a cualquiera de sus dos estados finales.
+
+\concepto{Códigos de máquinas que aceptan todas las palabras} \[
+  L_{\Sigma^*}=
+  \{\langle M\rangle\in\mathcal C\mid L(M)=\Sigma^*\}.
+\]
+El conjunto de entradas sobre las que se verifica esa
+igualdad incluye \(\lambda\).
+
+\concepto{Códigos de máquinas sin entradas aceptadas} \[
+  L_{\varnothing}=
+  \{\langle M\rangle\in\mathcal C\mid L(M)=\varnothing\}.
+\]
+Un código pertenece a \(L_{\varnothing}\) cuando
+cada ejecución de su máquina termina en \(q_R\)
+o continúa indefinidamente. Los dos comportamientos
+pueden darse en entradas distintas.
+
+\concepto{Equivalencia de lenguajes} \[
+  L_{\mathrm{EQ}}=
+  \bigl\{c_1\,\mathtt{000}\,c_2\mid
+    c_1,c_2\in\mathcal C,\ L(M_1)=L(M_2)\bigr\},
+  \qquad c_i=\langle M_i\rangle .
+\]
+Se usa el mismo alfabeto de entrada para ambas
+máquinas. La igualdad compara qué palabras se
+aceptan. Una máquina que rechaza toda entrada y
+otra que ejecuta infinitamente sobre toda entrada
+tienen ambas lenguaje vacío y forman un par de
+\(L_{\mathrm{EQ}}\).
+
+\concepto{No vaciedad} Un código válido representa un lenguaje no vacío si existe una palabra aceptada. Intercalar simulaciones sobre todas las palabras permite detectar ese testigo en tiempo finito. El complemento de $L_{\varnothing}$ también contiene los códigos inválidos, detectables por su sintaxis.
+
+\concepto{Universalidad y equivalencia} Preguntar si $L(M)=\Sigma^*$ equivale a comparar $M$ con una máquina fija que acepta todo. Esta transformación efectiva reduce $L_{\Sigma^*}$ a $L_{\mathrm{EQ}}$. La clasificación depende de qué propiedad se consulta y de si hay un testigo finito para la respuesta.
+
+\begin{center}\begin{tabular}{@{}lccc@{}}\toprule Problema & Decidible & Reconocible & Complemento reconocible \\ \midrule
+Aceptación $L_u$ & No & Sí & No \\
+Detención $\mathrm{HP}$ & No & Sí & No \\
+Vaciedad $L_{\varnothing}$ & No & No & Sí \\
+Universalidad $L_{\Sigma^*}$ & No & No & No \\
+Equivalencia $L_{\mathrm{EQ}}$ & No & No & No \\ \bottomrule\end{tabular}\end{center}
+
+\concepto{Decidir un lenguaje fijo y reconocer su complemento} Para $L$ decidible y $F=\overline L$, sean $A_L$ los códigos de las máquinas que deciden $L$ y $B_F$ los códigos de las que reconocen $F$. Se cumple $A_L\le_m B_F$ si y solo si $F$ es infinito. Intercambiar aceptación y rechazo en una decisora fija da una decisora del complemento. Aplicar ese intercambio a un código arbitrario preserva sus ejecuciones infinitas, un dato crucial al exigir la bicondicional de una reducción.
+
+\section{Notación asintótica}
+\markright{Unidad 6\enspace $\cdot$\enspace Notación asintótica}
+
+Una cota asintótica compara el crecimiento de funciones a partir de cierto tamaño. Para aplicarla a un algoritmo hay que precisar qué función se acota, por ejemplo el tiempo de peor caso o el espacio auxiliar.
+
+\subsection{Cuantificadores y clases de crecimiento}
+
+\concepto{Convención sobre las funciones} Sea \(\mathcal A\) el conjunto de las funciones de
+variable natural que, para todo \(n\) a partir de
+algún umbral, están definidas y toman valores en
+\(\mathbb R_{\ge0}\). En el prefijo anterior a ese
+umbral se permite que una función tome valores
+reales negativos o que quede indefinida. Se elige
+cada umbral de comparación dentro de una región
+donde todas las funciones involucradas estén
+definidas y sean no negativas.
+
+\concepto{Forma equivalente del cuantificador eventual} Escribimos $\forall^\infty$ para «todos salvo finitos» y $\exists^\infty$ para «existen infinitos». Para \(P\) definida en los naturales,
+\[
+  \forall^\infty n\,P(n)
+  \quad\Longleftrightarrow\quad
+  \exists n_0\in\mathbb N\ \forall n\ge n_0\ P(n).
+\]
+El cuantificador \(\exists^\infty n\,P(n)\) equivale a
+\(\forall m\in\mathbb N\ \exists n\ge m\ P(n)\).
+
+\concepto{Clases asintóticas} Fijada \(f\in\mathcal A\), para \(t\in\mathcal A\)
+se definen las siguientes pertenencias.
+\begin{align*}
+  t\in O(f)
+    &\ \Longleftrightarrow\
+      \exists c>0\ \exists n_0\in\mathbb N\
+      \forall n\ge n_0\quad t(n)\le c f(n),\\
+  t\in \Omega(f)
+    &\ \Longleftrightarrow\
+      \exists c>0\ \exists n_0\in\mathbb N\
+      \forall n\ge n_0\quad t(n)\ge c f(n),\\
+  t\in \Theta(f)
+    &\ \Longleftrightarrow\
+      \exists c_1,c_2>0\ \exists n_0\in\mathbb N\
+      \forall n\ge n_0\quad c_1 f(n)\le t(n)\le c_2 f(n).
+\end{align*}
+Las constantes son reales. \(O(f)\) describe una
+cota superior, \(\Omega(f)\) una cota inferior y
+\(\Theta(f)\) una cota ajustada mediante las dos
+desigualdades en un mismo tramo de valores de \(n\).
+Escribimos \(O(f(n))\) o \(O(f)\) para el mismo
+conjunto. Así, \(O(n^2)\) usa la función \(n\mapsto n^2\).
+
+\concepto{Negación de una cota} Sea \(n_*\) un umbral desde el que \(t\) y \(f\)
+están definidas y son no negativas. Entonces
+\begin{align*}
+  t\notin O(f)
+    &\ \Longleftrightarrow\
+      \forall c>0\ \forall m\ge n_*\ \exists n\ge m
+      \quad t(n)>c f(n),\\
+  t\notin\Omega(f)
+    &\ \Longleftrightarrow\
+      \forall c>0\ \forall m\ge n_*\ \exists n\ge m
+      \quad t(n)<c f(n).
+\end{align*}
+En ambas líneas \(m,n\) son naturales.
+
+\concepto{Dependencia de las constantes} Los testigos $c$ y $n_0$ se eligen antes de cuantificar sobre $n$. Pueden depender de las funciones comparadas. Un número finito de excepciones se absorbe aumentando $n_0$. Una desigualdad que vale solo para infinitos valores de $n$ puede fallar para otros valores arbitrariamente grandes.
+
+\subsection{Comparación, umbrales y operaciones}
+
+\concepto{Dualidad e intersección} Sean \(f,g\in\mathcal A\). Se cumple
+\[
+  g\in\Omega(f)\ \Longleftrightarrow\ f\in O(g).
+\]
+Además,
+\[
+  \Theta(f)=O(f)\cap\Omega(f).
+\]
+
+\concepto{Reflexividad y transitividad} Para \(f,g,h\in\mathcal A\), y para cada una de
+las tres clases \(K=O,\Omega,\Theta\), se cumple
+\[
+  f\in K(f),\qquad
+  \bigl(f\in K(g)\ \land\ g\in K(h)\bigr)
+  \ \Rightarrow\ f\in K(h).
+\]
+
+\concepto{Comparación mutua y clases iguales} Para \(f,g\in\mathcal A\), son equivalentes
+las siguientes afirmaciones.
+\begin{enumerate}
+  \item \(f\in\Theta(g)\).
+  \item \(f\in O(g)\) y \(g\in O(f)\).
+  \item \(O(f)=O(g)\).
+\end{enumerate}
+En cualquiera de esos casos se cumple también
+\(g\in\Theta(f)\), \(\Omega(f)=\Omega(g)\)
+y \(\Theta(f)=\Theta(g)\).
+
+\concepto{Regla del umbral} Sean \(t,f\colon\mathbb N\to\mathbb R_{>0}\).
+Entonces
+\[
+  t\in O(f)
+  \quad\Longleftrightarrow\quad
+  \exists c>0\ \forall n\in\mathbb N
+  \quad t(n)\le c f(n).
+\]
+
+\concepto{Ceros y cotas válidas para todo natural} Sean \(t,f\colon\mathbb N\to\mathbb R_{\ge0}\).
+Si \(t\in O(f)\), la cota se puede hacer global
+si y solo si \(f(n)=0\Rightarrow t(n)=0\)
+para todo \(n\). Si \(t\in\Omega(f)\), la
+condición para una cota inferior global es
+\(t(n)=0\Rightarrow f(n)=0\) para todo \(n\).
+Para \(t\in\Theta(f)\) se requieren ambas
+condiciones, es decir, los mismos ceros.
+
+\concepto{Suma de costos} Para $f,g$ eventualmente no negativas, $M(n)=\max\{f(n),g(n)\}$ satisface $M(n)\le f(n)+g(n)\le2M(n)$ desde un umbral común. Por ello $f+g\in\Theta(M)$. Para $k$ sumandos no negativos, la suma está entre el máximo y $k$ veces el máximo. La conclusión asintótica con ese factor constante exige que $k$ sea fijo.
+
+\concepto{Regla del límite} Sean $f,g\in\mathcal A$ con $g(n)>0$ desde algún umbral. Si existe
+\(\ell=\lim_{n\to\infty} f(n)/g(n)\) como límite
+real o \(+\infty\), se obtienen las
+siguientes pertenencias.
+\begin{center}
+  \begin{tabular}{@{}lccc@{}}
+    \toprule
+    Límite \(\ell\) & \(f\in O(g)\) & \(f\in\Omega(g)\) &
+      \(f\in\Theta(g)\) \\
+    \midrule
+    \(0\) & Sí & No & No \\
+    \(0<\ell<+\infty\) & Sí & Sí & Sí \\
+    \(+\infty\) & No & Sí & No \\
+    \bottomrule
+  \end{tabular}
+\end{center}
+Por dualidad, la columna de \(\Omega(g)\) indica
+también cuándo \(g\in O(f)\).
+
+La existencia del límite es una hipótesis suficiente. Si el cociente oscila entre dos constantes positivas, las desigualdades de la definición siguen dando una cota ajustada aunque no haya límite.
+
+\section{Complejidad temporal}
+\markright{Unidad 7\enspace $\cdot$\enspace Complejidad temporal}
+
+El tamaño de la entrada es la longitud de su codificación. Fijado el modelo de máquina, esta unidad clasifica los lenguajes según el tiempo necesario para decidir todas las instancias de cada tamaño.
+
+\subsection{No determinismo y simulación}
+
+\concepto{Transición no determinista} Una máquina de Turing no determinista (MTN) tiene un conjunto finito de alternativas para cada estado y símbolos leídos. Cada alternativa fija el siguiente estado y la escritura y el movimiento de cada cabezal. Una máquina determinista (MTD) tiene a lo sumo una continuación por configuración.
+
+\concepto{Árbol de cómputo y lenguaje aceptado} La raíz del árbol es la configuración inicial
+para \(w\). Cada alternativa de transición da
+una arista hacia una nueva configuración. La
+profundidad de un nodo es la cantidad de pasos
+desde la raíz. Dos caminos pueden llegar a la
+misma configuración mediante elecciones distintas.
+
+Una rama completa termina en una hoja o se extiende
+indefinidamente. El lenguaje de \(N\) se define por
+\[
+  L(N)=\{w\in\Sigma^*\mid
+     \text{alguna rama finita sobre \(w\) alcanza }q_A\}.
+\]
+Si hay una rama que acepta, la palabra pertenece
+a \(L(N)\) aunque otras ramas rechacen o sean
+infinitas. Si no hay una rama que alcance
+\(q_A\), \(w\in\overline{L(N)}=\Sigma^*\setminus L(N)\).
+
+\concepto{Tiempo de ejecución} Para \(w\), sea \(\tau_N(w)\) el máximo número
+de pasos de una rama de \(N\) sobre \(w\),
+o \(+\infty\) si las longitudes son no acotadas.
+La cota para entradas de longitud \(n\) se
+expresa mediante
+\[
+  T_N(n)=\max\{\tau_N(w)\mid w\in\Sigma^*,\ |w|=n\}.
+\]
+Una transición de \(k\) cintas cuenta como un
+paso. Para una MTD se toma la longitud de su
+única ejecución. Una máquina trabaja en tiempo
+\(t(n)\) si
+\(T_N(n)\le t(n)\) para todo \(n\).
+
+\concepto{Simulación en anchura} Cada nivel del árbol tiene finitas configuraciones contando repeticiones. Una MTD puede recorrer los niveles por profundidad creciente. Toda rama aceptante finita llega a examinarse. Si todas las ramas terminan, la ramificación finita garantiza que el árbol también es finito y la simulación puede rechazar al agotarlo. De este modo el no determinismo preserva reconocibilidad y decidibilidad.
+
+\concepto{Costo de la simulación determinista} Si \(N\) tiene tiempo finito acotado por \(t(n)\)
+en todas las ramas, hay una MTD que decide
+\(L(N)\) en tiempo \(O(d^{t(n)})\), para
+algún \(d>1\) dependiente de \(N\).
+Cuando \(t(n)\ge1\), se puede aumentar \(d\)
+para que \(d^{t(n)}\) sea una cota directa.
+
+\subsection{Tiempo polinomial, verificación y complemento}
+
+\concepto{Clases de tiempo} Para una función de comparación \(t\), \(L\) está
+en \(\mathrm{DTIME}(t)\) si existe una MTD con
+un número fijo de cintas que decide \(L\) y
+cuyo tiempo está en \(O(t)\).
+\(L\) está en \(\mathrm{NTIME}(t)\) si existe
+una MTN con un número fijo de cintas, todas sus
+ramas finitas, que acepta \(L\) y cuyo tiempo
+máximo sobre las ramas está en \(O(t)\).
+
+Las clases polinomiales son
+\[
+  \mathrm P=\bigcup_{i\ge0}\mathrm{DTIME}(n^i),
+  \qquad
+  \mathrm{NP}=\bigcup_{i\ge0}\mathrm{NTIME}(n^i).
+\]
+El exponente \(i=0\) usa la función constante \(1\).
+
+\concepto{Tiempo exponencial y decidibilidad} Con \(\mathrm{EXP}=\bigcup_{i\ge1}
+\mathrm{DTIME}(2^{n^i})\), se cumple
+\[
+  \mathrm P\subseteq\mathrm{NP}
+    \subseteq\mathrm{EXP}\subsetneq\claseR.
+\]
+
+\concepto{Certificados} $L\in\mathrm{NP}$ si existe un verificador determinista $V$ de tiempo polinomial y un polinomio $p$ tales que
+
+\[w\in L\iff \exists y\quad (|y|\le p(|w|)\ \land\ V(w,y)\text{ acepta}).\]
+
+La secuencia de elecciones de una rama aceptante puede servir de certificado. Para una instancia negativa, todo candidato debe fallar. En la versión de decisión del viajante, un orden de visita permite comprobar las aristas recorridas, la visita a cada ciudad y el límite de longitud.
+
+\concepto{Clase complementaria} Fijado el universo \(\Sigma^*\),
+\[
+  \text{co-NP}=\{L\subseteq\Sigma^*\mid
+                       \overline L\in\mathrm{NP}\}.
+\]
+Análogamente,
+\(\text{co-P}=\{L\subseteq\Sigma^*\mid
+\overline L\in\mathrm P\}\).
+
+\concepto{Cierre de \(\mathrm P\) por complemento} \(\mathrm P=\text{co-P}\) y
+\(\mathrm P\subseteq\mathrm{NP}\cap\text{co-NP}\).
+
+\concepto{Relación entre las dos preguntas de igualdad} \[
+  \mathrm P=\mathrm{NP}
+     \ \Rightarrow\ \mathrm{NP}=\text{co-NP}.
+\]
+Por contrarrecíproca,
+\(\mathrm{NP}\ne\text{co-NP}\Rightarrow
+\mathrm P\ne\mathrm{NP}\).
+
+\subsection{Reducciones polinomiales y problemas completos}
+
+\concepto{Reducción polinomial} Sean \(A,C\subseteq\Sigma^*\). Escribimos
+\(A\le_p C\) si hay una función total
+\(f\colon\Sigma^*\to\Sigma^*\) que una MTD
+computa en tiempo polinomial y que satisface
+\[
+  \forall w\in\Sigma^*\qquad
+  w\in A\ \Longleftrightarrow\ f(w)\in C.
+\]
+Se usa la reducción de la Unidad 5 con una
+cota temporal para la transformación.
+Los problemas de sintaxis diferente se
+representan mediante codificaciones sobre
+un alfabeto común.
+
+\concepto{Transferencia de tiempo polinomial} Si \(A\le_p C\) y \(C\in\mathrm P\),
+entonces \(A\in\mathrm P\).
+También se conserva la pertenencia al
+pasar del destino al origen para
+\(\mathrm{NP}\) y \(\text{co-NP}\).
+
+\concepto{NP-dureza y NP-completitud} Un lenguaje \(C\) es \emph{NP-duro},
+o pertenece a \(\mathrm{NPH}\), si
+\[
+  \forall A\in\mathrm{NP}\qquad A\le_p C.
+\]
+Es \emph{NP-completo}, o pertenece a
+\(\mathrm{NPC}\), si \(C\in\mathrm{NPH}\)
+y \(C\in\mathrm{NP}\). La dureza se prueba
+mediante reducciones hacia \(C\), y la
+pertenencia a \(\mathrm{NP}\) se verifica
+mediante una MTN de tiempo polinomial.
+
+\concepto{Transferencia de dureza y completitud} Si \(A\) es NP-duro y \(A\le_p C\),
+entonces \(C\) es NP-duro. En particular,
+si \(A\in\mathrm{NPC}\), \(A\le_p C\) y
+\(C\in\mathrm{NP}\), entonces \(C\in\mathrm{NPC}\).
+
+\concepto{Consecuencia para $\mathrm P$} Si un lenguaje NP-completo tiene una decisora de tiempo polinomial, todo lenguaje de $\mathrm{NP}$ también la tiene y se sigue $\mathrm P=\mathrm{NP}$. Que la reducción misma sea polinomial controla el costo de producir la nueva instancia y también su longitud.
+
+\concepto{Literal, cláusula y FNC} Un \emph{literal} es una variable
+proposicional \(x\) o su negación \(\neg x\).
+Una \emph{cláusula} es una disyunción de
+literales. Una fórmula está en
+\emph{forma normal conjuntiva} (FNC) si
+es una conjunción de cláusulas.
+
+Una asignación da a cada variable un
+valor de verdad. Satisface la fórmula
+cuando hace verdadera cada cláusula,
+lo que requiere un literal verdadero
+en cada una. Por convención, una cláusula
+vacía es falsa y una conjunción sin
+cláusulas es verdadera.
+
+\concepto{Lenguaje SAT} \(\mathrm{SAT}\) contiene los códigos de
+fórmulas bien formadas en FNC para las
+que existe una asignación satisfactoria.
+Los códigos inválidos quedan fuera del
+lenguaje.
+
+\concepto{Cook--Levin} SAT es NP-completo. La pertenencia se obtiene verificando una asignación. La dureza expresa que la existencia de una rama aceptante de longitud polinomial puede codificarse mediante una fórmula de tamaño polinomial. Las cláusulas imponen una configuración inicial válida, pasos consecutivos compatibles y aceptación.
+
+\concepto{Cubrimiento de vértices y clique} Sea \(G=(V,E)\) un grafo simple no dirigido
+con lista explícita de vértices. Un
+cubrimiento de vértices es un subconjunto
+\(C\subseteq V\) tal que toda arista tiene
+al menos un extremo en \(C\).
+Una clique es un subconjunto \(K\subseteq V\)
+en el que toda pareja de vértices distintos
+está unida por una arista.
+
+\(\mathrm{VC}\) contiene los pares
+\((G,k)\) con un cubrimiento de tamaño \(k\).
+\(\mathrm{CLIQUE}\) contiene los pares
+\((G,k)\) con una clique de tamaño \(k\).
+Los tamaños válidos satisfacen
+\(0\le k\le |V|\). En ese rango, para
+cubrimiento, pedir tamaño a lo sumo \(k\)
+es equivalente a pedir tamaño \(k\):
+se pueden agregar vértices a un cubrimiento.
+
+\concepto{Cadena de completitud} 3-SAT restringe cada cláusula a lo sumo a tres literales. Las reducciones de la materia satisfacen
+
+\[\mathrm{SAT}\le_p\text{3-SAT}\le_p\mathrm{VC}\le_p\mathrm{CLIQUE}.\]
+
+En el último paso, $C$ cubre todas las aristas de $G$ si y solo si $V\setminus C$ es una clique del grafo complementario. El tamaño objetivo pasa de $k$ a $|V|-k$. Cada lenguaje de la cadena admite certificados polinomiales y es NP-completo.
+
+\section{Análisis de algoritmos por conteo y por casos}
+\markright{Unidad 8\enspace $\cdot$\enspace Análisis de algoritmos por conteo y por casos}
+
+El costo de una ejecución depende de la entrada y de las operaciones consideradas elementales. Pasar de la ejecución individual a una función del tamaño requiere especificar cómo se agrupan las instancias.
+
+\subsection{Modelo de costo y elección de instancias}
+
+\concepto{Costos de una ejecución} Sea \(A\) un algoritmo y sea \(x\) una instancia.
+Fijamos una medida \(n=|x|\) y una unidad de conteo.
+El \emph{tiempo} \(t_A(x)\) es la cantidad de
+operaciones elementales efectuadas sobre \(x\).
+El \emph{espacio auxiliar} \(e_A(x)\) es la mayor
+cantidad de datos elementales que se mantienen a
+la vez durante la ejecución, excluida la
+representación de la entrada.
+
+\concepto{Operación elemental} Una operación elemental tiene un costo acotado
+por una constante independiente del tamaño de
+la entrada. La constante puede depender de la
+implementación. Comparar, sumar, multiplicar o
+asignar datos de tamaño fijo son ejemplos bajo
+el modelo de costo unitario.
+
+\concepto{Principio de invarianza} Si dos implementaciones ejecutan las mismas operaciones elementales y cada costo está entre dos constantes positivas, conservan el orden asintótico del tiempo. Con preparación constante y posibles ejecuciones de costo cero, la comparación puede escribirse sobre $1+t_A(x)$. Si la longitud de los operandos crece, hay que especificar si se cuentan operaciones aritméticas o pasos sobre bits.
+
+\concepto{Elección de instancias} Sea \(\mathcal I_n\) el conjunto no vacío de
+instancias válidas de tamaño \(n\). Cuando se
+alcanzan los extremos, los tiempos de mejor y
+peor caso son
+\[
+  T_A^{\mathrm{mejor}}(n)=\min_{x\in\mathcal I_n}t_A(x),
+  \qquad
+  T_A^{\mathrm{peor}}(n)=\max_{x\in\mathcal I_n}t_A(x).
+\]
+Si \(p_n\) es una distribución discreta sobre
+\(\mathcal I_n\), se define el tiempo de caso promedio por
+\[
+  T_A^{\mathrm{prom}}(n)=
+     \sum_{x\in\mathcal I_n}p_n(x)t_A(x),
+  \qquad
+  \sum_{x\in\mathcal I_n}p_n(x)=1,\quad p_n(x)\ge0 .
+\]
+Se pueden definir las tres cantidades para espacio
+usando \(e_A(x)\) en las mismas expresiones.
+
+Toda distribución $p_n$ da $T_A^{\mathrm{mejor}}(n)\le T_A^{\mathrm{prom}}(n)\le T_A^{\mathrm{peor}}(n)$. La esperanza del caso promedio depende de la distribución elegida sobre entradas. Para un algoritmo aleatorio también se puede fijar una entrada y tomar la esperanza sobre las elecciones internas.
+
+\subsection{Secuencias, ciclos e instrucción barómetro}
+
+\concepto{Secuencia de dos bloques} Supongamos que \(P_1\) termina y luego se ejecuta
+\(P_2\). Si sus costos sobre una misma ejecución
+son \(t_1,t_2\), el costo conjunto es \(t_1+t_2\).
+En particular, cuando los dos costos están
+expresados en función del tamaño inicial \(n\),
+\[
+  t_1(n)+t_2(n)\in
+  \Theta\bigl(\max\{t_1(n),t_2(n)\}\bigr).
+\]
+
+\concepto{Condicional} Sea \(c(x)\) el costo de evaluar la condición
+y \(b(x)\) el costo de la rama ejecutada.
+Para esa instancia, el costo del condicional
+es \(c(x)+b(x)\). Si los costos de evaluar
+la condición, ejecutar la rama afirmativa y
+ejecutar la negativa valen \(t_1(n),t_2(n),t_3(n)\),
+respectivamente, se obtiene la cota
+\[
+  t_1(n)+\max\{t_2(n),t_3(n)\}
+  \in\Theta\bigl(\max\{t_1(n),t_2(n),t_3(n)\}\bigr).
+\]
+
+\concepto{Rango de un ciclo uniforme} Sea un ciclo \textbf{para} que recorre los
+enteros desde \(a\) hasta \(b\), ambos
+incluidos, con un incremento de una unidad.
+Si el cuerpo se ejecuta para cada índice del
+rango, el número de iteraciones es
+\[
+  r=\max\{0,b-a+1\}.
+\]
+Si \(a>b\), el rango es vacío y \(r=0\).
+
+\concepto{Costo del cuerpo y costo del control} Si \(P(i)\) cuesta \(t(i,n)\) en la iteración
+\(i\), el costo de los cuerpos es
+\(\sum_{i=a}^{b}t(i,n)\). Si el costo vale
+el mismo \(t(n)\) en todo el rango, esa
+suma se convierte en \(r\,t(n)\).
+Al contar una prueba final y el control
+elemental por vuelta, el costo total se
+expresa como
+\[
+  \sum_{i=a}^{b}t(i,n)+\Theta(1+r).
+\]
+
+\concepto{Sumas útiles} Para \(m\in\mathbb N\), con suma vacía de valor \(0\),
+\[
+  \sum_{i=1}^{m}i=\frac{m(m+1)}2,
+  \qquad
+  \sum_{i=1}^{m}i^2=\frac{m(m+1)(2m+1)}6.
+\]
+
+\concepto{Terminación de ciclos} Una función variante toma valores en $\mathbb N$ y disminuye estrictamente en cada iteración. Si cada cuerpo termina, el valor inicial acota la cantidad de vueltas. Para búsqueda binaria en un arreglo ordenado con pertenencia garantizada, el tamaño del intervalo activo baja de $d$ a lo sumo a $\lfloor d/2\rfloor$ en cada vuelta que continúa. Con accesos y comparaciones unitarios, el peor tiempo es $\Theta(1+\log n)$ y el mejor es $\Theta(1)$.
+
+\concepto{Instrucción barómetro} Para cada sitio \(j\) de una instrucción
+elemental del algoritmo, sea \(F_j(x)\)
+la cantidad de veces que se ejecuta
+sobre \(x\). Un sitio \(b\) es
+\emph{barómetro} si, para cada sitio
+\(j\), existe una constante \(K_j\) tal que
+\[
+  F_j(x)\le F_b(x)+K_j
+\]
+en las ejecuciones que se analizan.
+Las constantes son independientes del
+tamaño de la entrada.
+
+\concepto{Tiempo a partir del barómetro} Si \(f(x)=F_b(x)\), el tiempo satisface
+\(1+t_A(x)\in\Theta(1+f(x))\) para
+un programa con un número fijo de sitios
+y costo elemental unitario. Cuando
+\(f(x)\ge1\) en el régimen asintótico
+analizado, se obtiene \(t_A(x)\in\Theta(f(x))\).
+
+\concepto{Costo de los ordenamientos} En selección, encontrar el mínimo de cada sufijo exige $n(n-1)/2$ comparaciones entre claves, independientemente del orden inicial. En inserción directa, una inversión es un par $j<i$ con $a_j>a_i$. Cada desplazamiento elimina una inversión. El tiempo es $\Theta(1+n+\operatorname{Inv})$. Si las $n$ claves son distintas y todas las permutaciones son equiprobables, cada par está invertido con probabilidad $1/2$ y $\mathbb E[\operatorname{Inv}]=n(n-1)/4$.
+
+\subsection{Costos sobre secuencias de operaciones}
+
+\concepto{Costo sobre una secuencia} Sea una secuencia válida de \(N\)
+llamadas desde un estado inicial \(s_0\).
+Si \(c_i\) es el costo real de la
+llamada \(i\), su costo total es
+\(\sum_{i=1}^{N}c_i\).
+Una cota \(G(N)\) que vale para el
+total de toda secuencia de longitud
+\(N\) da una cota amortizada
+\(G(N)/N\) por llamada, para \(N\ge1\).
+En \(N=0\) el costo total de las llamadas
+es \(0\).
+
+\concepto{Método agregado} Se acota directamente el costo total de toda secuencia válida desde el estado inicial fijado. En un contador binario de $m\ge1$ bits que comienza en cero, el bit de posición $h$ cambia cada $2^h$ incrementos, numerando desde $h=0$. El total de cambios en $N\ge1$ incrementos cumple
+
+\[N\le\sum_{h=0}^{m-1}\left\lfloor N/2^h\right\rfloor<2N.\]
+
+Esto da costo amortizado constante por incremento aunque una llamada individual pueda modificar los $m$ bits. La desigualdad vale para cada prefijo de la secuencia.
+
+\concepto{Método contable} A la llamada \(i\) se le asigna un cargo
+\(\widehat c_i\). Si el saldo después
+de pagar el costo real es
+\[
+  B_i=B_{i-1}+\widehat c_i-c_i\ge0,
+\]
+el cargo total más el crédito inicial
+acotan el costo verdadero:
+\(\sum_{i=1}^N c_i\le
+B_0+\sum_{i=1}^N\widehat c_i\).
+La desigualdad resulta de sumar las
+variaciones del saldo.
+
+\concepto{Método del potencial} Se asigna un potencial \(\Phi(s)\ge0\)
+a cada estado. Si \(s_i\) es el
+estado después de la llamada \(i\),
+se define su costo amortizado por
+\[
+  \widehat c_i
+   =c_i+\Phi(s_i)-\Phi(s_{i-1}).
+\]
+La suma telescópica da
+\[
+  \sum_{i=1}^N c_i
+  =\sum_{i=1}^N\widehat c_i
+     +\Phi(s_0)-\Phi(s_N).
+\]
+Si \(\Phi(s_0)=0\), la suma de
+los costos amortizados acota
+el costo real total.
+
+\section{Recurrencias, estructuras de datos y diseño}
+\markright{Unidad 9\enspace $\cdot$\enspace Recurrencias, estructuras de datos y diseño}
+
+Una recurrencia relaciona el trabajo de una llamada con el de sus subproblemas. La forma de dividir la instancia, los resultados que se guardan y el modelo de costo determinan qué recurrencia representa al algoritmo.
+
+\subsection{Reducción del tamaño por resta y por división}
+
+\concepto{Recurrencia} Una recurrencia define los términos de una sucesión a partir
+de una cantidad finita de valores iniciales y de una regla que
+expresa cada término restante mediante términos anteriores.
+Si todos los argumentos del lado derecho son menores que el
+actual y los casos base los cubren al llegar al final de
+cada descenso, la regla determina una única sucesión.
+
+\concepto{Trabajo local} Si una llamada produce subproblemas de tamaños $n_1,\ldots,n_a$ y gasta $f(n)$ fuera de ellos, el costo en esa ejecución es $f(n)+\sum_{i=1}^a T_i$, donde $T_i$ es el costo de la subllamada $i$. Sustituir cada $T_i$ por el peor costo $T(n_i)$ da una cota superior. La igualdad para el peor caso requiere que los costos propuestos puedan alcanzarse conjuntamente.
+
+\concepto{Disminución aditiva} Sean \(a,b\) enteros con \(a\ge1\) y \(b\ge1\),
+y \(k\ge0\) fijo. Consideremos
+\[
+  t(n)=
+  \begin{cases}
+    c, & 0\le n\le b,\\
+    a\,t(n-b)+f(n), & n>b ,
+  \end{cases}
+  \qquad c>0,\quad f(n)\ge0.
+\]
+Si \(f(n)\in O(n^k)\), entonces
+\[
+  t(n)\in
+  \begin{cases}
+    O(n^{k+1}), & a=1,\\
+    \Theta(a^{\lfloor n/b\rfloor}), & a>1 .
+  \end{cases}
+\]
+Si \(a=1\) y además \(f(n)\in\Theta(n^k)\),
+se obtiene \(t(n)\in\Theta(n^{k+1})\).
+
+La diferencia entre los casos proviene de la multiplicación de las llamadas. Con $a=1$ se acumula una suma sobre tamaños decrecientes. Con $a>1$ el número de hojas crece exponencialmente con la profundidad y cada hoja aporta al menos el costo base.
+
+\concepto{Forma polinomial del método maestro} Sean \(a\ge1\) y \(b\ge2\) enteros fijos,
+y \(k\ge0\) fijo. Sea
+\[
+  t(n)=
+  \begin{cases}
+    c, & 0\le n\le b,\\
+    a\,t(\lfloor n/b\rfloor)+f(n), & n>b ,
+  \end{cases}
+  \qquad c>0,\quad f(n)\ge0 .
+\]
+Con \(f(n)\in O(n^k)\) se obtienen las
+siguientes cotas. La última columna usa
+\(f(n)\in\Theta(n^k)\).
+\begin{center}
+  \begin{tabular}{@{}lcc@{}}
+    \toprule
+    Condición & Cota superior & Cota ajustada \\
+    \midrule
+    \(a>b^k\) & \(O(n^{\log_b a})\) & \(\Theta(n^{\log_b a})\) \\
+    \(a=b^k\) & \(O(n^k\log_b n)\) & \(\Theta(n^k\log_b n)\) \\
+    \(a<b^k\) & \(O(n^k)\) & \(\Theta(n^k)\) \\
+    \bottomrule
+  \end{tabular}
+\end{center}
+En el primer caso, la cota ajustada ya
+se obtiene con \(f\in O(n^k)\) y \(c>0\).
+
+\concepto{Trabajo por nivel} Para tamaños que son potencias de $b$, el nivel $i$ tiene $a^i$ llamadas de tamaño $n/b^i$. Con trabajo local $\Theta(n^k)$, su costo es del orden de $n^k(a/b^k)^i$ en los niveles a los que se aplica la cota. El cociente $a/b^k$ determina si predominan las hojas, si los niveles aportan el mismo orden o si predomina la raíz.
+
+\concepto{Búsqueda binaria y mezcla} Para búsqueda binaria, una llamada sobre la mitad y trabajo local constante dan tiempo logarítmico de peor caso. Para ordenación por mezcla, la recurrencia usa las dos mitades, de tamaños $\lfloor n/2\rfloor$ y $\lceil n/2\rceil$. El costo lineal de dividir y mezclar por nivel da $\Theta(n\log n)$ en el modelo usual de la unidad.
+
+\subsection{Recurrencias lineales}
+
+\concepto{Recurrencia lineal homogénea} Una recurrencia lineal de coeficientes
+constantes es homogénea si tiene la forma
+\[
+  u_n=\alpha_1u_{n-1}+\cdots+\alpha_du_{n-d},
+  \qquad n\ge d .
+\]
+Se fijan \(u_0,\ldots,u_{d-1}\). Su polinomio
+característico es
+\[
+  P(z)=z^d-\alpha_1z^{d-1}-\cdots-\alpha_d.
+\]
+Si se propone \(u_n=r^n\) con \(r\ne0\),
+la recurrencia se reduce a \(P(r)=0\).
+
+\concepto{Soluciones a partir de raíces no nulas} Para cada raíz \(r\ne0\) de \(P\) con
+multiplicidad \(m_r\), aparecen soluciones
+\[
+  r^n,\ nr^n,\ \ldots,\ n^{m_r-1}r^n.
+\]
+Si todas las raíces son no nulas,
+cualquier solución es una combinación
+lineal de esas sucesiones. Los coeficientes
+quedan determinados por los valores iniciales.
+
+\concepto{Cambio de variable y término independiente} Sobre tamaños $n=b^m$, tomar $u_m=T(b^m)$ transforma una división del tamaño por $b$ en un decremento del índice $m$. Si una recurrencia lineal contiene trabajo adicional conocido, la diferencia entre dos soluciones satisface la ecuación homogénea. La solución general resulta de sumar una particular a la solución homogénea y ajustar los valores iniciales.
+
+\subsection{Estructuras de datos y estrategias de diseño}
+
+\concepto{Costo y estado} En una estructura mutable, el estado producido por una operación es la entrada de la siguiente. En un arreglo que empieza con capacidad uno y duplica su capacidad cuando se llena, agregar $m$ elementos al final cuesta $\Theta(m)$ escrituras y copias en total. Las ampliaciones copian bloques de tamaños $1,2,4,\ldots$, cuya suma queda acotada linealmente. El costo amortizado por agregado es $\Theta(1)$ bajo ese modelo.
+
+\concepto{División, resolución y combinación} En \emph{dividir y conquistar}, una
+instancia se descompone en subproblemas
+menores del mismo tipo. Se resuelven
+los casos base directamente y los demás
+por recursión. Sus resultados se
+combinan para obtener el de la instancia
+original.
+
+\concepto{Algoritmo voraz} Un algoritmo voraz construye una solución
+en pasos. En cada paso, a partir del
+estado parcial, elige una alternativa
+admisible que es mejor según un criterio
+local. Una forma de probar optimalidad
+global es justificar que la solución
+parcial se puede completar de manera
+óptima después de cada elección.
+
+\concepto{Criterio de extensión óptima} Si después de cada paso existe una
+solución óptima que prolonga todas
+las decisiones ya tomadas y la rutina
+termina con una solución completa,
+esa solución es óptima.
+
+\concepto{Programación dinámica} Se resuelven primero los subproblemas
+más pequeños y se conservan resultados
+que vuelven a usarse. En una implementación
+ascendente, o \emph{bottom-up}, cada
+resultado se calcula después de los
+resultados de los que depende.
+
+\concepto{Subproblemas repetidos} La definición $F_0=0$, $F_1=1$, $F_n=F_{n-1}+F_{n-2}$ induce un árbol con subllamadas repetidas si se evalúa por recursión directa. Su tiempo es $\Theta(\varphi^n)$, con $\varphi=(1+\sqrt5)/2$, bajo costo unitario. Evaluar los estados en orden creciente necesita $\Theta(n+1)$ operaciones y basta conservar los dos valores anteriores. El espacio constante corresponde al número de registros bajo ese modelo.
+
+\subsection{Garantías de los algoritmos probabilísticos}
+
+\concepto{Garantías de salida} Las garantías se expresan sobre las elecciones aleatorias para una entrada fija.
+\begin{itemize}
+  \item Un algoritmo \emph{numérico} estima
+    una cantidad \(A\) y puede garantizar
+    \(\Pr(|\widehat A-A|\le\varepsilon)
+    \ge1-\delta\), para una tolerancia
+    \(\varepsilon>0\) y un riesgo
+    \(0<\delta<1\).
+  \item Un algoritmo de \emph{Monte Carlo}
+    entrega una respuesta que es exacta
+    con una probabilidad especificada.
+    Existe la posibilidad de que entregue
+    una respuesta errónea.
+  \item Un algoritmo de \emph{Las Vegas}
+    entrega una respuesta exacta cuando
+    encuentra una. Un intento puede fallar
+    sin respuesta, o el procedimiento puede
+    emplear un tiempo aleatorio hasta
+    obtener una respuesta.
+\end{itemize}
+
+\concepto{Reintentos independientes} Si cada intento de Las Vegas tiene probabilidad de éxito $p>0$, la probabilidad de $r$ fallos seguidos es $(1-p)^r$. Repetir hasta el primer éxito exige en promedio $1/p$ intentos. Con costo por intento acotado por $c$, el tiempo esperado es a lo sumo $c/p$ sobre la entrada fija.
+
+\concepto{Estimación por muestreo} Sea $A$ el área buscada dentro de una región de área conocida $A_R>0$. Se toman $N$ puntos independientes y uniformes en la región. Si $H$ de ellos caen en el área buscada, $\widehat A=A_R H/N$ es un estimador insesgado. Con $p=A/A_R$,
+
+\[\mathbb E[\widehat A]=A,\qquad \operatorname{Var}(\widehat A)=A_R^2p(1-p)/N\le A_R^2/(4N).\]
+
+Para una tolerancia $\varepsilon>0$ y un riesgo $0<\delta<1$, la desigualdad de Chebyshev garantiza $\Pr(|\widehat A-A|\ge\varepsilon)\le\delta$ si $N\ge A_R^2/(4\varepsilon^2\delta)$.
+
+\end{document}
