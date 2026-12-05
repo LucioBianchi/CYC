@@ -1,0 +1,1913 @@
+\documentclass[11pt,a4paper]{article}
+\input{preambulo.tex}
+
+\geometry{top=24mm,bottom=24mm,left=24mm,right=24mm}
+\definecolor{tinta}{HTML}{1E4854}
+\hypersetup{
+  pdftitle={Computabilidad y Complejidad. Ejercicios y demostraciones},
+  pdfsubject={Cuaderno para el final basado en las diapositivas de teoría},
+  pdflang={es},
+  bookmarksdepth=3,
+  pdfpagemode=UseOutlines
+}
+\setcounter{tocdepth}{2}
+\setlength{\parskip}{.4\baselineskip plus 1pt}
+\setlength{\emergencystretch}{2em}
+\clubpenalty=10000
+\widowpenalty=10000
+\raggedbottom
+\setlist[enumerate,1]{label=\alph*)}
+
+\newcounter{ficha}[subsection]
+\renewcommand{\theficha}{\thesubsection.\arabic{ficha}}
+\newcommand{\ficha}[3]{%
+  \par\addvspace{.9\baselineskip}%
+  \stepcounter{ficha}%
+  \pdfbookmark[3]{\theficha\space #2}{ficha.\theficha}%
+  \noindent{\large\bfseries\color{tinta}\theficha\enspace #2\par}%
+  \nobreak
+  {\small\textbf{#1}\hfill\textit{Teoría \textperiodcentered\ #3}\par}%
+  \nobreak\smallskip
+}
+\newcommand{\propuesto}[2]{\ficha{Ejercicio propuesto}{#1}{#2}}
+\newcommand{\resuelto}[2]{\ficha{Ejercicio desarrollado}{#1}{#2}}
+\newcommand{\demostracion}[2]{\ficha{Demostración}{#1}{#2}}
+\newcommand{\citado}[2]{\ficha{Resultado citado}{#1}{#2}}
+\newcommand{\enunciado}{\par\noindent\textbf{Enunciado.}\enspace\ignorespaces}
+\newcommand{\desarrollo}{\par\noindent\textbf{Desarrollo.}\enspace\ignorespaces}
+\newcommand{\complemento}{\par\noindent\textbf{Desarrollo complementario.}\enspace\ignorespaces}
+\newcommand{\precision}{\par\noindent\textbf{Precisión.}\enspace\ignorespaces}
+\newcommand{\paso}{\vdash_M}
+\newcommand{\teoria}{\texttt{Teoría Merged.pdf}}
+
+\pagestyle{myheadings}
+\markright{Computabilidad y Complejidad}
+\newcommand{\unidad}[2]{%
+  \section{#1}%
+  \textit{Diapositivas de referencia en \teoria, pp.~#2.}\par
+}
+
+\begin{document}
+\thispagestyle{plain}
+{\large\color{tinta} Computabilidad y Complejidad\par}
+\smallskip
+{\LARGE\bfseries Ejercicios y demostraciones de la teoría\par}
+\smallskip
+{\large Cuaderno de preparación para el final\par}
+\medskip
+{\color{tinta}\hrule}
+\medskip
+
+Las páginas indicadas en cada ficha corresponden al PDF unificado
+\teoria, contado desde la portada. Los marcadores del PDF permiten
+ir a una ficha en particular.
+
+\textbf{Ejercicio propuesto} indica una consigna para resolver.
+\textbf{Ejercicio desarrollado} y \textbf{Demostración} incluyen el
+desarrollo trabajado en las diapositivas. \textbf{Resultado citado}
+recoge un enunciado que las diapositivas mencionan. Las ampliaciones
+de los argumentos y las correcciones están señaladas en cada ficha.
+
+\begingroup
+\footnotesize
+\setlength{\parskip}{0pt}
+\pdfbookmark[1]{Índice}{indice}
+\tableofcontents
+\endgroup
+
+\clearpage
+\unidad{Problemas computacionales, lógica y conjuntos}{1--99}
+
+\subsection{Instancias, proposiciones y tablas de verdad}
+
+\resuelto{Especificación de la ordenación y una instancia}{3--5}
+\enunciado Formalizar la entrada y la salida de la ordenación y obtener la
+salida para \(31,41,59,26,41,58\).
+\desarrollo La salida es una permutación de la entrada ordenada en forma
+no decreciente. Para esta instancia se obtiene \(26,31,41,41,58,59\).
+La condición de permutación conserva las dos apariciones de \(41\).
+
+\resuelto{Reconocer proposiciones y evaluar conectivos}{9--21}
+\enunciado Clasificar «Hoy es viernes», «\(5>25\)», «\(7\) es primo»,
+«Hola», «¿Cómo estás?», «Quédense quietos» y «¡Buenísimo!». Evaluar las
+conjunciones y la disyunción de las pp.~16 y 18 y formalizar el
+condicional sobre aprobar las materias de la p.~19.
+\desarrollo Los tres primeros enunciados son proposiciones. Su valor
+es contextual en el primero, falso en el segundo y verdadero en el
+tercero. Los demás son saludo, pregunta, orden y exclamación.
+
+La conjunción «\(5\) es impar y \(6\) es par» es verdadera. La de
+«Hoy es \(3\) de noviembre y mañana es \(5\) de noviembre» es falsa.
+«Tiro las cosas viejas o que no me sirven» usa el \emph{o}
+inclusivo. Si un objeto es viejo e inútil, cumple la disyunción.
+
+Si \(p\) significa aprobar todas las materias y \(q\) que se permite
+salir el fin de semana, la promesa se expresa \(p\to q\). En el caso
+de no aprobar y no salir, el condicional es verdadero. Las tablas
+usadas en los ejemplos se reúnen a continuación.
+\begin{center}
+\begin{tabular}{@{}ccccccc@{}}
+\toprule
+\(p\) & \(q\) & \(\neg p\) & \(p\land q\) & \(p\lor q\) & \(p\to q\) & \(p\leftrightarrow q\)\\
+\midrule
+V & V & F & V & V & V & V\\
+V & F & F & F & V & F & F\\
+F & V & V & F & V & V & F\\
+F & F & V & F & F & V & V\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\propuesto{Verdad de cuatro implicaciones}{23}
+Determinar el valor de verdad de cada condicional y justificarlo mediante
+los valores de su antecedente y su consecuente.
+\begin{enumerate}
+  \item Si llueve hacia arriba, entonces sos un ser humano.
+  \item Si \(2+2=4\), entonces las ranas tienen pelo.
+  \item Si sabés leer, entonces los círculos son cuadrados.
+  \item Si los burros vuelan, entonces las tortugas saben álgebra.
+\end{enumerate}
+
+\demostracion{Contrarrecíproca y bicondicional}{24--30}
+\enunciado Justificar la equivalencia de un condicional con su
+contrarrecíproca y expresar el bicondicional como dos condicionales.
+Comparar también el condicional con su recíproca.
+\desarrollo \(p\to q\) y \(\neg q\to\neg p\) son falsos exactamente en la
+fila \(p=\mathrm{V}, q=\mathrm{F}\). Por ello
+\((p\to q)\leftrightarrow(\neg q\to\neg p)\) es una tautología.
+En esa misma fila la recíproca \(q\to p\) es verdadera. Los dos
+condicionales \(p\to q\) y \(q\to p\) son simultáneamente verdaderos
+cuando \(p,q\) coinciden. Se obtiene
+\[
+  (p\leftrightarrow q)\ \Leftrightarrow\ ((p\to q)\land(q\to p)).
+\]
+
+\citado{Tautologías y reglas de inferencia de las diapositivas}{31--40}
+En las equivalencias de la tabla, \(\Leftrightarrow\) significa
+igualdad de valor en todas las valuaciones.
+\begin{center}
+\small
+\begin{tabular}{@{}lp{.74\linewidth}@{}}
+\toprule
+Ley & Fórmula \\
+\midrule
+Doble negación & \(\neg\neg p\Leftrightarrow p\)\\
+Conmutatividad & \(p\lor q\Leftrightarrow q\lor p\), \(p\land q\Leftrightarrow q\land p\),
+\((p\leftrightarrow q)\Leftrightarrow(q\leftrightarrow p)\)\\
+Asociatividad & \((p\lor q)\lor r\Leftrightarrow p\lor(q\lor r)\),
+\((p\land q)\land r\Leftrightarrow p\land(q\land r)\)\\
+Distributividad & \(p\lor(q\land r)\Leftrightarrow(p\lor q)\land(p\lor r)\),
+\(p\land(q\lor r)\Leftrightarrow(p\land q)\lor(p\land r)\)\\
+Idempotencia & \(p\lor p\Leftrightarrow p\), \(p\land p\Leftrightarrow p\)\\
+De Morgan & \(\neg(p\lor q)\Leftrightarrow\neg p\land\neg q\),
+\(\neg(p\land q)\Leftrightarrow\neg p\lor\neg q\)\\
+Condicional & \((p\to q)\Leftrightarrow(\neg p\lor q)\Leftrightarrow\neg(p\land\neg q)\)\\
+\bottomrule
+\end{tabular}
+\end{center}
+Las implicaciones lógicas de la lista son adición \(p\Rightarrow p\lor q\),
+simplificación \((p\land q)\Rightarrow p\), \emph{modus ponens}
+\(\bigl(p\land(p\to q)\bigr)\Rightarrow q\) y \emph{modus tollens}
+\(\bigl((p\to q)\land\neg q\bigr)\Rightarrow\neg p\). La contrarrecíproca
+y la equivalencia del bicondicional se trabajan en la ficha precedente.
+
+\propuesto{Transitividades del condicional y del bicondicional}{39--40}
+Escribir como tautologías la transitividad de \(\to\) y la de
+\(\leftrightarrow\). En cada una, explicitar las dos premisas y la conclusión.
+
+\subsection{Esquemas, alcance y cuantificación}
+
+\resuelto{Sustitución en un esquema}{43--46}
+\enunciado Determinar si \(x+2=5\) es una proposición y sustituir \(x=7\).
+Explicar también por qué «\(x\) es blanca» es un esquema.
+\desarrollo Con \(x\) libre se tiene un esquema. La sustitución produce
+\(7+2=5\), que es falsa. «Esta flor es blanca» se obtiene al sustituir
+\(x\) por «esta flor» y su valor depende de la flor elegida.
+
+\propuesto{Identificar esquemas y cuantificarlos}{49--51}
+Decidir para cada expresión si es un esquema proposicional. En los
+casos afirmativos, formar una proposición con un cuantificador y
+determinar su valor de verdad sobre \(\mathbb N=\{0,1,2,\ldots\}\).
+\begin{enumerate}
+  \item \(P(n):\ n+1>n\).
+  \item \(Q(n):\ n^2+1\).
+  \item \(R(n):\ n^2-3n+2=0\).
+  \item \(S(n):\ n\) es un número racional.
+\end{enumerate}
+
+\resuelto{Alcance del existencial}{52}
+\enunciado Sean \(V(x)\) «\(x\) es verde» y \(R(x)\) «\(x\) es rojo».
+Comparar \((\exists x\,V(x))\land R(x)\) con
+\(\exists x\,(V(x)\land R(x))\).
+\desarrollo En la primera expresión, \(x\) queda libre en \(R(x)\).
+En la segunda, un único testigo debe cumplir las dos condiciones.
+
+\demostracion{Negación de cuantificadores}{53--55}
+\enunciado Negar «todos los naturales son primos» y expresar las dos
+reglas de negación de cuantificadores.
+\desarrollo La negación dice que algún natural no es primo. Por
+ejemplo, \(4\) es un testigo. En general, negar una universal exige
+un contraejemplo. Negar una existencial exige que cada candidato
+falle. De ahí
+\[
+  \neg\forall x\,P(x)\ \Leftrightarrow\ \exists x\,\neg P(x),
+  \qquad
+  \neg\exists x\,P(x)\ \Leftrightarrow\ \forall x\,\neg P(x).
+\]
+
+\propuesto{Del castellano a los símbolos}{56}
+Expresar cada proposición mediante predicados, cuantificadores y
+conectivos. Indicar el dominio y el alcance de los cuantificadores.
+\begin{enumerate}
+  \item Todos los humanos son mortales.
+  \item Hay algún número primo.
+  \item Hay honrados y además hay ladrones.
+  \item Hay ladrones o hay honrados.
+  \item Hay individuos que son ladrones o comen uvas.
+  \item No todos comen uvas.
+\end{enumerate}
+
+\propuesto{De los símbolos al castellano}{57}
+Sean \(T(x)\) «\(x\) es metal», \(F(x)\) «\(x\) se funde»,
+\(C(x)\) «\(x\) es cuadrado», \(P(x)\) «\(x\) es paralelogramo»,
+\(H(x)\) «\(x\) es humano», \(M(x)\) «\(x\) es mortal» y \(o\) el oro.
+Expresar en lenguaje corriente las fórmulas.
+\begin{enumerate}
+  \item \(\forall x\,(T(x)\to F(x))\).
+  \item \((\forall x\,T(x))\lor F(o)\).
+  \item \((\exists x\,C(x))\to(\exists x\,P(x))\).
+  \item \(\neg[\forall x\,(H(x)\to M(x))]\).
+\end{enumerate}
+
+\subsection{Inclusiones, operaciones y conjunto de partes}
+
+\resuelto{Contar elementos y describir conjuntos}{61--66}
+\enunciado Contar los elementos de \(\varnothing\), \(\{\varnothing\}\)
+y \(\{1,\{3,-1\},\varnothing\}\). Distinguir pertenencia directa y
+pertenencia a un elemento del conjunto. Escribir por comprensión el
+conjunto de naturales pares.
+\desarrollo Los tamaños son \(0,1,3\). El último conjunto contiene
+a \(\{3,-1\}\) como una unidad. Los números \(3,-1\) pertenecen a
+esa unidad. Los pares naturales son \(\{2k\mid k\in\mathbb N\}\).
+
+\resuelto{Verdad de inclusiones con el conjunto vacío}{67--81}
+\enunciado Decidir si son verdaderas
+\[
+  \varnothing\subseteq\{a,b\},\qquad
+  \varnothing\subseteq\varnothing,\qquad
+  \varnothing\subsetneq\varnothing,\qquad
+  A\subsetneq A.
+\]
+\desarrollo La prueba de las diapositivas usa que \(x\in\varnothing\)
+es falso para todo \(x\). Así \(x\in\varnothing\to x\in B\) es
+verdadero para cada \(x\) y todo \(B\). En particular, las dos
+primeras afirmaciones son verdaderas.
+\complemento Las dos inclusiones propias son falsas. La condición
+adicional \(\exists x\,(x\in B\land x\notin A)\) falla cuando ambos
+lados son el mismo conjunto.
+
+\demostracion{Igualdad de conjuntos por doble inclusión}{82--84}
+\enunciado Probar \(A=B\Leftrightarrow(A\subseteq B\land B\subseteq A)\).
+\desarrollo La igualdad exige \(x\in A\leftrightarrow x\in B\) para
+cada \(x\). Se descompone el bicondicional en los condicionales de
+ambos sentidos. Cada universal resultante es una inclusión.
+
+\propuesto{Regiones de un diagrama de Venn}{88}
+Indicar en el diagrama las regiones de
+\[
+  (A\cup B)\setminus(A\cup C),\qquad
+  (A\cap B)\cup(C\setminus B),\qquad
+  (A\setminus B)\cap C.
+\]
+\begin{center}
+\begin{tikzpicture}[scale=.84]
+  \draw[thick] (-.93,.35) circle (1.23);
+  \draw[thick] (.93,.35) circle (1.23);
+  \draw[thick] (0,-.83) circle (1.23);
+  \node at (-2.04,1.4) {\(A\)};
+  \node at (2.04,1.4) {\(B\)};
+  \node at (1.29,-1.75) {\(C\)};
+\end{tikzpicture}
+\end{center}
+
+\propuesto{Conteo de múltiplos e impares con Venn}{88}
+Un subconjunto \(X\subseteq\mathbb N\) contiene \(12\) múltiplos de \(4\),
+\(7\) de \(6\), \(5\) de \(12\) y \(8\) impares. Graficar las
+regiones e indicar cuántos elementos tiene \(X\).
+\precision Comprobar qué regiones quedan determinadas y qué puede
+ocurrir con los pares que no sean múltiplos de \(4\) ni de \(6\).
+Los datos sí determinan un mínimo.
+
+\citado{Leyes de las operaciones entre conjuntos}{87--89}
+La diapositiva enuncia conmutatividad de \(\cup,\cap\), las dos
+distributividades, doble complemento y las dos leyes de De Morgan.
+Pregunta por la relación entre las últimas y las leyes proposicionales.
+\complemento En un universo fijo, la pertenencia a \(\overline{A\cup B}\)
+equivale a \(\neg((x\in A)\lor(x\in B))\). Por De Morgan, equivale a
+\(x\in\overline A\cap\overline B\). Con \(\land\) en lugar de \(\lor\)
+se obtiene \(\overline{A\cap B}=\overline A\cup\overline B\).
+Las otras leyes se verifican traduciendo pertenencias del mismo modo.
+
+\demostracion{Diferencia respecto de una unión}{90}
+\enunciado Probar \((A\setminus B)\cap(A\setminus C)=A\setminus(B\cup C)\).
+\desarrollo Para un elemento arbitrario \(x\),
+\begin{align*}
+  x\in(A\setminus B)\cap(A\setminus C)
+  &\Leftrightarrow (x\in A\land x\notin B)\land(x\in A\land x\notin C)\\
+  &\Leftrightarrow x\in A\land\neg(x\in B\lor x\in C)\\
+  &\Leftrightarrow x\in A\setminus(B\cup C).
+\end{align*}
+La segunda equivalencia usa idempotencia, reordenamiento y De Morgan.
+
+\propuesto{Productos con un factor vacío}{91--93}
+Calcular \(\varnothing\times A\), \(B\times\varnothing\) y
+\(\varnothing\times\varnothing\). Justificar a partir de la condición
+para que \((a,b)\) pertenezca a un producto cartesiano.
+
+\propuesto{El gráfico de una función dentro del producto cartesiano}{94}
+Justificar que el gráfico de una función parcial o total \(f\) de \(A\)
+en \(B\) es un subconjunto de \(A\times B\). Revisar la pregunta de la
+diapositiva sobre si la inclusión es siempre propia.
+\precision Si \(A\ne\varnothing\) y \(B\) tiene al menos dos elementos,
+la unicidad de la imagen hace propia la inclusión. Para una función
+total con codominio unitario, el gráfico puede ser todo \(A\times B\).
+
+\resuelto{Gráficos y dominios de tres funciones}{95}
+\enunciado Describir y clasificar \(n\mapsto 2n\) sobre \(\mathbb N\),
+\(x\mapsto-\sqrt{x}\) sobre \(\mathbb R\) y \(x\mapsto\sqrt{x}\) sobre
+\(\mathbb R_{>0}\). Determinar si \((0,0)\) está en cada gráfico.
+\desarrollo La primera es total e incluye \((0,0)\). La segunda es
+parcial sobre \(\mathbb R\), con dominio efectivo \(x\ge0\), e incluye
+\((0,0)\). La tercera es total en su dominio y excluye \((0,0)\).
+Si se consideran simultáneamente las dos ramas del gráfico
+\(y^2=x\), cada \(x>0\) tiene dos imágenes. La raíz cuadrada principal
+por sí sola sí es una función.
+
+\resuelto{Partes de conjuntos pequeños}{96--98}
+\enunciado Calcular \(\rho(\{a,b\})\) con \(a\ne b\),
+\(\rho(\varnothing)\), \(\rho(\{\varnothing\})\) y
+\(\rho(\{\{\varnothing\},\varnothing\})\).
+\desarrollo Para dos elementos, \(\rho(\{a,b\})=\{\varnothing,\{a\},\{b\},\{a,b\}\}\).
+El mismo criterio da
+\begin{align*}
+  \rho(\varnothing)&=\{\varnothing\},\\
+  \rho(\{\varnothing\})&=\{\varnothing,\{\varnothing\}\},\\
+  \rho(\{\{\varnothing\},\varnothing\})
+    &=\{\varnothing,\{\{\varnothing\}\},\{\varnothing\},
+         \{\{\varnothing\},\varnothing\}\}.
+\end{align*}
+
+\unidad{Cardinalidad y límites de la computabilidad}{100--164}
+
+\subsection{Conjuntos finitos y comparación por inyecciones}
+
+\demostracion{Cardinal del conjunto de partes por inducción}{102--105}
+\enunciado Demostrar que para todo conjunto finito \(A\) con
+\(|A|=n\) se cumple \(|\rho(A)|=2^n\).
+\desarrollo Para \(n=0\), el único subconjunto es el vacío y
+\(2^0=1\). Supongamos el resultado para todo conjunto de tamaño
+\(n\). Escribimos uno de tamaño \(n+1\) como \(A'=A\cup\{a\}\),
+con \(a\notin A\). Sus partes se separan en las que omiten \(a\)
+y las que lo contienen. Las primeras corresponden a \(\rho(A)\).
+La aplicación \(S\mapsto S\cup\{a\}\) establece una biyección
+entre \(\rho(A)\) y las segundas. Las dos familias son disjuntas.
+Por lo tanto, \(|\rho(A')|=2^n+2^n=2^{n+1}\).
+
+\resuelto{Comparación de dos conjuntos finitos}{107--111}
+\enunciado Comparar \(|\{a,b\}|\) y \(|\{3,7,x\}|\) suponiendo
+distintos los elementos de cada conjunto.
+\desarrollo La función \(a\mapsto3\), \(b\mapsto7\) es inyectiva.
+Una función de tres elementos a dos asigna al menos dos entradas
+a la misma salida. Así \(|\{a,b\}|<|\{3,7,x\}|\).
+
+\citado{Orden entre cardinales y Cantor--Schröder--Bernstein}{109, 161--164}
+Probar que la comparación por inyecciones es reflexiva,
+antisimétrica entre cardinales y transitiva. Las diapositivas citan
+Cantor--Schröder--Bernstein para pasar de dos inyecciones opuestas
+a una biyección.
+\complemento La identidad prueba reflexividad y la composición
+de inyecciones, transitividad. La antisimetría expresa igualdad
+de cardinalidades cuando hay inyecciones en ambos sentidos.
+Por Cantor--Schröder--Bernstein, esas dos inyecciones bastan para
+obtener \(|A|=|B|\) también bajo la definición por biyección.
+
+\subsection{Los cinco ejercicios de comparación infinita}
+
+\demostracion{Naturales positivos y naturales}{112 inciso a, 113--119}
+\enunciado Probar \(|\mathbb N|=|\mathbb N^+|\), con
+\(\mathbb N^+=\mathbb N\setminus\{0\}\).
+\desarrollo La inclusión \(n\mapsto n\) inyecta \(\mathbb N^+\) en
+\(\mathbb N\). El sucesor \(n\mapsto n+1\) inyecta \(\mathbb N\) en
+\(\mathbb N^+\). La comparación en ambos sentidos da la igualdad.
+
+\demostracion{Cardinalidad de los naturales pares}{112 inciso b, 120--124}
+\enunciado Probar \(|P|=|\mathbb N|\), con \(P=\{2n\mid n\in\mathbb N\}\).
+\desarrollo \(P\hookrightarrow\mathbb N\) por inclusión y
+\(\mathbb N\hookrightarrow P\) mediante \(n\mapsto2n\).
+En particular, un subconjunto propio infinito puede tener la
+misma cardinalidad que el conjunto que lo contiene.
+
+\propuesto{Cardinalidad de los enteros}{112 inciso c}
+Mostrar \(|\mathbb Z|\le|\mathbb N|\) definiendo una inyección.
+Justificar que las imágenes de enteros negativos y no negativos
+se puedan distinguir.
+
+\demostracion{Enumeración diagonal de pares de naturales}{112 inciso d, 125--140}
+\enunciado Probar \(|\mathbb N\times\mathbb N|=|\mathbb N|\).
+Explicar el orden de enumeración de \((i,j)\) y justificar que a
+cada par le corresponda un índice distinto.
+\desarrollo La inyección \(n\mapsto(n,n)\) da un sentido. En el
+otro se recorren los pares por \(s=i+j\) creciente y, dentro de
+cada diagonal, por \(i\) creciente. Hay \(s+1\) pares en la diagonal
+\(s\), con \(\sum_{h=1}^{s}h=s(s+1)/2\) pares en las anteriores.
+Así se puede tomar, desde el índice cero,
+\[
+  \pi(i,j)=\frac{(i+j)(i+j+1)}{2}+i.
+\]
+Los índices de una diagonal forman un intervalo disjunto de los
+de las demás. Dentro de la misma diagonal, \(i\) distingue los
+pares y determina \(j=s-i\). Esto prueba la inyectividad y las dos
+comparaciones dan la igualdad.
+
+\propuesto{Cardinalidad de los racionales positivos}{112 inciso e}
+Mostrar \(|\mathbb Q^+|\le|\mathbb N|\), con
+\(\mathbb Q^+=\{q\in\mathbb Q\mid q>0\}\). Al representar un racional
+por numerador y denominador, atender a la existencia de fracciones
+distintas que expresan el mismo número.
+
+\subsection{Teorema de Cantor y existencia de funciones no computables}
+
+\citado{Criterio de numerabilidad para conjuntos infinitos}{141}
+Si \(A\) es infinito y \(|A|\le|\mathbb N|\), entonces
+\(|A|=|\mathbb N|\).
+\complemento Una inyección \(f\colon A\to\mathbb N\) tiene
+imagen infinita. Podemos recorrer esa imagen tomando su mínimo
+y luego el menor número de la imagen mayor que el anterior.
+Cada elemento aparece porque solo hay finitos naturales menores
+que él. Aplicar la inversa de \(f\) en su imagen da una
+enumeración de \(A\) sin repeticiones.
+
+\demostracion{El conjunto de partes de los naturales no es numerable}{141--149}
+\enunciado Demostrar que \(|\mathbb N|<|\rho(\mathbb N)|\). La
+p.~149 enuncia la extensión \(|A|<|\rho(A)|\) a todo conjunto.
+\desarrollo La aplicación \(n\mapsto\{n\}\) es inyectiva.
+Si \(\rho(\mathbb N)\) fuera a lo sumo numerable, se podría listar
+como \(A_0,A_1,\ldots\), pues contiene infinitos conjuntos distintos.
+Definimos \(D=\{n\in\mathbb N\mid n\notin A_n\}\). Si \(D=A_k\),
+resultaría \(k\in D\Leftrightarrow k\notin D\). La lista omite a \(D\)
+y, por lo tanto, la desigualdad es estricta.
+\complemento Para \(f\colon A\to\rho(A)\) arbitraria,
+\(D=\{a\in A\mid a\notin f(a)\}\) queda fuera de la imagen por el
+mismo argumento. La ausencia de una sobreyección excluye una
+biyección. Junto con la inyección \(a\mapsto\{a\}\), se deduce
+la desigualdad estricta.
+
+\demostracion{Hay más funciones totales que programas}{6, 150--153}
+\enunciado Resolver la pregunta de si todo problema computacional
+admite un algoritmo. Probar que existen funciones totales
+\(\mathbb N\to\mathbb N\) que ningún programa computa.
+\desarrollo A cada \(A\subseteq\mathbb N\) le corresponde su función
+característica \(\chi_A\), con \(\chi_A(n)=1\) si \(n\in A\) y
+\(0\) en otro caso. Distintos conjuntos dan funciones distintas.
+Así hay \(|\rho(\mathbb N)|>\aleph_0\) funciones características.
+Un programa tiene un texto finito sobre un alfabeto finito y
+puede recibir, por ejemplo, el índice de ese texto en un listado
+por longitud. Por ello hay a lo sumo \(\aleph_0\) programas.
+Cada programa que computa una función total produce una sola.
+En particular, alguna función característica carece de programa,
+lo que da un problema de decisión sin algoritmo.
+
+\citado{Cardinalidad de los reales e hipótesis del continuo}{155--160}
+La teoría cita \(|\mathbb N|<|\mathbb R|\) y remite a la diagonal de
+Cantor en un video. También pregunta si el cardinal
+\(c=|\mathbb R|\) coincide con \(\aleph_1\), el menor cardinal
+estrictamente mayor que \(\aleph_0\). Esa igualdad es la hipótesis
+del continuo.
+\complemento Una diagonal sobre \((0,1)\) muestra la desigualdad.
+Si se listaran todos sus reales, se tomaría de cada decimal su
+expansión sin cola de nueves. El decimal que en posición \(n\)
+elige \(1\) si el \(n\)-ésimo dígito del \(n\)-ésimo real es
+distinto de \(1\), y \(2\) en otro caso, discrepa de todas las filas.
+La inclusión de los naturales en los reales da la comparación
+en el otro sentido. La hipótesis del continuo es independiente
+de ZFC (teoría de conjuntos de Zermelo--Fraenkel con elección)
+si ZFC es consistente.
+
+\unidad{Máquinas de Turing y lenguajes formales}{165--245}
+
+\subsection{Transiciones, cinta y máquinas de cómputo}
+
+\resuelto{Leer reglas y calcular configuraciones}{169--172, 175--178, 192--197}
+\enunciado En una configuración \(u\,q\,av\), el cabezal lee \(a\).
+Escribir la configuración siguiente en los ejemplos de las
+diapositivas. \(B\) es el blanco y se abrevia la cinta infinita.
+\begin{enumerate}
+  \item Desde \(q_1\,casa\), aplicar \(\delta(q_1,c)=(q_2,a,\derecha)\).
+  \item Desde \(a\,q_3\,aabbb\), aplicar \(\delta(q_3,a)=(q_4,b,\derecha)\).
+  \item Desde \(ab\,q_4\,abbb\), aplicar \(\delta(q_4,a)=(q_4,a,\izquierda)\).
+\end{enumerate}
+\desarrollo Las configuraciones resultantes son \(a\,q_2\,asa\),
+\(ab\,q_4\,abbb\) y \(a\,q_4\,babbb\), respectivamente. En el
+primer ejemplo cambian el símbolo leído, la posición y el estado.
+En el tercero cambia solo la posición. La notación \(\paso^*\)
+se usa para cero o más pasos y permite unir tramos de una traza.
+
+\propuesto{Varias transiciones aplicables a la vez}{173--174}
+Explicar cómo cambiaría el modelo si, para un mismo par
+\((q,a)\), hubiera varias líneas aplicables. Analizar si una tabla
+así sigue definiendo una función con los mismos tipos de
+argumento y de resultado. Comparar con la transición a un
+conjunto de alternativas de la unidad 7.
+
+\propuesto{Diez actividades de construcción de máquinas}{179--180}
+Describir las transiciones de una MT para cada consigna. En las
+primeras cinco, la entrada está formada por \(a,b\) y el cabezal
+empieza en el primer símbolo. Las escrituras sin entrada indicada
+se pueden plantear desde una cinta en blanco.
+\begin{enumerate}
+  \item Borrar el primer símbolo de la cadena solo si es \(a\).
+  \item Borrar el primer símbolo de la cadena.
+  \item Borrar todos los símbolos de la cadena.
+  \item Borrar los símbolos en posiciones pares.
+  \item Recorrer la cadena hacia la derecha y luego hacia la izquierda
+    alternadamente, de forma indefinida y sin cambiarla.
+  \item Escribir \(1\) indefinidamente hacia la derecha.
+  \item Escribir \(0\) indefinidamente hacia la izquierda.
+  \item Escribir la palabra \texttt{casa}.
+  \item Escribir indefinidamente \texttt{casa-casa-casa-\ldots} hacia
+    la izquierda.
+  \item Escribir \(1\) al final por la derecha y \(0\) al comienzo por
+    la izquierda, alternando barridos y extendiendo la cadena en
+    cada cambio de sentido, indefinidamente.
+\end{enumerate}
+
+\resuelto{Agregar un bit de paridad y trazar la ejecución}{181--182, 190--191, 198}
+\enunciado Construir una máquina que agregue un bit a una entrada
+binaria para que la cantidad total de unos sea par. Dar la
+transición como tabla o grafo y trazar el cómputo sobre \(100101\).
+\desarrollo Se usan \(q_0\) y \(q_1\) para recordar, respectivamente,
+que la cantidad de unos leídos es par o impar. \(q_d\) es
+el estado de detención. El barrido conserva cada bit.
+\[
+\begin{array}{c|ccc}
+        &0&1&B\\ \hline
+ q_0&(q_0,0,\derecha)&(q_1,1,\derecha)&(q_d,0,\derecha)\\
+ q_1&(q_1,0,\derecha)&(q_0,1,\derecha)&(q_d,1,\derecha)
+\end{array}
+\]
+\begin{align*}
+  q_0\,100101
+   &\paso 1\,q_1\,00101 \paso 10\,q_1\,0101 \paso 100\,q_1\,101\\
+   &\paso 1001\,q_0\,01 \paso 10010\,q_0\,1 \paso 100101\,q_1\,B\\
+   &\paso 1001011\,q_d\,B .
+\end{align*}
+\(\lambda\) tiene cero unos y produce \(0\).
+
+\resuelto{Interpretar tres máquinas que borran la cinta}{183--184}
+\enunciado Las tres máquinas tienen
+\(\delta(q_0,x)=(q_0,B,\derecha)\) para \(x\in\{0,1\}\).
+Determinar qué hace cada una con las siguientes reglas sobre \(B\).
+La variante a) pasa a \(q_1\) conservando \(B\) y moviéndose
+a la derecha, con \(q_1\) sin reglas. La b) deja la transición
+indefinida. La c) usa \((q_0,B,\derecha)\).
+\desarrollo Todas dejan en blanco la entrada tras un barrido.
+La a) se detiene en \(q_1\), la b) se detiene en \(q_0\) y la c)
+sigue desplazándose hacia la derecha sobre blancos indefinidamente.
+
+\propuesto{Sucesor de un número unario}{185, ejercicio 3}
+Sumar \(1\) al número \(n\) representado en la cinta mediante \(1^n\).
+Cero se representa con \(\lambda\). Usar
+\(\Sigma=\{1\}\), \(\Gamma=\{1,B\}\).
+
+\propuesto{Corrimiento de una cadena binaria}{185, ejercicio 4}
+Desplazar una palabra binaria una celda hacia la derecha y marcar
+con \(\#\) la celda que ocupaba el primer símbolo desplazado.
+Usar \(\Sigma=\{0,1\}\), \(\Gamma=\{0,1,B,\#\}\).
+
+\subsection{Palabras, lenguajes y reconocimiento}
+
+\citado{Inclusiones de la jerarquía de lenguajes}{199--204}
+El diagrama ubica regulares dentro de libres de contexto, estos
+dentro de sensibles al contexto y estos dentro de recursivos,
+con los recursivamente enumerables como clase exterior.
+La diapositiva presenta el esquema de inclusiones. La prueba
+de las separaciones se desarrolla en la unidad 3 del resumen teórico.
+
+\resuelto{Ejemplos de alfabetos, palabras, longitudes y lenguajes}{205--211}
+\enunciado Examinar los conjuntos \(\{a,b\}\), \(\{0,1\}\),
+\(\{a,b,\ldots,z\}\), \(\{0,1,00,01\}\) y \(\{sa,ca,casa\}\).
+Con los alfabetos indicados, reconocer palabras válidas, calcular
+\(\lvert\texttt{perro}\rvert\), \(\lvert010\rvert\) y \((ab)^3\),
+y distinguir ejemplos de lenguajes binarios.
+\desarrollo Los tres primeros son alfabetos de símbolos unitarios.
+Los dos últimos contienen cadenas compuestas bajo la interpretación
+usual de las letras y los bits del ejemplo. Si se declaran tokens
+atómicos distintos, es posible usar etiquetas de varias letras.
+Sobre el binario, \(0011,101,1\) son palabras. Las longitudes
+pedidas son \(5\) y \(3\), y \((ab)^3=ababab\).
+Sobre \(\{a,b\}\), las primeras palabras son
+\(\lambda,a,b,aa,ab,ba,bb,\ldots\).
+Sobre \(\Sigma=\{0,1\}\), son lenguajes
+\(\varnothing,\Sigma^*,\{\lambda\}\) y \(1\Sigma^*\).
+
+\resuelto{Lenguaje y traza de una máquina que mira el último bit}{213--214, 219--221}
+\enunciado Encontrar \(L(M)\) y trazar \(0101\). En cualquiera de los
+dos estados de trabajo, leer \(0\) lleva a \(q_0\), leer \(1\) lleva
+a \(q_1\) y el cabezal avanza conservando el bit. Sobre \(B\),
+\(q_0\) lleva a \(q_R\) y \(q_1\) a \(q_A\), conservando \(B\)
+y avanzando. \(q_0\) es el estado inicial.
+\desarrollo Tras cada bit, el estado recuerda el último símbolo leído.
+Se acepta exactamente \(\{w1\mid w\in\{0,1\}^*\}\).
+\[
+ q_0\,0101\paso 0\,q_0\,101\paso 01\,q_1\,01
+ \paso 010\,q_0\,1\paso 0101\,q_1\,B\paso 0101B\,q_A\,B.
+\]
+La entrada vacía lleva directamente a \(q_R\).
+
+\resuelto{Reconocer todas las cadenas de unos, incluida la vacía}{215--216}
+\enunciado Hallar el lenguaje de la máquina que en \(q_0\) lee y
+conserva unos avanzando, acepta sobre \(B\) y pasa a \(q_1\) sobre
+\(0\). En \(q_1\) conserva y avanza para todo símbolo.
+\desarrollo \(L(M)=\{1^n\mid n\ge0\}\). La presencia de un \(0\)
+inicia el recorrido infinito por \(q_1\). Si la cadena es vacía,
+la primera lectura de \(B\) produce aceptación. El ejemplo
+muestra una reconocedora que diverge ante ciertas entradas.
+
+\citado{Computar una función y reconocer su gráfico}{217}
+La teoría afirma que se puede estudiar el cómputo de \(f\) a partir
+del lenguaje de pares \((w,f(w))\). Se toma una codificación con un
+separador ajeno a los alfabetos de los componentes.
+\complemento Para \(f\) total, computar \(f(w)\) y comparar con el
+segundo componente decide el gráfico. En sentido inverso, con una
+reconocedora del gráfico, se enumeran salidas candidatas y se
+intercalan sus simulaciones sobre los pares con \(w\). Exactamente
+una acepta. La existencia de \(f(w)\) garantiza que esa búsqueda
+termina y la unicidad garantiza que devuelve el valor correcto.
+
+\propuesto{Una cinta para dos bloques de igual longitud}{224, inciso a}
+Construir una MT \(M\) tal que
+\(L(M)=\{0^n1^n\mid n\ge1\}\) y escribir las trazas para
+\(w_1=0011\) y \(w_2=011\).
+
+\propuesto{Búsqueda del patrón abab}{224, inciso b}
+Construir sobre \(\Sigma=\{a,b,c\}\) una MT que se detenga si y solo
+si la palabra de entrada contiene el patrón \(\texttt{abab}\).
+
+\subsection{Equivalencia de modelos}
+
+\demostracion{Comenzar sobre el primer o sobre el último símbolo}{225--234}
+\enunciado Probar la equivalencia entre los modelos de MT que
+comienzan sobre extremos opuestos de una entrada. Analizar
+explícitamente la entrada \(\lambda\).
+\desarrollo Sea \(M\) una máquina que empieza sobre el primer
+símbolo. Una máquina \(M'\) que empieza en el último agrega un
+estado inicial \(p\) y copia las reglas de \(M\). En \(p\) se
+mueve hacia la izquierda conservando cada \(x\in\Sigma\).
+Al encontrar \(B\) aplica \(\delta'(p,B)=(q_0,B,\derecha)\).
+A partir de entonces la cinta y el cabezal reproducen el cómputo
+de \(M\). Si \(M\) acepta, \(M'\) acepta. Si \(M\) llega a \(q_R\)
+o diverge, \(M'\) reproduce ese resultado. Esto da las dos
+inclusiones entre los lenguajes. Para \(\lambda\), la preparación
+deja el cabezal sobre un blanco de una cinta enteramente blanca.
+\complemento El sentido dejado por completar en la p.~234 usa un
+barrido hacia la derecha hasta \(B\), seguido por un movimiento
+a la izquierda que entra al estado inicial de la máquina que
+se quiere simular. Se preserva el mismo invariante de simulación.
+
+\resuelto{Posicionarse sobre el primer uno}{235--236}
+\enunciado Construir una máquina que entregue el control a una
+subrutina con el cabezal sobre el primer \(1\) de una entrada binaria.
+\desarrollo \(\delta(q_0,0)=(q_0,0,\derecha)\) saltea ceros y
+\(\delta(q_0,1)=(q_1,1,\quieto)\) entra en la subrutina sin
+mover el cabezal. El diagrama muestra el recorrido hasta un
+\(1\). Si se exige una reconocedora total en sus transiciones,
+se puede enviar la lectura \(B\) en \(q_0\) a \(q_R\).
+
+\demostracion{Sentido directo de la equivalencia D-I y D-I-S}{237--238}
+\enunciado Indicar qué dos simulaciones se necesitan y cuál es inmediata.
+\desarrollo Toda máquina D-I es también D-I-S, porque utiliza el
+subconjunto \(\{\derecha,\izquierda\}\) de los movimientos permitidos.
+El sentido inverso requiere simular las reglas con \(\quieto\).
+
+\propuesto{Simular una pausa sin movimiento de pausa}{239, ejercicio 1}
+Para toda MT D-I-S, construir una MT D-I equivalente.
+Verificar qué ocurre si el estado destino de la pausa es de
+aceptación o rechazo.
+
+\propuesto{Separar la escritura y el desplazamiento}{239, ejercicio 2}
+Dada una MT D-I-S, construir otra equivalente que nunca
+cambie el símbolo leído y desplace el cabezal en el mismo paso.
+
+\resuelto{Interpretar una transición de dos cintas}{240--243}
+\enunciado Interpretar
+\(\delta(q_i,(a_1,a_2))=(q_j,(a_3,\derecha),(a_4,\izquierda))\).
+\desarrollo Con las lecturas \(a_1,a_2\), se escriben \(a_3,a_4\)
+en las respectivas cintas. La primera cabeza va a la derecha y
+la segunda a la izquierda. El control único pasa a \(q_j\).
+
+\citado{Equivalencia de una cinta y varias cintas}{244}
+Una máquina con un número fijo de cintas reconoce los mismos
+lenguajes que una máquina de una cinta.
+\complemento La dirección hacia varias cintas usa solo la primera.
+En la dirección hacia una, se representan segmentos de las cintas
+simuladas con separadores y una marca por cabezal. Un barrido lee
+los símbolos marcados y otro escribe y cambia las marcas según la
+transición original. Si un cabezal pasa a una celda nueva, se amplía
+el segmento simulando un blanco. Cada paso cuesta una cantidad finita
+de pasos físicos. Se preservan aceptación, rechazo y divergencia.
+
+\resuelto{Dos cintas para contar ceros y unos en bloques}{245}
+\enunciado Definir la transición de una MT de dos cintas que reconozca
+\(\{0^n1^n\mid n\ge1\}\).
+\desarrollo La primera cinta conserva la entrada. La segunda
+almacena un \(0\) por cada \(0\) inicial. Al leer el primer \(1\),
+la segunda cabeza retrocede sobre el último \(0\) copiado.
+\begin{align*}
+  \delta(q_0,(0,B))&=(q_0,(0,\derecha),(0,\derecha)),\\
+  \delta(q_0,(1,B))&=(q_1,(1,\quieto),(B,\izquierda)),\\
+  \delta(q_1,(1,0))&=(q_1,(1,\derecha),(0,\izquierda)),\\
+  \delta(q_1,(B,B))&=(q_A,(B,\quieto),(B,\quieto)).
+\end{align*}
+Las combinaciones restantes llevan a \(q_R\). Se requiere que
+los dos cabezales agoten simultáneamente sus bloques. Sin un
+primer \(1\), sin \(0\) para emparejar, o con un \(0\) luego de los
+unos, la entrada se rechaza.
+
+\unidad{Lenguajes decidibles y reconocibles}{246--288}
+
+El lenguaje aceptado por \(M\) se denota \(L(M)\). Usamos
+\(\claseR\) para los lenguajes decidibles y \(\claseRE\) para los
+reconocibles. Un lenguaje está en \(\claseCoR\) o \(\claseCoRE\)
+si su complemento está en \(\claseR\) o \(\claseRE\), respectivamente.
+
+\subsection{Intersección, complemento y simulación de dos máquinas}
+
+\demostracion{Intersección de dos lenguajes recursivos}{248--251}
+\enunciado Dados \(L_1,L_2\in\claseR\), decidir si
+\(L_1\cap L_2\) es recursivo y construir una máquina de dos cintas.
+\desarrollo Se preserva \(w\) en la cinta 1. En una copia de la cinta
+2 se simula la decisora \(M_1\). Si rechaza, se rechaza. Si acepta, se
+limpia la cinta 2, se restaura una copia de \(w\) y se simula la
+decisora \(M_2\). La respuesta de \(M_2\) es la respuesta final.
+
+Para la copia se usa
+\(\delta(q_c,(x,B))=(q_c,(x,\derecha),(x,\derecha))\) sobre \(x\in\Sigma\).
+Al leer \((B,B)\), la primera cabeza queda quieta y la segunda
+retrocede hasta el blanco a la izquierda de la copia. Se avanza
+un paso hacia el primer símbolo y se inicia \(M_1\). En su
+simulación, si \(\delta_1(p,x)=(r,y,m)\), se usa
+\(\delta(p,(B,x))=(r,(B,\quieto),(y,m))\).
+El estado de aceptación de \(M_1\) se usa como estado interno.
+La limpieza y la equivalencia de la construcción se piden en la
+p.~252.
+
+\propuesto{Completar la máquina de intersección}{249--252}
+\begin{enumerate}
+  \item Diseñar un criterio de fin de borrado de la segunda cinta luego
+    de simular \(M_1\). La cinta puede contener blancos intermedios
+    entre símbolos escritos.
+  \item Completar la transición para los pasos 3, 4 y 5 de la
+    construcción. Estos pasos borran la cinta 2, vuelven a copiar
+    la entrada y simulan \(M_2\), respectivamente.
+  \item Demostrar \(L(M)=L(M_1)\cap L(M_2)\) y la detención de \(M\)
+    para cada palabra.
+\end{enumerate}
+\precision Una estrategia de borrado consiste en mantener dos marcas
+que acoten toda la zona que pudo visitar la simulación. Un primer
+blanco interior no garantiza que el resto de la cinta esté en blanco.
+
+\demostracion{Cierre por complemento y coincidencia de R con co-R}{253--256}
+\enunciado Probar \(\claseR\subseteq\claseCoR\) y
+\(\claseCoR\subseteq\claseR\).
+\desarrollo Si \(M\) decide \(L\), al intercambiar \(q_A,q_R\) se obtiene
+una máquina que acepta \(w\) si y solo si \(M\) se detenía rechazando
+\(w\). Como \(M\) siempre se detiene, esto decide \(\overline L\).
+Por tanto, \(L\in\claseR\Rightarrow L\in\claseCoR\).
+Si \(L\in\claseCoR\), entonces \(\overline L\in\claseR\). Su
+complemento \(L\) pertenece a \(\claseR\) por el primer sentido.
+
+\demostracion{Un lenguaje es decidible si él y su complemento son reconocibles}{257--261}
+\enunciado Probar \(\claseR=\claseRE\cap\claseCoRE\).
+\desarrollo \(L\in\claseR\) implica \(L,\overline L\in\claseR\), luego
+ambos son reconocibles. Para el otro sentido sean \(M,N\)
+reconocedoras de \(L,\overline L\). La máquina de las diapositivas
+usa una cinta para \(w\), dos para sendas copias de \(w\) y la
+cuarta para un contador \(i\). Para \(i=1,2,\ldots\), simula a
+lo sumo \(i\) pasos de \(M\) y \(i\) de \(N\) desde copias limpias.
+Si \(M\) acepta o \(N\) rechaza, acepta. Si \(N\) acepta o \(M\)
+rechaza, rechaza. Un rechazo explícito de cualquiera de las
+reconocedoras es una respuesta confiable sobre su propio lenguaje.
+
+\complemento Cada etapa termina porque el presupuesto \(i\) es finito.
+Alguna de las dos reconocedoras acepta en tiempo finito, pues \(w\)
+pertenece exactamente a uno de los dos lenguajes. A más tardar
+en la etapa que alcanza ese tiempo la máquina produce la respuesta
+correcta. Para implementar el presupuesto se puede guardar \(i\)
+en unario y consumir una marca de una copia por paso simulado.
+
+\propuesto{Formalización de la simulación paralela}{259--260}
+Sobre la máquina de cuatro cintas de la ficha anterior, demostrar
+\(L(M')=L\), justificar que \(M'\) se detiene siempre y explicar
+cómo limitar cada subcómputo a \(i\) pasos.
+
+\subsection{Generación y codificación}
+
+\resuelto{Orden canónico de palabras binarias}{262--263}
+\enunciado Posicionar \(\lambda\), \(01\) y \(0000\) en el orden
+canónico y explicar cómo generar todas las palabras.
+\desarrollo El orden comienza
+\(\lambda,0,1,00,01,10,11,000,001,\ldots\). El índice desde uno de
+\(w\) tiene representación binaria \(1w\). Para longitud \(n\)
+hay \(2^n-1\) palabras anteriores a la primera de esa longitud.
+Se suma el valor binario de \(w\) y se cuenta desde uno. Así las
+posiciones pedidas son \(1,5,16\). Para generar el orden, se recorren
+las palabras de un ancho fijo por incremento con acarreo. Tras
+el desborde se aumenta el ancho y se reinicia con ceros.
+
+\propuesto{Dos máquinas enumeradoras en orden canónico}{264}
+\begin{enumerate}
+  \item Escribir en la primera cinta las palabras de \(\{0,1\}^*\) en
+    orden canónico, separadas por comas.
+  \item Generar las palabras de \(\{a,b,c\}^*\) en orden canónico,
+    separadas por comas. El comienzo es
+    \(\lambda,a,b,c,aa,ab,ac,ba,bb,bc,ca,cb,cc,aaa,aab,\ldots\).
+\end{enumerate}
+
+\demostracion{Enumerar un lenguaje recursivo en orden canónico}{265}
+\enunciado ¿Puede una MT generar las palabras de \(L\in\claseR\)
+en orden canónico?
+\desarrollo Se enumeran los candidatos de \(\Sigma^*\) en ese orden.
+Se ejecuta la decisora de \(L\) sobre cada uno y se copia el
+candidato original a la salida solo si la decisora acepta.
+Cada simulación termina y, antes de una palabra dada, hay
+finitos candidatos anteriores. La máquina emite todo \(L\).
+
+\demostracion{Enumerar un lenguaje recursivamente enumerable}{266}
+\enunciado ¿Puede una MT generar todas las palabras de
+\(L\in\claseRE\)?
+\desarrollo Sea \(M\) una reconocedora. La enumeradora visita pares
+positivos \((i,j)\) por \(i+j\) creciente y, entre los de igual
+suma, por \(i\) creciente. Para cada par, simula \(j\) pasos de \(M\)
+sobre \(w_i\) y emite \(w_i\) si observa aceptación. Una palabra
+aceptada en \(t\) pasos aparece al considerar \((i,j)\) con
+\(j\ge t\). Solo se emiten palabras aceptadas. Puede haber
+repeticiones, que se pueden quitar guardando las palabras ya emitidas.
+
+\resuelto{Codificar una transición y una máquina en binario}{267--268}
+\enunciado Codificar \(\delta(q_0,a_2)=(q_1,a_4,\derecha)\) y una
+MT con \(Q=\{q_0\}\), \(\Sigma=\{a,b\}\), \(\Gamma=\{B,a,b\}\),
+que sobre \(a\) acepta conservándolo y avanza, y sobre \(b,B\)
+rechaza conservando el símbolo y quedándose en la celda.
+\desarrollo Los códigos de \(q_A,q_R,q_i\) son \(1,11,1^{i+3}\).
+Los de \(B,a_i\) son \(1,1^{i+1}\). Los de los movimientos
+\(\derecha,\izquierda,\quieto\) son \(1,11,111\). Se separan
+los cinco campos con \(0\) y las quíntuplas con \(00\).
+La primera transición se codifica \(\mathtt{11101110111101111101}\).
+Para la máquina completa se obtienen
+\begin{center}\small
+\begin{tabular}{@{}lll@{}}
+\toprule
+Lectura en \(q_0\) & Transición & Código \\
+\midrule
+\(a\) & \((q_A,a,\derecha)\) & \texttt{1110110101101}\\
+\(b\) & \((q_R,b,\quieto)\) & \texttt{111011101101110111}\\
+\(B\) & \((q_R,B,\quieto)\) & \texttt{11101011010111}\\
+\bottomrule
+\end{tabular}
+\end{center}
+Hay \(3!=6\) órdenes de concatenación de las transiciones. Para
+la última fila se sigue la escritura \(B\) del grafo y del código.
+
+\propuesto{Código de máquina de menor valor binario}{269}
+Buscar el código válido de menor valor numérico, permitiendo
+un alfabeto de entrada unitario. La diapositiva propone como
+candidato la máquina \(\Sigma=\{a\},\Gamma=\{B,a\},Q=\{q_0\}\)
+con \(\delta(q_0,a)=(q_A,a,\derecha)\) y
+\(\delta(q_0,B)=(q_A,B,\quieto)\), listadas en ese orden.
+Determinar si es mínimo y justificar un código que lo alcance.
+
+\demostracion{Decidibilidad de los códigos bien formados}{270}
+\enunciado Probar que \(L_{\langle M\rangle}\), el conjunto de
+códigos válidos, es recursivo para un alfabeto de entrada fijado.
+\desarrollo Se realiza un chequeo sintáctico sobre un texto finito.
+Se separan las quíntuplas y sus campos, se validan los códigos de
+símbolos, estados y movimientos, y se comprueba que haya
+exactamente una transición por par de estado de trabajo y símbolo
+de cinta. Los estados de parada solo aparecen como destinos.
+Ninguno de los chequeos requiere ejecutar la máquina codificada.
+
+\subsection{Diagonal y máquina universal}
+
+\demostracion{El lenguaje diagonal no es reconocible}{247, 271--272}
+\enunciado Dada la enumeración \(w_i\) de \(\{0,1\}^*\), sea
+\(M_i\) la MT con código \(w_i\). Si \(w_i\) es inválido, se le
+asigna una MT fija que rechaza todo. Probar
+\(L_D=\{w_i\mid w_i\notin L(M_i)\}\notin\claseRE\).
+\desarrollo Si alguna máquina reconociera \(L_D\), aparecería en
+una posición \(k\). Al evaluar \(w_k\) se obtiene
+\[
+  w_k\in L_D\ \Leftrightarrow\ w_k\notin L(M_k)\
+     \Leftrightarrow\ w_k\notin L_D,
+\]
+contradicción. El criterio es que \(M_i\) no acepte \(w_i\),
+lo que incluye rechazos explícitos y ejecuciones infinitas.
+
+\resuelto{Cómo simula una máquina universal de cinco cintas}{273--276}
+\enunciado Explicar cómo una MT universal ejecuta el código de otra
+máquina. Interpretar la configuración de la p.~276.
+\desarrollo La primera cinta guarda \(\langle M\rangle\,\mathtt{000}\,w\).
+Las otras cuatro representan cinta simulada, posición del
+cabezal, estado y símbolo leído. Se busca la quíntupla que
+coincide con el estado y la lectura simulados, y se actualizan
+esos datos y la cinta. En la figura, la cinta simulada contiene
+\(\mathtt{11\,0\,111\,0\,11}\), que representa \(aba\). La posición
+es la primera, el estado \(\mathtt{111}\) representa \(q_0\) y
+el símbolo leído \(\mathtt{11}\) representa \(a\).
+
+\demostracion{El complemento del diagonal es reconocible e indecidible}{277--278}
+\enunciado Clasificar \(L_D\) y \(\overline{L_D}\).
+\desarrollo Para reconocer \(\overline{L_D}\), se rechaza un código
+inválido y, para un código válido \(w_i\), se usa la máquina
+universal para simular \(M_i\) sobre \(w_i\). Se acepta cuando
+\(M_i\) acepta. Así \(L_D\in\claseCoRE\). Si \(L_D\) o su
+complemento fueran decidibles, ambos lo serían. Esto contradice
+\(L_D\notin\claseRE\).
+
+\demostracion{Reconocibilidad del lenguaje universal}{279}
+\enunciado Probar que
+\(L_u=\{\langle M\rangle\,\mathtt{000}\,w\mid M\text{ acepta }w\}\)
+pertenece a \(\claseRE\).
+\desarrollo La máquina valida y separa el par. Para un par válido,
+simula a \(M\) sobre \(w\) y reproduce su aceptación, rechazo o
+divergencia. Los pares inválidos se rechazan por sintaxis.
+Resulta una reconocedora de \(L_u\).
+
+\demostracion{El complemento del lenguaje universal queda fuera de RE}{280--283}
+\enunciado Probar \(\overline{L_u}\notin\claseRE\) y deducir
+\(L_u\notin\claseR\).
+\desarrollo Supongamos una reconocedora \(V\) de \(\overline{L_u}\).
+Para reconocer \(L_D\) sobre \(x=w_i\) válido se simula \(V\)
+sobre \(x\,\mathtt{000}\,x\). Este par pertenece a \(\overline{L_u}\)
+exactamente si \(M_i\) no acepta \(x\). Para \(x\) inválido se acepta
+directamente, porque la máquina asignada a ese índice rechaza todo.
+Esto reconocería \(L_D\), contradicción. Si \(L_u\) fuera decidible,
+su complemento también sería decidible y, por tanto, reconocible.
+
+\precision La validación previa evita que un separador contenido en
+\(x\) se interprete como el delimitador del par. En un par válido,
+el complemento abarca tanto las detenciones en \(q_R\) como las
+ejecuciones infinitas.
+
+\demostracion{Un lenguaje fuera de RE y de co-RE}{247, 284--288}
+\enunciado Probar que
+\(L_\star=\{1w\mid w\in L_D\}\cup\{0w\mid w\notin L_D\}\)
+queda fuera de \(\claseRE\cup\claseCoRE\).
+\desarrollo Si \(L_\star\) fuese reconocible, anteponer \(1\) y
+simular su reconocedora permitiría reconocer \(L_D\), porque
+\(w\in L_D\Leftrightarrow 1w\in L_\star\). Si
+\(\overline{L_\star}\) fuese reconocible, anteponer \(0\) y simular
+esa reconocedora tendría el mismo efecto, porque
+\(w\in L_D\Leftrightarrow 0w\in\overline{L_\star}\).
+Ambas posibilidades contradicen el teorema diagonal. Estos
+ejemplos, junto con \(L_u\), muestran que
+\(\claseR\subsetneq\claseRE\subsetneq\rho(\Sigma^*)\).
+
+\unidad{Reducibilidad e indecidibilidad}{289--317}
+
+\subsection{Construcción y corrección de reducciones}
+
+Escribimos \(A\le_m C\) para la reducción por una función total
+computable \(f\) que cumple \(w\in A\Leftrightarrow f(w)\in C\)
+para todo \(w\in\Sigma^*\). En las construcciones con códigos,
+\(\mathcal C\) es el conjunto decidible de códigos válidos y
+\(\lambda\) es un ejemplo de código inválido.
+
+\resuelto{Cambiar el símbolo inicial de una palabra}{289--292}
+\enunciado Sean \(L_1=a\{a,b\}^*\) y \(L_2=b\{a,b\}^*\).
+Construir \(f\) y demostrar \(L_1\le_m L_2\).
+\desarrollo La máquina cambia el primer \(a\) por \(b\), el
+primer \(b\) por \(a\) y conserva la cinta blanca en \(\lambda\).
+Se detiene en un paso para cualquier entrada. Empieza con \(b\)
+a la salida exactamente cuando empezaba con \(a\) a la entrada.
+
+\resuelto{De paridad par a paridad impar}{293--295, ejercicio 1}
+\enunciado Sean \(L_1\) y \(L_2\) los lenguajes binarios con
+cantidad de unos par e impar, respectivamente. Probar \(L_1\le_m L_2\).
+\desarrollo La reducción es \(f(w)=1w\). Se conserva la lectura
+inicial y se mueve una celda a la izquierda. En el blanco se
+escribe \(1\) y se detiene. Sirve también para \(w=\lambda\).
+La cuenta de unos aumenta en uno, por lo que invierte paridad
+tanto para instancias positivas como para negativas.
+
+\propuesto{De paridad par a exactamente un uno}{296, ejercicio 2}
+Sean \(L_1=\{w\in\{0,1\}^*\mid \operatorname{cant}_1(w)\text{ es par}\}\)
+y \(L_2=\{w\in\{0,1\}^*\mid \operatorname{cant}_1(w)=1\}\).
+Probar \(L_1\le_m L_2\) con la máquina sugerida. \(q_0,q_1\)
+recuerdan la paridad par e impar. En ambos, se borra cada bit
+y se avanza a la derecha. Sobre \(0\) se conserva el estado y
+sobre \(1\) se intercambia. Al leer \(B\), \(q_0\) escribe \(1\)
+y \(q_1\) deja \(B\), en ambos casos con destino \(q_d\).
+La tarea pide probar que \(M_f\) se detiene para todo \(w\) y
+que cumple la bicondicional.
+
+\resuelto{Decisoras de un lenguaje y reconocedoras del complemento}{297--298, ejercicio 3}
+\enunciado Fijado \(L\in\claseR\), las diapositivas piden reducir
+\(A_L=\{\langle M\rangle\in\mathcal C\mid M\text{ decide }L\}\) a
+\(B_F=\{\langle M\rangle\in\mathcal C\mid L(M)=F\}\) con \(F=\overline L\).
+La transformación propuesta intercambia \(q_A,q_R\) en los
+campos de destino de un código válido y deja intactos los inválidos.
+\desarrollo La edición de un código finito es computable y toda
+decisora de \(L\) se transforma en una decisora de \(F\).
+\precision La vuelta de la bicondicional presentada en la p.~298 falla
+si \(L\ne\varnothing\). A partir de una decisora de \(L\), se
+puede obtener \(M\) que diverge en \(L\) y rechaza en \(F\).
+Su código queda fuera de \(A_L\), pero el intercambio hace
+que acepte exactamente \(F\), de modo que la salida cae en \(B_F\).
+Para \(L=\varnothing\), la transformación sí funciona, ya que
+aceptar todo después del intercambio equivale a rechazar
+explícitamente toda entrada antes de él.
+
+\complemento En general, \(A_L\le_m B_F\) si y solo si \(F\) es
+infinito. Si \(F\) es infinito, enumeramos sus palabras \(z_i\)
+en orden canónico y las emparejamos con todas las entradas \(w_i\).
+A partir de un código válido \(c\) construimos una máquina que
+rechaza fuera de \(F\) y acepta \(z_i\) cuando \(M_c\) se detiene
+con la respuesta correcta sobre \(w_i\), comprobada con una
+decisora fija de \(L\). La construcción del código termina.
+La máquina resultante reconoce exactamente \(F\) si y solo si
+\(M_c\) decide \(L\). Los códigos inválidos se mandan a \(\lambda\).
+
+Si \(F\) es finito, \(B_F=P\setminus Q\) con \(P,Q\) reconocibles.
+\(P\) pide que una máquina válida acepte todas las palabras de la
+lista finita \(F\). \(Q\) pide que acepte alguna palabra fuera de
+\(F\). Las preimágenes computables conservan esta forma.
+Para ver que \(A_L\) queda fuera de ella, tomemos el lenguaje
+diagonal de pares válidos \(x=\langle P_x,Q_x\rangle\) tales que
+\(P_x\) no acepta \(x\) o \(Q_x\) acepta \(x\). Si ese lenguaje
+fuera \(E\setminus G\) con \(E,G\) reconocibles, evaluar el par de
+sus reconocedoras daría una contradicción.
+
+Ese lenguaje se reduce a \(A_L\). Dado un par válido \(x\),
+generamos una máquina que sobre \(v\) prueba a lo sumo \(|v|\)
+pasos de \(P_x(x)\). Si observa aceptación, espera que \(Q_x(x)\)
+acepte, incluso entrando en bucle si rechaza. En cualquier
+ejecución que supera esa prueba, responde con la decisora de \(L\).
+La máquina decide \(L\) precisamente si \(P_x\) nunca acepta
+\(x\) o \(Q_x\) acepta \(x\). En otro caso hay longitudes
+suficientes para detectar la aceptación de \(P_x\) y divergir.
+Para pares inválidos se devuelve \(\lambda\). Una reducción
+de \(A_L\) a \(B_F\) haría que el lenguaje diagonal fuese una
+diferencia de reconocibles, lo que contradice su construcción.
+
+\demostracion{Transferencia de decidibilidad y reconocibilidad}{299--304}
+\enunciado Sean \(A\le_m C\). Probar \(C\in\claseR\Rightarrow A\in\claseR\)
+y \(C\in\claseRE\Rightarrow A\in\claseRE\). Enunciar las
+contrarrecíprocas.
+\desarrollo Sobre \(w\), se calcula \(f(w)\) y luego se ejecuta
+una máquina de \(C\) sobre esa salida. Por la bicondicional, se
+acepta exactamente \(A\). Si la segunda máquina decide \(C\), la
+composición siempre termina. Si la segunda reconoce \(C\), la
+composición acepta los miembros de \(A\) y puede divergir fuera
+de \(A\). Por contrarrecíproca, \(A\notin\claseR\) implica
+\(C\notin\claseR\) y \(A\notin\claseRE\) implica \(C\notin\claseRE\).
+La misma \(f\) reduce \(\overline A\) a \(\overline C\), lo que
+también permite transferir pertenencia a \(\claseCoRE\).
+
+\subsection{Detención, universalidad, vaciedad y equivalencia}
+
+\demostracion{El problema de la detención es reconocible e indecidible}{305--311}
+\enunciado Demostrar que
+\(\mathrm{HP}=\{\langle M\rangle\,\mathtt{000}\,w\mid
+ \langle M\rangle\in\mathcal C,\ M\text{ se detiene sobre }w\}\)
+está en \(\claseRE\setminus\claseR\).
+\desarrollo Una reconocedora valida el par y simula \(M\) sobre \(w\).
+Acepta en cuanto la simulación se detiene, sea en \(q_A\) o \(q_R\).
+Si la simulación sigue indefinidamente, la reconocedora también.
+Con la definición por códigos válidos, los pares mal formados y
+los códigos de máquina inválidos se rechazan.
+
+Para probar indecidibilidad se reduce \(L_u\) a \(\mathrm{HP}\).
+Dado un par válido, se reemplaza cada destino \(q_R\) de \(M\)
+por un estado nuevo \(q_\infty\) y se agregan reglas
+\(\delta'(q_\infty,x)=(q_\infty,x,\quieto)\) para cada \(x\in\Gamma\).
+Se devuelve el código de la nueva máquina \(M'\) emparejado
+con la misma \(w\). Si la entrada es inválida, se devuelve
+\(\lambda\). La edición del código termina. Una aceptación
+original sigue siendo una parada. Ante un rechazo explícito o
+una divergencia de \(M\), la máquina \(M'\) diverge.
+Así, el par está en \(L_u\) si y solo si su imagen está en
+\(\mathrm{HP}\). Puesto que \(L_u\) es indecidible, también
+\(\mathrm{HP}\) lo es.
+
+\precision El diagrama de la p.~305 acepta un código de máquina
+inválido dentro de un par sintáctico. Eso requeriría declarar
+una máquina de reemplazo que se detiene. Para el lenguaje de
+pares válidos definido arriba, se toma \(q_R\) en ese caso.
+
+\demostracion{Universalidad del lenguaje de una máquina}{312--314}
+\enunciado Probar que \(L_{\Sigma^*}=\{\langle M\rangle\in\mathcal C\mid
+L(M)=\Sigma^*\}\) es indecidible.
+\desarrollo Se reduce \(L_u\) a \(L_{\Sigma^*}\). Para un par válido
+\((\langle M\rangle,w)\), se genera el código de una máquina \(M'\)
+que borra su entrada \(v\), escribe \(w\), posiciona el cabezal
+y simula \(M\) sobre \(w\). La reducción escribe esa tabla finita
+y termina independientemente del comportamiento de \(M\).
+Si \(M\) acepta \(w\), \(M'\) acepta toda entrada. De otro modo
+ninguna entrada se acepta. Para un par inválido se devuelve
+\(\lambda\). La bicondicional y la indecidibilidad de \(L_u\)
+dan el resultado.
+
+\citado{Universalidad tampoco es reconocible}{315}
+La diapositiva indica \(\overline{L_u}\le_m L_{\Sigma^*}\) y deduce
+\(L_{\Sigma^*}\notin\claseRE\).
+\complemento Para un par válido, se genera una decisora que sobre
+\(v\) simula \(M(w)\) durante \(|v|\) pasos y acepta si no observa
+aceptación en ese plazo. Si \(M\) nunca acepta \(w\), acepta
+todo. Si \(M\) acepta al paso \(t\), la decisora rechaza todas
+las palabras de longitud al menos \(t\). Un par inválido, que
+pertenece a \(\overline{L_u}\), se transforma en el código de
+una máquina que acepta todo. Se cumple la reducción.
+
+\propuesto{Reducción al problema de la vaciedad del lenguaje}{315}
+Probar \(\overline{L_u}\le_m L_{\varnothing}\), donde
+\(L_{\varnothing}=\{\langle M\rangle\in\mathcal C\mid L(M)=\varnothing\}\).
+Explicitar qué se devuelve al leer un par inválido, porque ese
+par pertenece a \(\overline{L_u}\).
+
+\demostracion{Equivalencia de dos lenguajes aceptados}{316--317}
+\enunciado Probar \(L_{\mathrm{EQ}}\notin\claseRE\), donde
+\(L_{\mathrm{EQ}}=\{(\langle M_1\rangle,\langle M_2\rangle)\mid
+L(M_1)=L(M_2)\}\) sobre códigos válidos y un mismo alfabeto.
+\desarrollo Se reduce \(L_{\Sigma^*}\) a \(L_{\mathrm{EQ}}\)
+emparejando un código válido \(\langle M\rangle\) con el código de
+una máquina fija \(T\) que acepta \(\Sigma^*\). Por ejemplo,
+sobre \(\Sigma=\{a,b\}\) y \(\Gamma=\{B,a,b\}\), se usa
+\(\delta_T(q_0,x)=(q_A,x,\quieto)\) para todo \(x\in\Gamma\).
+Para una entrada inválida se devuelve \(\lambda\).
+La equivalencia \(L(M)=\Sigma^*\Leftrightarrow L(M)=L(T)\)
+da la reducción. Como \(L_{\Sigma^*}\notin\claseRE\), tampoco
+\(L_{\mathrm{EQ}}\) es reconocible.
+
+\unidad{Notación asintótica}{318--345}
+
+Para una función de referencia \(f\), las clases \(O(f)\),
+\(\Omega(f)\) y \(\Theta(f)\) expresan una cota superior, inferior
+y ajustada, respectivamente. Las cotas son por constantes
+positivas a partir de un umbral.
+
+\subsection{Cuantificadores y ejemplos de pertenencia}
+
+\resuelto{Formas de expresar una cota eventual}{320--325}
+\enunciado Reformular \(\forall^\infty n\,[t(n)\le cf(n)]\)
+mediante un umbral. Interpretar \(\exists^\infty n\) y discutir
+si se puede exigir que \(t\) tome solo valores positivos.
+\desarrollo \(\forall^\infty n\,P(n)\) significa que solo finitos
+naturales incumplen \(P\), o que existe \(n_0\) tal que
+\(P(n)\) vale para todo \(n\ge n_0\). En cambio,
+\(\exists^\infty n\,P(n)\) equivale a que para cada \(m\) haya
+un \(n\ge m\) con \(P(n)\). Un modelo de costos puede admitir
+el cero. Para cotas eventuales basta trabajar en una cola
+donde \(t,f\) estén definidas y sean no negativas.
+
+\resuelto{Lectura de expresiones con O grande}{326--327}
+\enunciado Interpretar \(n^2=O(n^3)\), \(f(n)=2n^2+O(n)\) y
+\(2n^2+O(n)=O(n^2)\). Explicar el tratamiento de
+\(n/\log n\) en \(0,1\) y del polinomio \(t(n)=n^3-3n^2-n-8\).
+\desarrollo La primera expresión abrevia \(n^2\in O(n^3)\):
+\(n^2\le n^3\) para \(n\ge1\). La segunda expresa que hay un
+término de error \(r(n)\) de magnitud \(O(n)\). De ello se
+deduce \(2n^2+r(n)\in O(n^2)\) y, de hecho, en \(\Theta(n^2)\).
+Si las expresiones de orden se interpretan como conjuntos,
+\(2n^2+O(n)\) queda incluido en \(O(n^2)\).
+Para \(n/\log n\) se puede tomar \(n_0=2\).
+El polinomio satisface \(0\le t(n)\le n^3\) para \(n\ge4\).
+Sus valores negativos en el prefijo no afectan la pertenencia.
+
+\subsection{Pruebas de las reglas de comparación}
+
+\propuesto{Dualidad y cota ajustada}{328--331}
+Demostrar con las definiciones
+\[
+ g\in\Omega(f)\ \Leftrightarrow\ f\in O(g),
+ \qquad
+ \Theta(f)=O(f)\cap\Omega(f).
+\]
+En la primera afirmación se deben justificar las dos direcciones.
+En la segunda se necesita un umbral común para la cota superior
+y la inferior.
+
+\propuesto{Reflexividad y transitividad de las tres cotas}{332}
+Para \(K\in\{O,\Omega,\Theta\}\), demostrar \(f\in K(f)\) y
+\((f\in K(g)\land g\in K(h))\Rightarrow f\in K(h)\).
+Trabajar a partir de las constantes y los umbrales de cada cota.
+
+\demostracion{Regla del umbral}{333--336}
+\enunciado Para \(t,f\colon\mathbb N\to\mathbb R_{>0}\), probar que
+\(t\in O(f)\) equivale a que exista \(c>0\) con \(t(n)\le cf(n)\)
+para todo \(n\in\mathbb N\).
+\desarrollo Dados \(c_1>0,n_0\) para la cota eventual, se elige
+\[
+   c=\max\bigl(\{c_1\}\cup\{t(n)/f(n)\mid 0\le n<n_0\}\bigr).
+\]
+El cociente está definido por positividad. \(c\) cubre el
+prefijo finito y conserva la cota desde \(n_0\). Si \(n_0=0\),
+queda \(c=c_1\). Una cota global da una cota eventual con
+umbral cero. Para \(\Omega\) se puede usar un mínimo positivo
+y para \(\Theta\) se combinan ambos ajustes.
+
+\demostracion{Regla del máximo y su hipótesis de signo}{337--343}
+\enunciado Probar \(O(f+g)=O(\max\{f,g\})\) para funciones
+eventualmente no negativas. Extender a \(\Theta\) y a una
+cantidad fija de sumandos. Explicar el ejemplo
+\(n+n^2-n^2\) de las diapositivas.
+\desarrollo Si \(M(n)=\max\{f(n),g(n)\}\), sumar \(M(n)\) a
+\(0\le\min\{f(n),g(n)\}\le M(n)\) da
+\(M(n)\le f(n)+g(n)\le2M(n)\). Las dos desigualdades permiten
+transformar cotas superiores de la suma en cotas superiores
+del máximo y viceversa. También dan \(f+g\in\Theta(M)\).
+Para \(k\) sumandos eventualmente no negativos el factor
+superior es \(k\) sobre un umbral común. En el ejemplo,
+la suma vale \(n\) y el máximo vale \(n^2\) para \(n\ge1\).
+El término \(-n^2\) viola la hipótesis y permite la cancelación.
+
+\citado{Regla del límite y los tres valores del cociente}{344--345}
+\enunciado Sea \(g(n)>0\) desde algún umbral. Si
+\(\ell=\lim_{n\to\infty}f(n)/g(n)\), clasificar \(f\) con respecto a
+\(O(g),\Omega(g),\Theta(g)\) en los tres casos de la teoría.
+\begin{center}
+\begin{tabular}{@{}lccc@{}}
+\toprule
+\(\ell\) & \(f\in O(g)\) & \(f\in\Omega(g)\) & \(f\in\Theta(g)\)\\
+\midrule
+\(0\) & Sí & No & No\\
+\(0<\ell<+\infty\) & Sí & Sí & Sí\\
+\(+\infty\) & No & Sí & No\\
+\bottomrule
+\end{tabular}
+\end{center}
+\complemento Con \(0<\ell<+\infty\) el cociente queda
+eventualmente entre \(\ell/2\) y \(3\ell/2\).
+Si tiende a cero, queda por debajo de cualquier constante
+positiva a partir de un umbral. Si tiende a \(+\infty\), queda
+por encima de cualquier constante positiva a partir de un
+umbral. Multiplicar por \(g(n)>0\) da las pertenencias.
+\precision En la tercera fila, la p.~344 ya implica
+\(f\in\Omega(g)\) por dualidad de \(g\in O(f)\).
+La p.~345 imprime \(f\notin\Omega(g)\) para ese caso.
+
+\unidad{Complejidad temporal}{346--380}
+
+Una MTD es una máquina de Turing determinista y una MTN es no
+determinista. Para \(\mathrm{DTIME}(t)\) y \(\mathrm{NTIME}(t)\)
+se exige una cota de peor caso \(O(t(n))\) en el modelo respectivo.
+Las clases \(\mathrm P\) y \(\mathrm{NP}\) reúnen los lenguajes
+decidibles con cotas polinomiales en esos modelos.
+
+\subsection{Máquinas no deterministas y simulación determinista}
+
+\resuelto{Construcción y trazas de una MTN para los prefijos 00 y 01}{347--351}
+\enunciado Construir una MTN \(N\) que reconozca
+\(\{w\in\{0,1,2,3\}^*\mid w\text{ comienza con }00\text{ o }01\}\).
+Mostrar dónde se bifurca el cómputo y dibujar las trazas sobre
+los datos de las pp.~350--351.
+\desarrollo Si la primera lectura es \(0\), la máquina tiene dos
+alternativas, \((q_1,0,\derecha)\) y \((q_2,0,\derecha)\).
+En \(q_1\) acepta al leer \(0\) y en \(q_2\) acepta al leer \(1\).
+Los demás pares llevan a \(q_R\), conservando la lectura y la
+posición en las ramas de rechazo de la p.~349.
+Para \(021\), las configuraciones \(0\,q_1\,21\) y
+\(0\,q_2\,21\) llevan ambas a \(0\,q_R\,21\).
+Para \(0023\), una rama \(0\,q_1\,023\) lleva a \(0\,q_A\,023\)
+y otra \(0\,q_2\,023\) a \(0\,q_R\,023\). La primera basta para aceptar.
+
+\precision La p.~351 escribe \(0054\), que usa \(5,4\) fuera del
+alfabeto indicado. Se puede tomar \(0023\) con ese alfabeto,
+o ampliar el alfabeto para conservar la traza impresa. Solo
+los dos primeros símbolos se examinan en el ejemplo.
+
+\resuelto{Aceptar con una rama infinita y otras que rechazan}{352--353}
+\enunciado Trazar la máquina de la p.~352 sobre \(0010\). Desde
+\(q_0\) se puede rechazar o, si se lee \(0\), pasar a \(q_1\)
+avanzando. En \(q_1\) se puede avanzar a la derecha indefinidamente,
+y la lectura \(0\) permite además entrar a \(q_A\) sin moverse.
+\desarrollo Una rama rechaza desde \(q_0\). Otra sigue
+\[
+ q_0\,0010 \paso 0\,q_1\,010 \paso 0\,q_A\,010 .
+\]
+La rama que sigue avanzando puede aceptar sobre el último \(0\)
+o seguir sobre blancos para siempre. La entrada pertenece a
+\(L(N)\) porque hay una rama que alcanza \(q_A\).
+Para interpretar los tres árboles de la p.~353, se busca una
+hoja \(q_A\). En el primero y en el tercero no la hay. En el
+segundo sí, aunque también hay ramas infinitas.
+
+\propuesto{Divisibilidad por dos o por tres}{354}
+Construir una MTN \(N\) sobre \(\Sigma=\{0,1\}\) con
+\[
+  L(N)=\{w\in\Sigma^*\mid \operatorname{cant}_1(w)
+                     \text{ es divisible por }2\text{ o por }3\}.
+\]
+Explicar qué alternativas se exploran y cómo se procesa
+\(\lambda\), cuya cantidad de unos es cero.
+
+\demostracion{Simulación en anchura de una MTN}{355--358}
+\enunciado Probar que si \(N\) es una MTN, existe una MTD \(M\)
+con \(L(M)=L(N)\).
+\desarrollo Sea \(r\) el máximo número de alternativas para un
+par de estado y símbolo. Una rama queda descrita por índices
+\(1,\ldots,r\). La MTD usa una cinta para la entrada, otra para
+generar secuencias de índices en orden canónico y una tercera
+para simular \(N\). Con cada secuencia se reinicia la simulación
+desde \(w\) y se ejecuta la elección indicada en cada paso.
+Las elecciones que no existen en el nodo correspondiente se
+descartan. Por ejemplo, con \(r=3\) se prueban \(1,2,3,11,12,\ldots\).
+Si alguna rama acepta, su secuencia es finita y se examina en
+algún momento. Una aceptación de la MTD reproduce una rama
+válida de la MTN. Se obtiene igualdad de lenguajes.
+
+\demostracion{Costo exponencial de la simulación determinista}{359--362}
+\enunciado Si todos los cómputos de una MTN de tiempo \(t(n)\)
+tienen a lo sumo \(t(n)\) pasos, justificar la cota determinista
+\(O(d^{t(n)})\) para algún \(d>1\).
+\desarrollo El árbol tiene ramificación acotada por una constante
+\(r\) de la máquina. Hasta profundidad \(T=t(n)\) hay a lo sumo
+\(1+r+\cdots+r^T\) nodos. La simulación por niveles puede
+detenerse al agotar todas las ramas. Cada nodo se puede procesar
+con sobrecosto polinomial en \(1+T\), siguiendo solo los segmentos
+de cinta que se alcanzaron. El producto queda acotado por
+\(O(d^T)\) al aumentar la base \(d\). La cota debe cubrir todas
+las ramas, incluidas las de entradas aceptadas.
+
+\precision La inclusión que se obtiene para las clases es
+\(\mathrm P\subseteq\mathrm{NP}\subseteq\mathrm{EXP}\subsetneq\claseR\),
+con \(\mathrm{EXP}=\bigcup_{k\ge1}\mathrm{DTIME}(2^{n^k})\).
+El diagrama de la p.~362 rotula \(\claseR=\mathrm{EXP}\).
+\complemento Para ver que la inclusión exterior es estricta,
+se pueden interpretar entradas válidas \(x=[M,a,k]\) como
+códigos de una MTD y dos enteros positivos. El lenguaje contiene
+los códigos \(x\) para los que \(M\) no alcanza \(q_A\) sobre \(x\)
+en los primeros \(2^{a(|x|+1)^k}\) pasos. La simulación acotada
+lo decide. Si una máquina exponencial
+decidiera ese lenguaje, su propio código con constantes \(a,k\)
+suficientes permitiría simularla hasta su parada. Sobre ese
+código, la definición le exigiría aceptar si y solo si no acepta.
+
+\subsection{Pertenencia a NP y clases complementarias}
+
+\demostracion{El viajante en versión de decisión pertenece a NP}{365--367}
+\enunciado Dadas \(m\) ciudades, los caminos y sus distancias, y
+un límite \(d\), decidir si existe una trayectoria que visita
+cada ciudad una sola vez y recorre una distancia \(\le d\).
+Justificar pertenencia a \(\mathrm{NP}\).
+\desarrollo Una MTN genera una permutación. En cada etapa elige
+una ciudad de la lista de pendientes, la quita de esa lista y
+la agrega al recorrido. Se verifican los caminos consecutivos
+y su suma, y se acepta si la distancia cumple el límite.
+Para una respuesta afirmativa hay una rama con el orden correcto.
+Cada rama contiene \(m\) elecciones y un número polinomial
+de búsquedas en la entrada. Las longitudes codificadas se suman
+con aritmética polinomial en la longitud de la representación.
+La teoría estima \(O(n^2)\) en su modelo de recorridos y
+operaciones, con \(n\) la longitud de la entrada.
+La variante que exige volver al origen verifica también el
+último camino.
+
+\demostracion{La clase P está en la intersección de NP y co-NP}{368}
+\enunciado Probar \(L\in\mathrm P\Rightarrow
+L\in\mathrm{NP}\cap\text{co-NP}\).
+\desarrollo Toda MTD se puede ver como MTN con una sola alternativa.
+Así \(L\in\mathrm P\Rightarrow L\in\mathrm{NP}\). La decisora
+polinomial de \(L\) se transforma en una decisora polinomial de
+\(\overline L\) intercambiando estados finales. Entonces
+\(\overline L\in\mathrm{NP}\) y, por definición, \(L\in\text{co-NP}\).
+El intercambio de finales en una MTN cualquiera puede aceptar
+tanto \(w\) en la original como \(w\) en la modificada si la
+primera tiene ramas de ambas clases.
+
+\demostracion{Relación entre P, NP y co-NP}{369}
+\enunciado Probar \(\mathrm{NP}\ne\text{co-NP}\Rightarrow
+\mathrm P\ne\mathrm{NP}\).
+\desarrollo Si \(\mathrm P=\mathrm{NP}\), al tomar clases
+complementarias queda \(\text{co-P}=\text{co-NP}\). Como
+\(\mathrm P=\text{co-P}\), se tendría \(\mathrm{NP}=\text{co-NP}\).
+La contrarrecíproca es el resultado.
+
+\subsection{Reducciones polinomiales y completitud}
+
+La relación \(A\le_p C\) es \(A\le_m C\) con una función de
+reducción computable por una MTD en tiempo polinomial en
+\(|w|\). Escribimos \(\mathrm{NPH}\) para los lenguajes NP-duros
+y \(\mathrm{NPC}=\mathrm{NP}\cap\mathrm{NPH}\).
+
+\demostracion{Transferencia de pertenencia a P}{370--371}
+\enunciado Probar \(A\le_p C\) y \(C\in\mathrm P\Rightarrow A\in\mathrm P\).
+\desarrollo Se computa \(f(w)\) y se decide \(C\) sobre esa salida.
+La bicondicional asegura la respuesta correcta. Si calcular \(f\)
+cuesta \(p(n)\), la longitud de la salida queda acotada por
+un polinomio \(b(n)\), porque escribir cada símbolo consume
+tiempo. Si decidir \(C\) cuesta a lo sumo un polinomio
+no decreciente \(q\) en el tamaño de su entrada, el costo es
+\(O(p(n)+q(b(n)))\), que es polinomial.
+
+\demostracion{Reducir un lenguaje de P a cualquier destino no trivial}{372}
+\enunciado Si \(\varnothing\subsetneq C\subsetneq\Sigma^*\), probar
+que todo \(A\in\mathrm P\) cumple \(A\le_p C\).
+\desarrollo Elegir constantes \(u\in C\) y \(v\notin C\).
+Sobre la entrada \(w\), se ejecuta una decisora polinomial de
+\(A\). En caso afirmativo se escribe \(u\), y en caso negativo,
+\(v\). Es una transformación total polinomial que conserva la
+respuesta. La hipótesis de no trivialidad aporta las dos constantes.
+
+\demostracion{Un problema NP-completo en P implicaría P igual a NP}{373--375}
+\enunciado Si \(C\in\mathrm{NPC}\cap\mathrm P\), probar
+\(\mathrm P=\mathrm{NP}\).
+\desarrollo Para todo \(A\in\mathrm{NP}\), la dureza de \(C\)
+da \(A\le_p C\). Por transferencia, \(A\in\mathrm P\).
+Se deduce \(\mathrm{NP}\subseteq\mathrm P\), y la otra inclusión
+se obtiene del caso determinista de una MTN.
+
+\propuesto{Transitividad de la reducción polinomial}{376}
+Demostrar que \(A\le_p B\) y \(B\le_p C\) implican \(A\le_p C\).
+Probar la bicondicional para la composición y acotar su tiempo
+en función del tamaño de la primera entrada.
+
+\demostracion{Transferir NP-completitud desde un problema conocido}{376}
+\enunciado Probar que \(A\in\mathrm{NPC}\), \(A\le_p C\) y
+\(C\in\mathrm{NP}\) implican \(C\in\mathrm{NPC}\).
+\desarrollo Todo \(D\in\mathrm{NP}\) se reduce a \(A\).
+La transitividad con \(A\le_p C\) da \(D\le_p C\), así que
+\(C\) es NP-duro. Su pertenencia a \(\mathrm{NP}\) completa la prueba.
+
+\resuelto{Leer una fórmula en FNC y exhibir un testigo de SAT}{377}
+\enunciado Identificar literales y cláusulas en
+\begin{multline*}
+ \varphi=(\neg x_1\lor x_2\lor\neg x_3\lor x_4)
+ \land(x_1\lor\neg x_2\lor\neg x_3)\\
+ \land(x_2\lor\neg x_4)
+\end{multline*}
+y plantear su pregunta de satisfacibilidad.
+\desarrollo La fórmula tiene tres cláusulas, de tamaños \(4,3,2\).
+SAT pregunta si alguna asignación hace verdadera cada cláusula.
+\complemento Asignar verdadero a las cuatro variables hace
+verdaderas las cláusulas por \(x_2,x_1,x_2\), respectivamente.
+
+\citado{Teorema de Cook--Levin y esquema de la reducción a SAT}{378}
+\enunciado Probar que SAT es NP-completo. La diapositiva enuncia
+el teorema y la idea de codificar la aceptación de una MTN de
+tiempo polinomial mediante una fórmula.
+\complemento Una asignación es un certificado para SAT. Se verifica
+evaluando cada cláusula en tiempo polinomial. Para la dureza,
+fijamos una MTN \(N\) que decide un lenguaje \(L\in\mathrm{NP}\)
+en tiempo \(T(n)\) polinomial. Sobre \(w\), se construye una
+fórmula en FNC para las configuraciones de una rama durante
+\(T=T(|w|)\) pasos. Se puede extender una rama aceptante hasta
+el tiempo \(T\) usando una transición absorbente de aceptación.
+\begin{enumerate}
+  \item Se introducen variables para el estado, los símbolos de las
+    celdas, la ubicación de cada cabezal y la alternativa elegida
+    en cada instante. Alcanzan \(O(|w|+T+1)\) celdas por cinta.
+  \item Se exige exactamente un valor por campo mediante una
+    cláusula de existencia y cláusulas que excluyen pares de
+    valores simultáneos. Las cláusulas unitarias fijan la
+    configuración inicial y el estado aceptante final.
+  \item Las cláusulas de transición exigen que la alternativa
+    elegida tenga el estado y las lecturas actuales como origen.
+    Implican el estado siguiente, la nueva posición, la escritura
+    en las celdas barridas y la conservación de las demás. Cada
+    implicación de una conjunción de literales hacia un literal
+    se expresa como una cláusula.
+\end{enumerate}
+Una rama aceptante determina una asignación satisfactoria. Una
+asignación satisfactoria selecciona una rama válida y aceptante.
+Hay polinomialmente muchos instantes, celdas y pares de valores
+para las restricciones, con la máquina \(N\) fija. La fórmula
+se escribe en tiempo polinomial y da \(L\le_p\mathrm{SAT}\).
+
+\citado{Cadena de reducciones de SAT a clique}{379}
+La diapositiva enumera
+\(\mathrm{SAT}\le_p\text{3-SAT}\le_p\mathrm{VC}\le_p\mathrm{CLIQUE}\).
+En 3-SAT, cada cláusula tiene a lo sumo tres literales. Para un
+grafo simple \(G=(V,E)\) y \(0\le k\le |V|\), \(\mathrm{VC}\)
+pregunta por un conjunto de \(k\) vértices que toque todas las
+aristas. \(\mathrm{CLIQUE}\) pregunta por \(k\) vértices unidos
+dos a dos. Un cubrimiento menor puede ampliarse hasta \(k\).
+\complemento Los tres pasos se justifican con construcciones
+polinomiales de instancias. Una codificación inválida se mapea
+a una instancia negativa fija del destino.
+\begin{enumerate}
+  \item Para una cláusula \(\ell_1\lor\cdots\lor\ell_s\) de
+    longitud \(s\ge4\), se encadenan cláusulas de tres literales
+    con variables frescas \(y_1,\ldots,y_{s-3}\):
+    \begin{align*}
+     &(\ell_1\lor\ell_2\lor y_1),\\
+     &(\neg y_{i-1}\lor\ell_{i+1}\lor y_i),
+       &&2\le i\le s-3,\\
+     &(\neg y_{s-3}\lor\ell_{s-1}\lor\ell_s).
+    \end{align*}
+    Si todos los literales originales son falsos, las primeras
+    cláusulas fuerzan los \(y_i\) verdaderos y la última falla.
+    Si alguno es verdadero, cada \(y_i\) indica si los primeros
+    \(i+1\) literales fueron todos falsos y así se satisface la
+    cadena. Se preserva satisfacibilidad.
+  \item Para 3-SAT, se pone una arista entre los vértices de
+    cada par \(x_i,\neg x_i\). Cada cláusula de longitud \(s\)
+    se representa como una clique de \(s\) vértices de ocurrencias.
+    Se conecta cada ocurrencia con su vértice literal del par
+    correspondiente. Con \(m\) variables se pide un cubrimiento
+    de \(k=m+\sum(s-1)\) vértices. Debe tomar un literal de
+    cada par y dejar fuera una ocurrencia por cláusula. La
+    ocurrencia que queda fuera obliga a tomar su literal
+    correspondiente, por lo que la asignación que declara
+    verdaderos los literales elegidos satisface cada cláusula.
+    Dada una asignación satisfactoria, se toma un literal
+    verdadero por par y se deja fuera una ocurrencia verdadera
+    por cláusula. Una cláusula vacía da directamente un caso NO.
+  \item Se pasa de \((G,k)\) a \((\overline G,|V|-k)\).
+    El complemento de un cubrimiento es un conjunto sin
+    aristas internas en \(G\), exactamente una clique en
+    \(\overline G\), el grafo complemento.
+\end{enumerate}
+Las asignaciones, los cubrimientos y las cliques son certificados
+verificables en tiempo polinomial. La cadena y Cook--Levin dan
+la NP-completitud de los tres destinos.
+
+\unidad{Análisis de algoritmos por conteo y por casos}{381--431}
+
+\subsection{Modelo de costo y estructuras de control}
+
+\citado{Principio de invarianza}{392--398}
+Las diapositivas establecen que distintas implementaciones del
+mismo algoritmo conservan su orden temporal bajo un modelo
+común de operaciones elementales. Preguntan también qué
+instancias representan una medida por tamaño.
+\complemento Si una ejecución realiza \(s\) operaciones y cada
+operación cuesta entre constantes positivas \(a,b\), su tiempo
+queda entre \(as\) y \(bs\), salvo una preparación fija.
+Cambiar de implementación ajusta las constantes. Sobre
+instancias del mismo tamaño, el peor caso toma el máximo, el
+mejor el mínimo y el promedio necesita una distribución sobre
+las entradas. En aritmética de enteros de longitud variable,
+se debe fijar la unidad antes del conteo.
+
+\resuelto{Costo de una secuencia y de un condicional}{402--403}
+\enunciado Calcular el costo de dos bloques sucesivos y acotar
+el de un condicional con costos de prueba y de sus dos ramas.
+\desarrollo Para una ejecución de \(P_1\) seguida de \(P_2\),
+el costo es \(t_1+t_2\in\Theta(\max\{t_1,t_2\})\).
+Si el costo de la prueba es \(t_1\) y el de las dos ramas
+es \(t_2,t_3\), se ejecuta una sola rama. Una cota superior
+es \(t_1+\max\{t_2,t_3\}\), del orden del máximo entre los
+tres términos. Al usar cotas por tipo de rama, alcanzar el
+máximo depende de las instancias que activan esa rama.
+
+\resuelto{Contar ciclos uniformes y sus sumas}{404--407}
+\enunciado Hallar el costo de ejecutar \(P(i)\) para \(i=1,\ldots,m\).
+Contar también las vueltas de un ciclo interior \(j=i,\ldots,m\)
+o \(j=1,\ldots,i\).
+\desarrollo El cuerpo cuesta \(\sum_{i=1}^m t(i)\), o \(mt\)
+cuando \(t(i)=t\). A ese conteo se agrega el control si forma
+parte del modelo. Para \(1\le i\le m\) los dos ciclos interiores
+tienen \(m-i+1\) e \(i\) vueltas, respectivamente. En un ciclo
+anidado se suma el valor correspondiente a cada \(i\). Un
+rango vacío tiene cero vueltas. Las sumas citadas son
+\[
+ \sum_{i=1}^m i=\frac{m(m+1)}2,\qquad
+ \sum_{i=1}^m i^2=\frac{m(m+1)(2m+1)}6 .
+\]
+
+\demostracion{Búsqueda binaria por función decreciente y por recurrencia}{408--418}
+\enunciado Un arreglo \(T[1,\ldots,n]\) está ordenado y contiene la
+clave \(x\). Probar la terminación de la búsqueda binaria de las
+diapositivas y hallar sus tiempos de mejor y peor caso.
+\desarrollo Se empieza con \(i=1,j=n\) y se itera mientras
+\(i<j\). Se toma \(k=\lfloor(i+j)/2\rfloor\). Si
+\(x<T[k]\), se pone \(j=k-1\). Si \(x>T[k]\), se pone \(i=k+1\).
+Si \(x=T[k]\), se pone \(i=j=k\). El intervalo activo siempre
+contiene una aparición de \(x\) y al terminar se devuelve \(i\).
+
+Con \(d=j-i+1\), los tamaños nuevos en los tres casos son
+\[
+ d'=
+ \begin{cases}
+   \lfloor(d-1)/2\rfloor, & x<T[k],\\
+   \lfloor d/2\rfloor, & x>T[k],\\
+   1, & x=T[k].
+ \end{cases}
+\]
+Bajo la hipótesis de pertenencia, todo caso alcanzado conserva
+\(d'\ge1\). Para \(d\ge2\), \(d'\le\lfloor d/2\rfloor<d\).
+En el peor caso se alcanzan \(\lfloor\log_2 n\rfloor\) vueltas.
+Buscar la última clave de un arreglo estrictamente creciente
+toma la rama derecha en todas ellas y alcanza esa cuenta.
+La recurrencia para las vueltas es
+\(R(1)=0\) y \(R(n)=1+R(\lfloor n/2\rfloor)\).
+Con comparaciones y accesos unitarios, el peor caso es
+\(\Theta(1+\log n)\). El mejor caso encuentra la clave en la
+primera comparación o ya tiene \(n=1\), con costo \(\Theta(1)\).
+\precision El punto medio requiere división entera. El techo
+del logaritmo de la p.~415 es una cota superior, mientras el piso
+da el máximo exacto para este ciclo y esta precondición.
+
+\subsection{Barómetro y análisis promedio}
+
+\resuelto{Barómetro de la ordenación por selección}{421--425}
+\enunciado En cada iteración \(i=1,\ldots,n-1\), el algoritmo busca
+el mínimo del sufijo desde \(i\) comparando \(T[j]\) con el mínimo
+actual para \(j=i+1,\ldots,n\). Después intercambia el mínimo
+con \(T[i]\). Identificar un barómetro y calcular su frecuencia.
+\desarrollo Se puede contar la comparación entre claves del ciclo
+interior. Se ejecuta \(n-i\) veces en la pasada \(i\), por lo
+que su frecuencia es \(n(n-1)/2\). Las actualizaciones del
+mínimo ocurren a lo sumo una vez por comparación. El trabajo
+por pasada y el control del ciclo exterior suman \(O(n)\).
+El tiempo es \(\Theta(n^2)\) en cada orden inicial. Si se cuenta
+la prueba del ciclo interior, se suma una prueba final por
+pasada y se conserva ese orden.
+
+\citado{Caso promedio de la ordenación por inserción}{426--427}
+\enunciado Analizar el costo de inserción directa cuando las \(n!\)
+permutaciones de \(n\) claves distintas son equiprobables.
+La p.~427 remite al ejemplo de Brassard y Bratley.
+\complemento En el paso \(i\), la clave \(a_i\) se inserta en
+el prefijo ordenado. Cada clave anterior mayor se desplaza
+una posición. Por ello, el total de desplazamientos coincide
+con la cantidad de inversiones \((j,i)\) con \(j<i\) y \(a_j>a_i\).
+Cada par está invertido con probabilidad \(1/2\). Por linealidad
+de la esperanza,
+\[
+  \mathbb E[\operatorname{Inv}]=\binom n2/2=n(n-1)/4.
+\]
+Se suma \(O(n)\) trabajo de control, por lo que el tiempo promedio
+es \(\Theta(n^2)\). Para un arreglo ya ordenado hay cero
+desplazamientos y para un arreglo decreciente hay \(n(n-1)/2\).
+
+\subsection{Incremento binario y costo amortizado}
+
+\resuelto{Frecuencia del peor caso en el contador binario}{428--430}
+\enunciado Simular \textsc{IncBin} y completar la frecuencia del
+peor caso. El algoritmo parte del bit menos significativo
+y lo invierte. Repite hacia la izquierda hasta escribir un
+\(1\) o tratar el bit más significativo, con \(m\ge1\).
+\desarrollo Una llamada cambia los unos consecutivos del extremo
+derecho a ceros y cambia el primer cero encontrado a uno.
+Si todos los bits eran unos, el contador queda en cero.
+Desde el contador en cero, al numerar las llamadas desde \(1\),
+se invierten todos los bits en los múltiplos de \(2^{m-1}\).
+El desborde sucede en los múltiplos de \(2^m\). El peor costo
+de una llamada es \(m\) inversiones.
+
+\citado{Métodos agregado, contable y del potencial}{429--431}
+\enunciado Acotar el costo de \(N\) incrementos con el contador de
+\(m\) bits inicialmente en cero. La teoría enumera los tres métodos.
+\complemento En el método agregado, el bit de posición \(h\),
+contando desde cero para el menos significativo, se invierte
+cada \(2^h\) incrementos. El total es
+\[
+   F(N,m)=\sum_{h=0}^{m-1}\left\lfloor N/2^h\right\rfloor,
+   \qquad N\le F(N,m)<2N\quad(N\ge1).
+\]
+El costo amortizado por incremento es \(\Theta(1)\).
+
+En el método contable, asignamos dos unidades al cambio de cero
+a uno, una para pagarlo y otra como crédito del bit. Ese crédito
+paga el cambio posterior a cero. Hay como máximo un cambio de
+cero a uno por llamada y el saldo nunca se hace negativo.
+
+Para el método del potencial se toma \(\Phi\) igual al número
+de unos. Si una llamada borra \(r\) unos y escribe un uno,
+el costo es \(r+1\) y el cambio de potencial es \(1-r\).
+El costo amortizado es \(2\). En el desborde se borran \(m\)
+unos y el costo amortizado es \(m-m=0\). Al sumar, las
+variaciones se cancelan salvo los extremos. Como el potencial
+inicial es cero y el final es no negativo, el costo real
+total es a lo sumo el cargo acumulado.
+
+\unidad{Recurrencias, estructuras de datos y diseño}{432--492}
+
+\subsection{Recurrencias y demostración por inducción}
+
+\demostracion{Factorial recursivo por expansión e inducción}{434--445}
+\enunciado Para el factorial recursivo del apunte, formular la
+recurrencia y demostrar \(T(n)=2n+1\), con su modelo unitario.
+\desarrollo La prueba \(n=0\) cuesta una unidad. El caso recursivo
+añade la multiplicación al costo de la prueba y al de la
+subllamada. En ese conteo,
+\[
+ T(0)=1,\qquad T(n)=T(n-1)+2\quad(n\ge1).
+\]
+Desplegar \(n\) veces da \(1+2n\). Por inducción,
+\(T(0)=2\cdot0+1\). Si \(T(h)=2h+1\), entonces
+\(T(h+1)=T(h)+2=2(h+1)+1\), y se obtiene \(T\in\Theta(n)\).
+La variable \(n\) es el valor del argumento. Las operaciones
+sobre números de longitud creciente requieren otro modelo de costo.
+
+\citado{Cambio de variable y ecuación característica}{446--448}
+Las diapositivas remiten al cambio de variables, las recurrencias
+homogéneas y no homogéneas y el polinomio característico.
+\complemento Para tamaños \(n=b^m\), definir \(u_m=T(b^m)\)
+convierte \(T(n)=aT(n/b)+f(n)\) en \(u_m=a u_{m-1}+f(b^m)\).
+Para \(u_n=\alpha_1u_{n-1}+\cdots+\alpha_du_{n-d}\), ensayar
+\(u_n=r^n\) con \(r\ne0\) produce
+\(r^d-\alpha_1r^{d-1}-\cdots-\alpha_d=0\).
+Cada raíz \(r\) de multiplicidad \(s\) aporta las sucesiones
+\(n^jr^n\), \(0\le j<s\). Con todas las raíces no nulas, se
+combinan y se ajustan los valores iniciales. En la versión no
+homogénea se añade una solución particular. La diferencia
+entre dos soluciones particulares satisface la homogénea.
+
+\citado{Regla de reducción por resta}{449--450}
+\enunciado Con enteros fijos \(a,b\ge1\), costo base
+\(T(n)=c>0\) para \(0\le n\le b\), y \(f(n)\ge0\) con
+\(f(n)\in O(n^k)\), resolver la cota para
+\(T(n)=aT(n-b)+f(n)\) cuando \(n>b\).
+\complemento Tras \(h=\lfloor(n-1)/b\rfloor\) restas,
+el argumento base es \(s=n-hb\) y
+\[
+ T(n)=a^h c+\sum_{i=0}^{h-1}a^i f(n-ib).
+\]
+Si \(a=1\), hay \(O(n)\) términos de tamaño \(O(n^k)\), por
+lo que \(T(n)\in O(n^{k+1})\). Con \(f\in\Theta(n^k)\), un
+tramo lineal de términos tiene argumento al menos \(n/2\), lo
+que da la cota inferior correspondiente. Si \(a>1\), se
+factoriza \(a^h\) y la suma restante se acota por una serie
+convergente de términos proporcionales a \((j+1)^k/a^j\).
+El término base da la cota inferior. Se obtiene
+\(T(n)\in\Theta(a^{\lfloor n/b\rfloor})\).
+\precision Para \(a=1\), una cota superior de \(f\) por sí sola
+solo garantiza \(O(n^{k+1})\). El caso \(f=0\) da un costo constante.
+
+\resuelto{Torres de Hanói}{451--456}
+\enunciado Analizar \textsc{Hanoi}\((n,i,j)\), que mueve \(n\)
+discos de la vara \(i\) a la \(j\) con la auxiliar \(6-i-j\).
+Identificar \(a,b,k\) de la regla por resta y obtener el costo.
+\desarrollo Para \(n>0\) se trasladan \(n-1\) discos a la auxiliar,
+se emite el traslado del disco mayor de \(i\) a \(j\) y se
+mueven los \(n-1\) discos de la auxiliar a \(j\). Hay \(a=2\)
+llamadas con \(b=1\) y \(k=0\) por trabajo local constante.
+Entonces \(T(n)\in\Theta(2^n)\).
+\complemento El número de movimientos satisface \(M(0)=0\),
+\(M(n)=2M(n-1)+1\). Como \(M(n)+1=2(M(n-1)+1)\), la solución
+exacta es \(M(n)=2^n-1\). Para una cota inferior, antes del
+primer movimiento del disco mayor se deben trasladar los
+\(n-1\) menores a una vara distinta. Después de su último
+movimiento, se deben trasladar los menores a la vara de destino.
+Así cualquier solución con tres varas usa al menos
+\(2M_{\min}(n-1)+1\) movimientos, donde \(M_{\min}\) es el
+mínimo. La rutina alcanza esa cota por inducción.
+
+\citado{Método maestro para trabajo local polinomial}{457--465}
+\enunciado Sean \(a\ge1,b\ge2\) enteros fijos, \(k\ge0\),
+\(T(n)=c>0\) para \(n\le b\) y
+\(T(n)=aT(\lfloor n/b\rfloor)+f(n)\) para \(n>b\),
+con \(f(n)\ge0\). Hallar las cotas cuando \(f(n)\in O(n^k)\)
+y las cotas ajustadas cuando \(f(n)\in\Theta(n^k)\).
+\begin{center}
+\begin{tabular}{@{}lll@{}}
+\toprule
+Comparación & Si \(f(n)\in O(n^k)\) & Si \(f(n)\in\Theta(n^k)\)\\
+\midrule
+\(a>b^k\) & \(\Theta(n^{\log_b a})\) & \(\Theta(n^{\log_b a})\)\\
+\(a=b^k\) & \(O(n^k\log_b n)\) & \(\Theta(n^k\log_b n)\)\\
+\(a<b^k\) & \(O(n^k)\) & \(\Theta(n^k)\)\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\complemento La profundidad \(h\) hasta el caso base es
+\(\log_b n+O(1)\). El nivel \(i\) tiene \(a^i\) llamadas de
+tamaño \(\lfloor n/b^i\rfloor\), de modo que su trabajo local se
+acota por una constante por \(n^k(a/b^k)^i\). La suma geométrica
+está dominada por los niveles finales si \(a/b^k>1\), por
+\(h\) aportes iguales si \(a/b^k=1\) y por el comienzo si
+\(a/b^k<1\). Las hojas aportan \(ca^h\).
+Si \(a>b^k\), solo las hojas ya dan la cota inferior requerida.
+En los otros dos casos, \(f\in\Theta(n^k)\) da costos inferiores
+de los niveles con argumentos suficientemente grandes.
+Con \(a=b^k\) hay \(\Theta(\log n)\) de esos niveles y con
+\(a<b^k\) basta el costo de la raíz.
+
+\resuelto{Aplicar el método maestro a búsqueda binaria y mezcla}{466}
+\enunciado Identificar \(a,b,k\) para búsqueda binaria y
+ordenación por mezcla, y hallar el orden de su peor tiempo.
+\desarrollo En búsqueda binaria, se retiene la mitad de la
+entrada y el trabajo local es constante. \(a=1,b=2,k=0\)
+da \(\Theta(\log n)\) para \(n\ge2\).
+En ordenación por mezcla se resuelven ambas mitades y
+se combinan en tiempo lineal. \(a=2,b=2,k=1\) da
+\(\Theta(n\log n)\). Para tamaños generales las mitades tienen
+tamaños piso y techo de \(n/2\), y la profundidad sigue siendo
+\(\Theta(\log n)\). Cada nivel con subproblemas por encima de
+los casos base aporta trabajo total lineal.
+
+\subsection{Fibonacci, diseño voraz y estructuras de datos}
+
+\resuelto{Recurrencia de Fibonacci recursivo}{467--468}
+\enunciado Analizar la versión \(F(n)=F(n-1)+F(n-2)\), con
+costos base \(T(0)=T(1)=1\) y trabajo local constante
+\(c>0\) para \(n\ge2\). Explicar por qué no se puede aplicar
+directamente ninguna de las dos reglas.
+\desarrollo \(T(n)=T(n-1)+T(n-2)+c\). Las dos llamadas tienen
+diferentes tamaños y no hay un único decremento \(b\) ni
+una única división por \(b\) para las dos llamadas.
+\complemento Si \(U(n)=T(n)+c\), entonces
+\(U(n)=U(n-1)+U(n-2)\) con \(U(0)=U(1)=1+c\).
+De ahí \(T(n)=(1+c)F_{n+1}-c\).
+El polinomio \(r^2-r-1\) tiene raíz dominante
+\(\varphi=(1+\sqrt5)/2\), por lo que \(T(n)\in\Theta(\varphi^n)\).
+
+\resuelto{Fibonacci iterativo y programación dinámica}{469, 486}
+\enunciado Explicar la versión ascendente y demostrar que el
+procedimiento con dos registros devuelve \(F_n\).
+\desarrollo Se empieza con \(i=1,j=0\). En cada una de las
+\(n\) vueltas se hace \(j\gets i+j\) y luego \(i\gets j-i\)
+usando el nuevo valor de \(j\). Después de la vuelta \(k\ge1\),
+\(i=F_{k-1}\) y \(j=F_k\). La primera vuelta genera \(i=0,j=1\).
+Para el paso inductivo, la primera asignación suma los dos
+Fibonacci consecutivos y la segunda recupera el \(j\) anterior.
+Se devuelve \(j=F_n\) incluso para \(n=0\). El tiempo es
+\(\Theta(n+1)\) con aritmética unitaria y se usan dos registros
+para los valores de la sucesión.
+\precision La inicialización \(i\gets i\) impresa en la p.~469
+se interpreta como \(i\gets 1\), necesaria para generar la
+sucesión con \(j\gets0\).
+
+\citado{Amortización al construir un índice}{472}
+La diapositiva menciona la construcción de un índice en una
+base de datos como aplicación del análisis amortizado. No
+especifica su representación, sus operaciones ni la secuencia
+que se debe acotar. \textbf{[Completar con apunte]}.
+
+\resuelto{El vecino más cercano puede fallar en el viajante}{473--485}
+\enunciado Reconstruir el circuito voraz de las diapositivas y
+compararlo con el circuito de la p.~485. La regla visita la
+ciudad disponible más cercana a la actual y al final regresa
+al origen.
+\desarrollo Sea \(A\) la ciudad de abajo, \(B\) la situada encima
+de ella, \(C\) la de más a la izquierda y \(D,E\) las de la derecha.
+El circuito dibujado en las pp.~478--484 es
+\(A,B,C,D,E,A\). La p.~485 muestra \(A,C,B,D,E,A\).
+\begin{center}
+\begin{tikzpicture}[x=.44cm,y=.49cm,font=\small]
+  \foreach \desplazamiento/\titulo in {0/Voraz,15/Alternativo} {
+    \begin{scope}[shift={(\desplazamiento,0)}]
+      \coordinate (A) at (0,0);
+      \coordinate (B) at (0,3);
+      \coordinate (C) at (-3,4);
+      \coordinate (D) at (5,3);
+      \coordinate (E) at (9,4);
+      \ifnum\desplazamiento=0
+        \draw[thick,tinta] (A)--(B)--(C)--(D)--(E)--cycle;
+      \else
+        \draw[thick,tinta] (A)--(C)--(B)--(D)--(E)--cycle;
+      \fi
+      \foreach \punto/\lado in {A/below,B/above,C/above,D/above,E/above}
+        \filldraw[fill=white,draw=tinta] (\punto) circle (1.7pt)
+          node[\lado] {\(\punto\)};
+      \node at (3,-1.55) {\titulo};
+    \end{scope}
+  }
+\end{tikzpicture}
+\end{center}
+\complemento En una realización con
+\(A=(0,0),B=(0,3),C=(-3,4),D=(5,3),E=(9,4)\) y distancia
+euclidiana, el vecino más cercano genera exactamente el circuito
+voraz. Los circuitos comparten \(BC,DE,EA\). Los otros dos
+tramos miden \(3+\sqrt{65}\) en el voraz y \(5+5\) en el
+alternativo. Como \(3+\sqrt{65}>10\), este ejemplo muestra
+una solución factible más corta que la voraz.
+
+\subsection{Estimación probabilística}
+
+\resuelto{Área del lago por muestreo de puntos}{487--492}
+\enunciado Estimar el área \(A\) de un lago contenido en un
+rectángulo de \(1\,\mathrm{km}\) por \(3\,\mathrm{km}\). Proponer
+un procedimiento aleatorio y explicar de qué depende su error.
+\desarrollo Se generan \(N>0\) puntos independientes y uniformes
+en el rectángulo y se cuenta cuántos caen dentro del lago, \(H\).
+Su área se estima mediante
+\[
+  \widehat A = 3\,\mathrm{km}^2\,\frac{H}{N}.
+\]
+El cociente estima la fracción ocupada del rectángulo entero.
+Las diapositivas escriben \(H/(N-H)\), que estima la proporción
+entre el interior y el exterior. Para la fracción del área se
+usa \(H/N\), incluso si todos los puntos caen dentro.
+
+\complemento Si \(p=A/(3\,\mathrm{km}^2)\), cada indicador de
+caer dentro tiene esperanza \(p\) y varianza \(p(1-p)\).
+Por independencia, \(H/N\) tiene esperanza \(p\) y varianza
+\(p(1-p)/N\). Así \(\widehat A\) es insesgado y, con
+\(A_R=3\,\mathrm{km}^2\),
+\[
+ \operatorname{Var}(\widehat A)=\frac{A_R^2p(1-p)}{N}
+         \le \frac{A_R^2}{4N},
+ \qquad
+ \Pr(|\widehat A-A|\ge\varepsilon)
+         \le\frac{A_R^2}{4N\varepsilon^2}.
+\]
+La segunda desigualdad usa Chebyshev. Para tolerancia
+\(\varepsilon>0\) y riesgo \(\delta\in(0,1)\), basta usar
+\(N\ge A_R^2/(4\delta\varepsilon^2)\) muestras independientes.
+La cota de error disminuye al aumentar \(N\).
+
+\end{document}

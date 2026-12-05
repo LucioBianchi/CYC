@@ -11,6 +11,7 @@ Material de estudio para Computabilidad y Complejidad. El repositorio reúne dia
 | [Finales](Práctica/Finales/) | Enunciados de años anteriores en PDF, texto e imagen. |
 | [Resumen teórico](Resumen/resumen.pdf) | Documento acumulado con índice navegable. En [Resumen](Resumen/) también están los PDF y las fuentes LaTeX de cada unidad. |
 | [Repaso de las nueve unidades](Resumen/repaso.pdf) | Síntesis de 21 páginas con índice, definiciones, hipótesis de los teoremas y propiedades. Incluye la [fuente LaTeX](Resumen/repaso.tex). |
+| [Ejercicios y demostraciones de la teoría](Resumen/ejercicios-y-demostraciones.pdf) | Cuaderno para el final con consignas, ejemplos desarrollados y pruebas de las nueve unidades. Cada ficha indica su página en las diapositivas. Incluye la [fuente LaTeX](Resumen/ejercicios-y-demostraciones.tex). |
 | [Material complementario de TCVP](Material%20TCVP/README.md) | Diapositivas de computabilidad y complejidad de otra materia. |
 
 ## Unidades del resumen
@@ -34,6 +35,9 @@ cd Resumen
 pdflatex -halt-on-error resumen.tex
 pdflatex -halt-on-error resumen.tex
 ```
+
+Para compilar el cuaderno, ejecutá dos veces
+`pdflatex -halt-on-error ejercicios-y-demostraciones.tex` desde el mismo directorio.
 
 ## Alcance del material de TCVP
 
