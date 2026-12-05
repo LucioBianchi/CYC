@@ -1,0 +1,938 @@
+\ifdefined\resumenintegrado\else
+\documentclass[11pt,a4paper]{article}
+\input{preambulo.tex}
+
+\hypersetup{
+  pdftitle={Computabilidad y Complejidad. Unidad 4},
+  pdfsubject={Lenguajes decidibles y reconocibles},
+  pdflang={es},
+  bookmarksdepth=3
+}
+\setcounter{tocdepth}{2}
+\setcounter{section}{3}
+
+\begin{document}
+
+{\LARGE\bfseries Computabilidad y Complejidad\par}
+{\large Resumen teórico de la Unidad 4\par}
+\medskip
+
+\textit{Material de referencia. Teoría Merged.pdf, pp.~246--288.}
+
+\begingroup
+\setlength{\parskip}{0pt}
+\tableofcontents
+\endgroup
+\fi
+
+\section{Lenguajes decidibles y reconocibles}
+
+La unidad estudia qué lenguajes puede reconocer una máquina de
+Turing y para cuáles puede decidir la pertenencia en toda entrada.
+La simulación de máquinas para un lenguaje y su complemento
+caracteriza la decidibilidad. La codificación binaria y la
+diagonalización permiten exhibir lenguajes en las distintas
+regiones de esa clasificación.
+
+Las construcciones con cintas de trabajo usan la equivalencia
+entre el modelo multicinta y el de una cinta demostrada en
+la Unidad 3 a partir del enunciado de la p.~244.
+
+\subsection{Clases y relaciones de inclusión}
+
+El reconocimiento garantiza una respuesta afirmativa
+en tiempo finito para los miembros del lenguaje.
+La decisión exige una respuesta para cada palabra.
+Si existen reconocedoras para un lenguaje y su
+complemento, alternar sus ejecuciones convierte esas dos
+garantías parciales en una decisión.
+
+\subsubsection{Reconocer y decidir}
+
+Fijamos un alfabeto finito y no vacío \(\Sigma\). \(\Sigma^*\)
+contiene todas las palabras sobre \(\Sigma\), incluida
+\(\lambda\), la palabra vacía. El universo de lenguajes es
+\(\mathcal L=\rho(\Sigma^*)\), y para \(L\subseteq\Sigma^*\),
+\(\overline L=\Sigma^*\setminus L\).
+
+\begin{definicion}[Lenguaje recursivamente enumerable y lenguaje recursivo]
+Un lenguaje \(L\) es \emph{recursivamente enumerable} o
+\emph{reconocible}, \(L\in\claseRE\), si existe una máquina de
+Turing \(M\) con \(L=L(M)\). \(L(M)\) es el conjunto de entradas
+en las que \(M\) llega a su estado de aceptación \(q_A\).
+
+Un lenguaje \(L\) es \emph{recursivo} o \emph{decidible},
+\(L\in\claseR\), si existe una máquina \(M\) con \(L=L(M)\)
+que se detiene para toda entrada de \(\Sigma^*\). Llamamos
+\emph{decisora} a una máquina con esa garantía de detención.
+\end{definicion}
+
+\begin{propiedad}[Inclusiones iniciales]
+Por las definiciones, \(\claseR\subseteq\claseRE\subseteq\mathcal L\).
+El apunte plantea si hay lenguajes reconocibles fuera de
+\(\claseR\) y lenguajes fuera de \(\claseRE\).
+\end{propiedad}
+
+\begin{advertencia}[Comportamiento de una reconocedora]
+Para \(w\in L(M)\), la máquina alcanza \(q_A\) en un número
+finito de pasos. Para \(w\notin L(M)\), puede alcanzar
+\(q_R\) o continuar indefinidamente. En esta unidad, «\(M\)
+no acepta \(w\)» abarca esos dos casos. Decidir \(L\) exige
+una parada en ambos lados de la pertenencia.
+\end{advertencia}
+
+\subsubsection{Intersección de lenguajes decidibles}
+
+\begin{proposicion}[Cierre de \(\claseR\) por intersección]
+Si \(L_1,L_2\in\claseR\), entonces
+\(L_1\cap L_2\in\claseR\).
+\end{proposicion}
+
+\begin{proof}
+Sean \(M_1,M_2\) decisoras de una cinta para \(L_1,L_2\),
+respectivamente. Sus estados se renombran para que sean
+disjuntos. Se construye una máquina \(M\) de dos cintas.
+La primera conserva la entrada \(w\), y la segunda sirve
+para las simulaciones.
+
+\begin{enumerate}
+  \item Copiar \(w\) en la segunda cinta y llevar el cabezal
+    de esa cinta a su posición inicial.
+  \item Simular \(M_1\) sobre la copia. Si \(M_1\) llega a
+    su estado de rechazo \(q_{R,1}\), \(M\) rechaza.
+  \item Si \(M_1\) acepta, limpiar la segunda cinta y
+    volver a copiar \(w\) desde la primera.
+  \item Simular \(M_2\) en la segunda cinta. \(M\) acepta
+    si \(M_2\) acepta, y rechaza si \(M_2\) rechaza.
+\end{enumerate}
+
+El procedimiento acepta exactamente cuando las dos
+decisoras aceptan \(w\). Copiar una palabra finita y
+reubicar el cabezal requieren una cantidad finita de
+pasos. Ambas simulaciones terminan por hipótesis.
+
+Para garantizar la limpieza, se simula \(M_1\) dentro de
+una zona limitada por dos marcas ajenas a sus símbolos de
+cinta. Cuando su cabezal simulado alcanza una marca,
+esta se corre una celda hacia afuera y su posición
+anterior pasa a ser una celda blanca disponible. Tras
+una simulación finita, se puede recorrer y borrar toda
+la zona entre ambas marcas. Así termina también la fase
+de limpieza y \(M\) decide \(L_1\cap L_2\).
+\end{proof}
+
+\begin{ejemplo}[Esquema de transiciones de dos cintas, pp.~250--252]
+Los movimientos \(\derecha,\izquierda,\quieto\) significan
+derecha, izquierda y permanecer sobre la misma celda.
+La función de transición de \(M\) tiene tipo
+\[
+  \delta\colon Q\times\Gamma^2\longrightarrow
+  (Q\cup\{q_A,q_R\})\times
+  \bigl(\Gamma\times\{\derecha,\izquierda,\quieto\}\bigr)^2 .
+\]
+Aquí \(\Gamma\) incluye los alfabetos de cinta de las dos
+decisoras y un blanco común \(B\). Sus estados de parada
+se usan como estados internos de \(M\) hasta que se toma
+la decisión final.
+
+Para una copia literal, sean \(q_c\) el estado de copia
+y \(q_b\) el de regreso de la segunda cabeza. Sea
+\(q_{0,j}\) el estado inicial de la decisora \(M_j\) que
+se va a simular. Para \(x\in\Sigma\), se pueden usar
+\begin{align*}
+  \delta(q_c,(x,B))&=(q_c,(x,\derecha),(x,\derecha)),\\
+  \delta(q_c,(B,B))&=(q_b,(B,\quieto),(B,\izquierda)),\\
+  \delta(q_b,(B,x))&=(q_b,(B,\quieto),(x,\izquierda)),\\
+  \delta(q_b,(B,B))&=(q_{0,j},(B,\quieto),(B,\derecha)).
+\end{align*}
+Con \(w=\lambda\), el primer par leído es \((B,B)\).
+La segunda cabeza se mueve a la izquierda y vuelve a
+una celda blanca de inicio.
+
+En una simulación literal, si
+\(\delta_j(p,x)=(p',y,m)\), la regla en \(M\) es
+\(\delta(p,(B,x))=(p',(B,\quieto),(y,m))\).
+La primera cinta permanece intacta. Si se está
+simulando \(M_1\), su estado \(q_{A,1}\) inicia la limpieza
+y \(q_{R,1}\) lleva a \(q_R\). Al simular \(M_2\), sus
+estados \(q_{A,2},q_{R,2}\) conducen a los estados
+finales correspondientes de \(M\).
+\end{ejemplo}
+
+\begin{ejemplo}[Desarrollo del borrado propuesto en la p.~252]
+Con marcas \(\ell,r\) nuevas, la primera copia de trabajo
+queda como \(\ell w r\) si \(w\ne\lambda\) o
+\(\ell B r\) si \(w=\lambda\). La marca \(\ell\) se
+escribe justo antes de la primera celda de la copia
+y \(r\) justo después del último símbolo, reservando
+una celda blanca interior para \(\lambda\). Al regresar
+desde \(r\) hasta \(\ell\), se avanza una celda hacia
+la derecha para comenzar la simulación.
+
+Al ejecutar una regla simulada, un estado auxiliar
+recuerda el estado siguiente de \(M_1\) y examina la
+celda a la que se movió la cabeza. Si lee \(\ell\) o
+\(r\), la sustituye por \(B\), se mueve una celda hacia
+el exterior, escribe allí la marca y vuelve a la celda
+blanqueada. A continuación entra en el estado
+simulado que recordaba. Cada marca separa una zona
+interior finita de celdas que permanecen en blanco.
+
+Para borrar, se va a la izquierda hasta \(\ell\),
+ignorando los blancos interiores. Desde \(\ell\) se
+escribe \(B\) en cada celda hasta borrar \(r\), que
+indica el fin. Sea \(\Gamma_1\) el alfabeto de cinta
+de \(M_1\). Si \(p_\ell\) busca la marca izquierda,
+\(p_b\) borra y \(p_r\) inicia la reposición de la
+primera cabeza, las reglas de borrado son
+\begin{align*}
+  \delta(p_\ell,(B,x))&=(p_\ell,(B,\quieto),(x,\izquierda)),
+       &&x\in\Gamma_1,\\
+  \delta(p_\ell,(B,\ell))&=(p_b,(B,\quieto),(B,\derecha)),\\
+  \delta(p_b,(B,x))&=(p_b,(B,\quieto),(B,\derecha)),
+       &&x\in\Gamma_1,\\
+  \delta(p_b,(B,r))&=(p_r,(B,\quieto),(B,\quieto)).
+\end{align*}
+Desde \(p_r\) se mueve la primera cabeza una celda a
+la izquierda y se retrocede sobre símbolos de \(\Sigma\)
+hasta otro \(B\). Se avanza entonces una celda a la
+derecha para comenzar la recopia. La segunda cabeza
+se mantiene fija sobre la celda recién blanqueada.
+Se usa la copia literal y se vuelve a simular,
+ahora a \(M_2\). Las combinaciones ajenas a estas fases
+pueden completarse con transiciones a \(q_R\).
+\end{ejemplo}
+
+\subsubsection{Clases complementarias}
+
+\begin{definicion}[Clases definidas por complemento]
+Para \(L\subseteq\Sigma^*\),
+\[
+  L\in\claseCoR\ \Leftrightarrow\ \overline L\in\claseR,
+  \qquad
+  L\in\claseCoRE\ \Leftrightarrow\ \overline L\in\claseRE .
+\]
+\end{definicion}
+
+\begin{teorema}[Cierre por complemento, pp.~254--256]\label{teo:u4-complemento}
+\(\claseR=\claseCoR\). En particular, \(L\in\claseR\)
+si y solo si \(\overline L\in\claseR\).
+\end{teorema}
+
+\begin{proof}
+Sea \(M\) una decisora de \(L\). Se construye \(M'\) con
+la misma transición y se intercambia la función de los
+estados \(q_A,q_R\), de modo que el antiguo rechazo
+ahora cuenta como aceptación. Como \(M\) termina en
+todas las entradas, para cada \(w\),
+\[
+  w\in L(M')\ \Leftrightarrow\
+  M\text{ termina en }q_R\text{ con }w\
+  \Leftrightarrow\ w\notin L .
+\]
+El tiempo de parada de cada ejecución se conserva.
+Así \(M'\) decide \(\overline L\), y
+\(\claseR\subseteq\claseCoR\).
+
+Si \(L\in\claseCoR\), entonces \(\overline L\in\claseR\).
+Aplicando la misma construcción se decide
+\(\overline{\overline L}=L\), lo que da la otra inclusión.
+\end{proof}
+
+\begin{nota}[Intercambio de estados en una reconocedora]
+En general, el intercambio acepta exactamente las entradas
+que terminan en \(q_R\) en la máquina original. Las
+ejecuciones infinitas se conservan. La detención total
+es la hipótesis que permite cubrir todo el complemento
+en el Teorema~\ref{teo:u4-complemento}.
+\end{nota}
+
+\subsubsection{Decisión por simulación alternada}
+
+\begin{teorema}[Caracterización por un lenguaje y su complemento]
+\[
+   \claseR=\claseRE\cap\claseCoRE .
+\]
+Equivalentemente, \(L\) es decidible si y solo si tanto
+\(L\) como \(\overline L\) son reconocibles.
+\end{teorema}
+
+\begin{proof}
+Si \(L\in\claseR\), entonces \(L\in\claseRE\) por
+definición. El Teorema~\ref{teo:u4-complemento} da
+\(\overline L\in\claseR\subseteq\claseRE\), por lo que
+\(L\in\claseCoRE\).
+
+Para la inclusión inversa, supongamos que \(M\) reconoce
+\(L\) y \(N\) reconoce \(\overline L\). Se conservan \(w\)
+en la cinta 1, copias de trabajo en las cintas 2 y 3,
+y un contador \(i\) en la cinta 4. En la ronda \(i\),
+comenzando por \(i=1\), se hacen las siguientes operaciones.
+
+\begin{enumerate}
+  \item Copiar \(w\) en las cintas 2 y 3 y restaurar las
+    configuraciones iniciales de \(M\) y \(N\).
+  \item Simular hasta \(i\) pasos de \(M\) en la cinta 2 y
+    hasta \(i\) pasos de \(N\) en la cinta 3, comenzando
+    cada simulación desde su configuración inicial.
+  \item Aceptar si \(M\) acepta o si \(N\) rechaza en
+    \(q_R\). Rechazar si \(N\) acepta o si \(M\) rechaza
+    en \(q_R\).
+  \item Si ambas simulaciones agotan el presupuesto en
+    estados de trabajo, borrar las copias, incrementar
+    \(i\) y comenzar una ronda nueva.
+\end{enumerate}
+
+Si \(w\in L\), \(M\) llega a su estado de aceptación en un
+tiempo finito, y \(N\) solo podría detenerse rechazando.
+Por eso, la primera parada observada para \(w\) da
+aceptación. Si \(w\notin L\), \(N\) acepta en un tiempo
+finito y cualquier parada de \(M\) es un rechazo. La
+decisión es entonces de rechazo. En ambos casos alguna
+ronda alcanza el tiempo de la aceptación garantizada,
+salvo que la decisión ya se haya producido antes.
+\end{proof}
+
+\begin{ejemplo}[Cómo se limita cada simulación a \(i\) pasos]
+La cuarta cinta puede almacenar \(1^i\) como una fila
+de marcas. Antes de cada simulación, su cabezal se coloca
+al inicio de la fila. Cada paso simulado consume una
+marca al avanzar una celda, y las maniobras auxiliares
+mantienen fijo el contador. Se comprueba el estado
+simulado después de cada paso. Si al alcanzar \(B\)
+el estado aún es de trabajo, el presupuesto se agotó.
+
+Para la segunda simulación se vuelve al comienzo de
+la fila y se usan las mismas marcas. Para pasar a la
+siguiente ronda se anexa un \(1\). Cada copia de trabajo
+puede ampliarse y borrarse usando delimitadores, como
+en la construcción para la intersección. Estas
+operaciones son finitas incluso si la máquina simulada
+no terminaría por sí sola.
+\end{ejemplo}
+
+\begin{nota}
+La simulación por rondas permite dar tiempo a ambas
+reconocedoras. Ejecutar la primera hasta que se detenga
+puede dejar a la segunda sin turno precisamente cuando
+la aceptación solo está garantizada en la segunda.
+\end{nota}
+
+\subsection{Enumeración y codificación}
+
+El orden canónico asocia cada palabra con una posición
+finita. El código binario permite leer esa misma palabra
+como una posible descripción de máquina. De esa manera,
+el índice de una palabra también identifica una
+reconocedora con la que se puede probar su pertenencia.
+
+\subsubsection{Orden canónico de las palabras}
+
+\begin{definicion}[Orden canónico]
+Fijado un orden entre los símbolos de \(\Sigma\), el orden
+canónico de \(\Sigma^*\) enumera primero las palabras más
+cortas. Entre palabras de la misma longitud usa el orden
+lexicográfico. Denotamos por \(w_i\) la palabra en posición
+\(i\ge 1\). La primera es \(w_1=\lambda\).
+\end{definicion}
+
+\begin{ejemplo}[Posiciones en el alfabeto binario, p.~262]
+Para \(\Sigma=\{0,1\}\) con \(0<1\), las posiciones iniciales son
+\begin{center}
+  \begin{tabular}{@{}c*{10}{c}@{}}
+    \toprule
+    \(i\)   & \(1\) & \(2\) & \(3\) & \(4\) & \(5\) & \(6\) & \(7\) & \(8\) & \(\cdots\) & \(16\) \\
+    \midrule
+    \(w_i\) & \(\lambda\) & \(0\) & \(1\) & \(00\) & \(01\) & \(10\) & \(11\) & \(000\) & \(\cdots\) & \(0000\) \\
+    \bottomrule
+  \end{tabular}
+\end{center}
+Si \(w\) tiene \(n\) bits, antes del bloque de palabras de
+longitud \(n\) hay \(2^n-1\) palabras. Dentro del bloque,
+el desplazamiento desde su primera posición es
+\(\operatorname{val}_2(w)\), el valor de \(w\) como número en
+base dos, con \(\operatorname{val}_2(\lambda)=0\).
+La posición de \(w\) es, por tanto,
+\[
+  i=2^n+\operatorname{val}_2(w).
+\]
+La escritura binaria de \(i\) es \(1w\), con los ceros
+iniciales de \(w\) conservados. Por ejemplo, \(01\) tiene
+posición \(5\), cuya escritura binaria es \(101\).
+\end{ejemplo}
+
+\begin{ejemplo}[Generación en orden canónico, pp.~263--264]
+Para enumerar \(\{0,1\}^*\), una máquina puede mantener un
+contador binario desde \(1\). En cada etapa copia al
+final de la cinta de salida los bits que siguen al primer
+\(1\) y luego un separador, por ejemplo una coma. Así, el
+contador \(1\) produce \(\lambda\). Incrementar el contador
+genera la palabra siguiente, incluida la transición de
+\(11\) a \(000\) en la lista de palabras.
+
+Para \(\{a,b,c\}^*\) se empieza por \(\lambda\). Para
+cada longitud se usan \(a,b,c\) como dígitos ordenados de
+menor a mayor. Se cambia el símbolo de la derecha con
+acarreo hacia la izquierda cuando se agota un dígito.
+Tras una palabra formada solo por \(c\), se aumenta la
+longitud y se escribe una palabra formada solo por \(a\).
+El comienzo es
+\[
+  \lambda,\ a,\ b,\ c,\ aa,\ ab,\ ac,\ ba,\ bb,\ bc,\ ca,\ cb,\ cc,\ aaa,\ldots
+\]
+Cada palabra se emite seguida de su separador. La
+emisión de \(\lambda\) consiste únicamente en el separador.
+\end{ejemplo}
+
+\subsubsection{Generación de las palabras de un lenguaje}
+
+\begin{proposicion}[Enumeración de un lenguaje decidible, p.~265]
+Si \(L\in\claseR\), una máquina puede generar las palabras
+de \(L\) en orden canónico.
+\end{proposicion}
+
+\begin{proof}
+Sea \(M\) una decisora de \(L\). Se generan las palabras
+de \(\Sigma^*\) en orden canónico y se simula \(M\)
+sobre cada palabra antes de pasar a la siguiente.
+Cuando \(M\) acepta, se escribe en la cinta de salida
+la palabra original, con un separador.
+
+Cada prueba termina, por lo que toda palabra llega a
+examinarse después de una cantidad finita de pruebas.
+La salida contiene exactamente las que pertenecen a
+\(L\), en el mismo orden. Si \(L\) es finito, se emite
+una cantidad finita de palabras, aunque la máquina
+siga examinando candidatos.
+\end{proof}
+
+\begin{proposicion}[Enumeración de un lenguaje reconocible, p.~266]
+Si \(L\in\claseRE\), una máquina puede generar todas las
+palabras de \(L\) mediante simulaciones acotadas.
+\end{proposicion}
+
+\begin{proof}
+Sea \(M\) una reconocedora de \(L\). Se enumeran los
+pares \((i,j)\) de enteros positivos por suma \(i+j\)
+creciente. Para una suma fija se toma \(i\) creciente,
+de modo que el comienzo es
+\[
+  (1,1),\ (1,2),\ (2,1),\ (1,3),\ (2,2),\ (3,1),\ldots
+\]
+En la etapa \((i,j)\), se simula \(M\) sobre \(w_i\)
+desde su configuración inicial durante a lo sumo
+\(j\) pasos. Se escribe \(w_i\) si en ese presupuesto
+se alcanza \(q_A\). Cada etapa es finita, así que
+ninguna palabra bloquea las pruebas de las demás.
+
+Toda palabra emitida se ha aceptado. Además, si
+\(w_i\in L\), hay un tiempo finito \(t\) de aceptación.
+Al alcanzar el par \((i,j)\) con \(j\ge t\), se
+detecta la aceptación y se emite \(w_i\).
+\end{proof}
+
+\begin{nota}[Repeticiones y orden de salida]
+Una misma \(w_i\) puede emitirse para distintos \(j\).
+Si se desea emitir cada palabra una sola vez, se
+compara cada candidata con el registro finito de
+las que ya se emitieron. En este procedimiento, el
+orden de emisión depende de los tiempos de aceptación.
+\end{nota}
+
+\subsubsection{Codificación binaria de una máquina}
+
+\begin{definicion}[Quíntuplas codificadas, p.~267]
+Se numera \(Q=\{q_0,\ldots,q_K\}\), se toma
+\(\Gamma=\{B,a_1,\ldots,a_n\}\) y se acuerda que
+\(\Sigma=\{a_1,\ldots,a_m\}\) para \(1\le m\le n\).
+La máquina es del modelo reconocedor D-I-S, con
+\(\delta\) total en \(Q\times\Gamma\). Cada etiqueta
+se escribe como un bloque de unos.
+
+\begin{center}
+  \begin{tabular}{@{}lll@{}}
+    \toprule
+    Campo & Elemento & Código \\
+    \midrule
+    Estado & \(q_A,\ q_R,\ q_i\) & \(1,\ 11,\ 1^{i+3}\) \\
+    Símbolo de cinta & \(B,\ a_i\) & \(1,\ 1^{i+1}\) \\
+    Movimiento & \(\derecha,\ \izquierda,\ \quieto\) & \(1,\ 11,\ 111\) \\
+    \bottomrule
+  \end{tabular}
+\end{center}
+
+La transición \(\delta(p,x)=(q,y,d)\) se representa
+por los códigos de \((p,x,q,y,d)\) separados por
+un \(0\). Los campos se interpretan por su posición.
+El código \(\langle M\rangle\) concatena las
+quíntuplas de \(M\) con separadores \(00\).
+\end{definicion}
+
+\begin{ejemplo}[Una transición y una máquina completa]
+Para \(\delta(q_0,a_2)=(q_1,a_4,\derecha)\), los
+bloques son \(111,111,1111,11111,1\) y la quíntupla
+queda como \(\mathtt{11101110111101111101}\).
+
+En la p.~268, \(Q=\{q_0\}\), \(\Sigma=\{a,b\}\)
+y \(\Gamma=\{B,a,b\}\). Con \(a=a_1\) y \(b=a_2\),
+las reglas y sus códigos son
+\begin{center}
+  \begin{tabular}{@{}lll@{}}
+    \toprule
+    Argumento & Valor de \(\delta\) & Quíntupla codificada \\
+    \midrule
+    \((q_0,a)\) & \((q_A,a,\derecha)\) & \texttt{1110110101101} \\
+    \((q_0,b)\) & \((q_R,b,\quieto)\) & \texttt{111011101101110111} \\
+    \((q_0,B)\) & \((q_R,B,\quieto)\) & \texttt{11101011010111} \\
+    \bottomrule
+  \end{tabular}
+\end{center}
+La última fila escribe \(B\), como indican el
+grafo y el código de la p.~268. La leyenda bajo el
+código imprime \(b\) para esa escritura.
+Concatenar las tres filas con \(00\) da un código.
+Permutarlas da \(3!=6\) códigos para la misma máquina.
+\end{ejemplo}
+
+\begin{ejemplo}[Menor valor numérico, p.~269]
+El ejercicio admite el alfabeto de entrada unitario
+\(\{a\}\). En toda máquina hay un estado inicial
+\(q_0\) y, como mínimo, las lecturas \(B,a_1\) en
+ese estado. Se requieren, por tanto, al menos dos
+quíntuplas. Los campos de salida más cortos son
+los de \((q_A,B,\derecha)\), que usan un \(1\) cada uno.
+
+Las longitudes mínimas de las dos quíntuplas
+obligatorias son \(11\) y \(12\) bits, a las que se
+agregan dos del separador. Se alcanza ese mínimo con
+\(Q=\{q_0\}\), \(\Gamma=\{B,a\}\) y con
+\(\delta(q_0,x)=(q_A,B,\derecha)\) para \(x=B,a\).
+Cada quíntupla adicional aumenta la longitud.
+
+Todos los códigos comienzan con un \(1\), por lo
+que uno más corto representa un menor entero
+binario. Entre los dos órdenes de longitud \(25\),
+el menor empieza por el campo de lectura de \(B\)
+después del de \(q_0\). Allí aparece un \(0\) en la
+posición en que el código de \(a\) aún tendría un \(1\).
+El código mínimo es la concatenación
+\[
+  \mathtt{11101010101}\ \mathtt{00}\ \mathtt{111011010101}.
+\]
+La elección de \(\derecha\) es válida tanto en
+D-I como en D-I-S. La regla del ejemplo impreso
+para \((q_0,B)\) emplea la pausa de D-I-S.
+\end{ejemplo}
+
+\subsubsection{Validación y enumeración de máquinas}
+
+\begin{nota}[Alfabeto de entrada de un código]
+La interpretación fija cuáles de las etiquetas
+\(a_i\) son símbolos de entrada. Para la enumeración
+diagonal se acuerda \(\Sigma=\{0,1\}\), con
+\(a_1=0\) y \(a_2=1\). Cualquier símbolo auxiliar
+de una máquina puede recibir una etiqueta posterior
+sin cambiar el lenguaje aceptado.
+\end{nota}
+
+\begin{proposicion}[Decidibilidad de los códigos bien formados, p.~270]\label{prop:u4-codigo}
+Con \(\Sigma\) fijado, el lenguaje \(L_{\langle M\rangle}\)
+de códigos de máquina bien formados pertenece a \(\claseR\).
+\end{proposicion}
+
+\begin{proof}
+Sobre una palabra binaria finita se comprueba que
+haya una lista no vacía de quíntuplas delimitadas
+por \(00\). Cada una debe contener cinco bloques
+no vacíos de unos, con un único \(0\) entre campos.
+Se verifica que cada origen sea un estado de
+trabajo, que los movimientos tengan códigos
+permitidos y que el estado inicial \(q_0\) esté
+disponible.
+
+Se reconstruye el conjunto de estados de trabajo
+hasta el mayor índice mencionado y el alfabeto
+de cinta hasta el mayor índice de símbolo leído
+o escrito. Se exige que el alfabeto fijado
+\(\Sigma\) esté incluido. Por último, se comprueba
+que para cada pareja de estado de trabajo y
+símbolo de cinta haya exactamente una quíntupla.
+Esto exige tanto la totalidad como la unicidad
+de \(\delta\). Una cadena vacía o con separadores
+inválidos se rechaza.
+
+Las verificaciones consisten en recorridos y
+comparaciones sobre datos finitos, así que se
+detienen. Cuando todas pasan, la lista decodifica
+una máquina del modelo fijado. Con las etiquetas
+acordadas, cada máquina del modelo tiene un código
+que pasa las verificaciones.
+\end{proof}
+
+\begin{proposicion}[Extensión para un alfabeto de entrada variable]
+Si se parte del formato de la p.~267, se puede recuperar
+el alfabeto de entrada numerado junto con la función de
+transición agregando una cabecera. Para un alfabeto
+\(\Sigma_m=\{a_1,\ldots,a_m\}\), con \(m\ge1\), se usa
+\[
+  1^m\,\mathtt{00}\,c,
+  \qquad c=\langle M\rangle .
+\]
+El conjunto de descripciones extendidas bien formadas
+es decidible.
+\end{proposicion}
+
+\begin{proof}
+La primera aparición de \(00\) delimita la cabecera,
+que debe consistir en una secuencia no vacía de unos.
+Su longitud determina \(m\). Sobre el sufijo \(c\)
+se aplica la validación de la
+Proposición~\ref{prop:u4-codigo}, usando \(\Sigma_m\)
+como alfabeto de entrada. Si el mayor índice de símbolo
+distinto de \(B\) es \(n\), el requisito de inclusión
+del alfabeto de entrada es \(m\le n\).
+La lectura de la cabecera y la validación terminan
+porque ambas recorren datos finitos. Si la palabra
+supera todas las pruebas, recuperamos \(m\) y la
+tabla de transiciones de manera unívoca.
+\end{proof}
+
+\begin{ejemplo}[Una misma tabla para dos alfabetos]
+La tabla de la p.~268 tiene símbolos \(B,a_1,a_2\),
+acepta \(a_1w\) y rechaza las entradas que comienzan en
+\(a_2\) o están vacías. La cabecera \(1\,\mathtt{00}\)
+restringe las entradas a palabras sobre \(\{a_1\}\).
+La cabecera \(11\,\mathtt{00}\) declara que \(a_2\)
+también puede aparecer en la entrada. Por ejemplo,
+\(a_1a_2\) es una entrada aceptada en el segundo caso
+y queda fuera del universo de entradas del primero.
+La tabla de transiciones es la misma.
+\end{ejemplo}
+
+\begin{definicion}[Máquina \(i\)-ésima, p.~271]\label{def:u4-indice}
+En adelante, \(\Sigma=\{0,1\}\). Se asocia a
+cada palabra binaria \(w_i\) en orden canónico
+una máquina \(M_i\).
+\begin{itemize}
+  \item Si \(w_i\) es un código bien formado, \(M_i\)
+    es la máquina que se decodifica a partir de él.
+  \item Si \(w_i\) es inválido, \(M_i\) es una máquina
+    fija que rechaza toda entrada en un paso, con
+    \(L(M_i)=\varnothing\). Por ejemplo, se usa
+    \(\delta(q_0,x)=(q_R,x,\quieto)\) para todo
+    \(x\in\Gamma\).
+\end{itemize}
+\end{definicion}
+
+La asignación queda definida para cada \(i\ge 1\).
+Toda máquina con alfabeto de entrada binario
+aparece después de renombrar estados y auxiliares,
+y puede aparecer varias veces. En particular,
+\(w_1=\lambda\) cae en el caso de código inválido.
+
+\subsection{Lenguajes diagonal y universal}
+
+La construcción diagonal relaciona cada palabra con la
+máquina situada en su mismo índice. La máquina universal
+generaliza esa prueba al simular una máquina sobre
+cualquier entrada. Para ambos lenguajes se fija
+\(\Sigma=\{0,1\}\) y se toman los complementos en
+\(\Sigma^*\).
+
+\subsubsection{El lenguaje diagonal}
+
+\begin{definicion}[Lenguaje diagonal, p.~271]
+Para las palabras \(w_i\) y las máquinas \(M_i\) de la
+Definición~\ref{def:u4-indice}, se define
+\[
+  L_D=\{w_i\in\Sigma^*\mid w_i\notin L(M_i)\}.
+\]
+Si \(w_i\) es un código válido, pertenece a \(L_D\)
+exactamente cuando la máquina que describe no acepta su
+propia codificación. Toda cadena con código inválido
+pertenece a \(L_D\), pues la máquina asignada a su
+índice rechaza toda entrada.
+\end{definicion}
+
+\begin{teorema}[El diagonal queda fuera de \(\claseRE\), p.~272]\label{teo:u4-diagonal}
+\(L_D\notin\claseRE\).
+\end{teorema}
+
+\begin{proof}
+Si \(L_D\in\claseRE\), una máquina lo reconoce. Esa
+máquina tiene un código en alguna posición \(k\) de la
+enumeración, de modo que \(L_D=L(M_k)\).
+Al tomar la palabra \(w_k\), se obtiene
+\[
+  w_k\in L_D
+  \ \Leftrightarrow\ w_k\notin L(M_k)
+  \ \Leftrightarrow\ w_k\notin L_D .
+\]
+Si \(w_k\in L_D\), la equivalencia da \(w_k\notin L_D\).
+Si \(w_k\notin L_D\), da \(w_k\in L_D\).
+La contradicción impide que exista tal reconocedora.
+\end{proof}
+
+\subsubsection{Máquina de Turing universal}
+
+\begin{definicion}[Máquina de Turing universal]
+Una \emph{máquina de Turing universal} (MTU) recibe la
+descripción \(\langle M\rangle\) de otra máquina y una
+palabra \(w\), y simula a \(M\) sobre \(w\). La versión de
+cómputo reproduce la salida de \(M\) cuando termina.
+La versión reconocedora reproduce la aceptación, el
+rechazo o la ejecución infinita.
+\end{definicion}
+
+Para el caso binario se representa el par por
+\(\langle M\rangle\,\mathtt{000}\,w\). Un código bien
+formado empieza y termina con \(1\), y en su interior
+tiene separadores \(0\) y \(00\). Por ello, la primera
+ocurrencia de \(000\) en un par válido separa el
+código de la palabra, aun si \(w\) comienza con ceros
+o contiene otras ocurrencias de \(000\). El sufijo
+vacío representa \(w=\lambda\).
+
+\begin{ejemplo}[Simulación con cinco cintas, pp.~275--276]
+La construcción del apunte emplea estas cintas.
+
+\begin{center}
+  \begin{tabular}{@{}cl@{}}
+    \toprule
+    Cinta & Contenido \\
+    \midrule
+    \(1\) & Código y palabra de entrada, separados por \(\mathtt{000}\) \\
+    \(2\) & Contenido codificado de la cinta simulada \\
+    \(3\) & Posición del cabezal simulado \\
+    \(4\) & Código del estado simulado \\
+    \(5\) & Código del símbolo que se lee en la cinta simulada \\
+    \bottomrule
+  \end{tabular}
+\end{center}
+
+La cinta 2 puede guardar un segmento finito de la
+cinta simulada como bloques de unos separados por
+ceros. El bloque \(1\) representa una celda blanca.
+Se guarda la posición dentro de ese segmento, con
+índices desde \(1\). Si el cabezal rebasa un extremo,
+se amplía el segmento con un bloque para \(B\).
+Para \(w=\lambda\) se empieza con un bloque blanco.
+
+En la figura de la p.~276, \(aba\) aparece como
+\(\mathtt{11\,0\,111\,0\,11}\) en la cinta de
+simulación. En la posición \(1\), con estado
+\(\mathtt{111}\) (\(q_0\)), el símbolo leído es
+\(\mathtt{11}\), que representa \(a\).
+\end{ejemplo}
+
+\begin{proposicion}[Simulación efectiva]
+Una MTU puede reproducir cada paso de la máquina
+codificada mediante operaciones sobre sus cintas.
+\end{proposicion}
+
+\begin{proof}
+Se valida el par y se inicializa la configuración
+simulada. En cada etapa se busca en la lista finita de
+transiciones la quíntupla cuyo estado de origen y
+símbolo leído coinciden con los bloques registrados.
+El chequeo de código garantiza una única coincidencia
+en estados de trabajo.
+
+Se escribe el bloque de salida en la posición actual,
+se ajusta la posición según el movimiento y se copia
+el estado nuevo. Búsqueda, copia, comparación y
+desplazamiento de bloques son barridos sobre regiones
+finitas. Por inducción, después de cada etapa la
+configuración representada coincide con la que tendría
+\(M\) tras ese número de pasos. Al detectar un estado
+de parada se reproduce su resultado. Si \(M\) ejecuta
+infinitamente, la MTU continúa simulando etapas.
+\end{proof}
+
+\subsubsection{Complemento del diagonal y lenguaje universal}
+
+\begin{proposicion}[Clasificación del diagonal, pp.~277--278]
+\[
+  \overline{L_D}\in\claseRE\setminus\claseR,\qquad
+  L_D\in\claseCoRE\setminus\claseRE .
+\]
+\end{proposicion}
+
+\begin{proof}
+Para reconocer \(\overline{L_D}\), se comprueba si la
+entrada \(x\) es un código válido. Si es inválido, se
+rechaza, pues \(x\in L_D\). Si es válido, se simula en la
+MTU la máquina descrita por \(x\) sobre la propia entrada
+\(x\). Se acepta cuando acepta la máquina simulada.
+Así se reconoce
+\(\overline{L_D}=\{w_i\mid w_i\in L(M_i)\}\).
+
+Si \(\overline{L_D}\) fuera decidible, por cierre por
+complemento \(L_D\) también lo sería y pertenecería a
+\(\claseRE\). Esto contradice el
+Teorema~\ref{teo:u4-diagonal}. Como \(\overline{L_D}\)
+es reconocible, \(L_D\) pertenece a \(\claseCoRE\).
+\end{proof}
+
+\begin{definicion}[Lenguaje universal, p.~279]
+\(L_u\) reúne los pares válidos \((\langle M\rangle,w)\)
+tales que \(M\) acepta \(w\). Al usar la codificación
+anterior, esos pares son palabras
+\(\langle M\rangle\,\mathtt{000}\,w\) de \(\Sigma^*\).
+\end{definicion}
+
+\begin{propiedad}[Reconocibilidad del lenguaje universal]
+\(L_u\in\claseRE\).
+\end{propiedad}
+
+\begin{proof}
+Una reconocedora \(U\) busca el separador \(000\)
+y verifica que el prefijo sea un código de máquina
+válido. Si falla la validación, llega a \(q_R\).
+Para una entrada válida, simula \(M\) sobre el
+sufijo \(w\). \(U\) se detiene aceptando cuando
+\(M\) acepta, se detiene rechazando cuando \(M\)
+rechaza y sigue simulando cuando \(M\) ejecuta
+infinitamente. Por tanto, \(L(U)=L_u\).
+\end{proof}
+
+El complemento \(\overline{L_u}\) contiene todas las
+palabras que fallan la validación, y los pares
+válidos para los que \(M\) no acepta \(w\). Este
+segundo caso incluye tanto las paradas en \(q_R\)
+como las ejecuciones infinitas.
+
+\begin{teorema}[El complemento de \(L_u\) queda fuera de \(\claseRE\),
+  pp.~280--282]\label{teo:u4-no-co-universal}
+\(\overline{L_u}\notin\claseRE\).
+\end{teorema}
+
+\begin{proof}
+Supongamos que una máquina \(V\) reconoce
+\(\overline{L_u}\). Se construye una reconocedora
+de \(L_D\) de la siguiente manera. Sobre una
+entrada \(x=w_i\), se decide si \(x\) es un código
+válido mediante la Proposición~\ref{prop:u4-codigo}.
+
+\begin{itemize}
+  \item Si \(x\) es inválido, se acepta de inmediato.
+    La convención de índices asigna una máquina con
+    \(L(M_i)=\varnothing\), así que \(x\in L_D\).
+  \item Si \(x\) es válido, se forma \(x\,\mathtt{000}\,x\)
+    y se simula \(V\) sobre esa palabra. Como \(x\) es
+    un código bien formado, se obtiene el par con
+    código \(x=\langle M_i\rangle\) y entrada \(x\).
+    Por tanto,
+    \[
+      V\text{ acepta }x\,\mathtt{000}\,x
+      \ \Leftrightarrow\ x\notin L(M_i)
+      \ \Leftrightarrow\ x\in L_D.
+    \]
+\end{itemize}
+
+La máquina acepta \(L_D\), lo que contradice el
+Teorema~\ref{teo:u4-diagonal}. Por ello, tal \(V\)
+es imposible.
+\end{proof}
+
+\begin{advertencia}[Validar antes de construir el par]
+El caso de código inválido es necesario en la prueba
+de las pp.~281--282. Sea \(c\) el código de una
+máquina que acepta todas las entradas, y
+\(x=c\,\mathtt{000}\). La cadena \(x\) es un código
+inválido y pertenece a \(L_D\).
+
+Si se formara el par directamente con
+\(x\,\mathtt{000}\,x\), la primera aparición de
+\(\mathtt{000}\) quedaría después de \(c\).
+La cadena resultante representa un par válido
+con código \(c\) y entrada \(\mathtt{000}\,x\).
+Pertenece por tanto a \(L_u\). La validación
+previa hace que ese \(x\) se acepte para \(L_D\).
+\end{advertencia}
+
+\begin{corolario}[Clasificación del lenguaje universal, p.~283]
+\[
+  L_u\in\claseRE\setminus\claseR,\qquad
+  \overline{L_u}\in\claseCoRE\setminus\claseRE .
+\]
+\end{corolario}
+
+\begin{proof}
+\(L_u\) es reconocible. Si fuera decidible, su
+complemento sería decidible por el
+Teorema~\ref{teo:u4-complemento}, y en particular
+reconocible, contra el
+Teorema~\ref{teo:u4-no-co-universal}. El complemento
+pertenece a \(\claseCoRE\) porque \(L_u\in\claseRE\).
+\end{proof}
+
+\subsubsection{Un lenguaje fuera de ambas clases}
+
+\begin{definicion}[Lenguaje construido con prefijos, p.~284]
+Denotamos por \(L_\star\) al lenguaje que el apunte
+escribe \(L\) en esta construcción.
+\[
+  L_\star=\{1w\mid w\in L_D\}
+      \ \cup\ \{0w\mid w\notin L_D\}.
+\]
+Las palabras que empiezan con \(1\) consultan
+pertenencia al diagonal. Las que empiezan con
+\(0\) consultan su complemento. Como
+\(\lambda\in L_D\), la palabra \(1\) está en
+\(L_\star\) y \(0\) queda fuera. La propia
+\(\lambda\) queda fuera de \(L_\star\), pues carece
+de primer bit.
+\end{definicion}
+
+\begin{teorema}[Un lenguaje fuera de \(\claseRE\cup\claseCoRE\),
+  pp.~285--288]
+\(L_\star\in\mathcal L\setminus(\claseRE\cup\claseCoRE)\).
+\end{teorema}
+
+\begin{proof}
+Si \(M\) reconociera \(L_\star\), una máquina que
+forma \(1w\) y simula \(M\) sobre esa entrada
+aceptaría exactamente cuando \(1w\in L_\star\),
+es decir, cuando \(w\in L_D\). Eso haría
+reconocible a \(L_D\).
+
+Si \(L_\star\in\claseCoRE\), existe una
+reconocedora \(N\) de \(\overline{L_\star}\).
+Se forma \(0w\) y se simula \(N\) sobre esa
+entrada. La máquina acepta \(w\) exactamente
+cuando \(0w\notin L_\star\), lo que equivale a
+\(w\in L_D\). Se obtiene otra vez la contradicción
+con el Teorema~\ref{teo:u4-diagonal}.
+
+Ambas composiciones basan la pertenencia en la
+aceptación. Para una entrada fuera del lenguaje
+reconocido, cada simulación puede terminar en
+\(q_R\) o continuar infinitamente.
+\end{proof}
+
+\subsubsection{Ubicación de los lenguajes construidos}
+
+\begin{center}
+  \begin{tabular}{@{}ll@{}}
+    \toprule
+    Región de \(\mathcal L\) & Ejemplos sobre \(\{0,1\}\) \\
+    \midrule
+    \(\claseR=\claseRE\cap\claseCoRE\) & \(\varnothing,\ \Sigma^*,\ L_{\langle M\rangle}\) \\
+    \(\claseRE\setminus\claseCoRE\) & \(\overline{L_D},\ L_u\) \\
+    \(\claseCoRE\setminus\claseRE\) & \(L_D,\ \overline{L_u}\) \\
+    \(\mathcal L\setminus(\claseRE\cup\claseCoRE)\) & \(L_\star\) \\
+    \bottomrule
+  \end{tabular}
+\end{center}
+
+Para \(\varnothing\) y \(\Sigma^*\) se puede rechazar
+o aceptar, respectivamente, en el primer paso para
+cualquier símbolo leído. \(L_u\) prueba que
+\(\claseR\subsetneq\claseRE\), y \(L_D\) prueba que
+\(\claseRE\subsetneq\mathcal L\). Las dos regiones
+exclusivas de la tabla también muestran que
+\(\claseRE\) y \(\claseCoRE\) son incomparables por
+inclusión.
+
+\finunidad

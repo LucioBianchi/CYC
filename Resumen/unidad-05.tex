@@ -1,0 +1,814 @@
+\ifdefined\resumenintegrado\else
+\documentclass[11pt,a4paper]{article}
+\input{preambulo.tex}
+
+\hypersetup{
+  pdftitle={Computabilidad y Complejidad. Unidad 5},
+  pdfsubject={Reducibilidad e indecidibilidad},
+  pdflang={es},
+  bookmarksdepth=3
+}
+\setcounter{tocdepth}{2}
+\setcounter{section}{4}
+
+\begin{document}
+
+{\LARGE\bfseries Computabilidad y Complejidad\par}
+{\large Resumen teórico de la Unidad 5\par}
+\medskip
+
+\textit{Material de referencia. Teoría Merged.pdf, pp.~289--317.}
+
+\begingroup
+\setlength{\parskip}{0pt}
+\tableofcontents
+\endgroup
+\fi
+
+\section{Reducibilidad e indecidibilidad}
+
+Una reducción transforma las instancias de un lenguaje en
+instancias de otro conservando la respuesta de pertenencia.
+Si el destino admite una decisora, la transformación permite
+decidir el origen. En el otro sentido, una barrera para el
+origen permite probar una barrera para el destino. La unidad
+aplica este método a la detención, la universalidad, la vaciedad
+y la equivalencia de lenguajes de máquinas de Turing.
+
+\subsection{Reducciones computables}
+
+\subsubsection{Definición y condiciones de corrección}
+
+\begin{definicion}[Reducción computable, pp.~289--291]\label{def:u5-reduccion}
+Sean \(A,C\subseteq\Sigma^*\), con \(\Sigma\) un alfabeto
+finito y no vacío. Escribimos \(A\le_m C\) si existe una
+función total computable \(f\colon\Sigma^*\to\Sigma^*\)
+tal que
+\[
+  \forall w\in\Sigma^*\qquad
+  w\in A \ \Leftrightarrow\ f(w)\in C .
+\]
+La función \(f\) es una \emph{reducción} de \(A\) a \(C\).
+Su máquina de cómputo \(M_f\) se detiene con la salida
+\(f(w)\) para cada \(w\), incluida la palabra vacía \(\lambda\).
+\end{definicion}
+
+La bicondicional exige que las instancias positivas
+y negativas conserven su respuesta. Dos condiciones
+equivalentes para probarla son
+\[
+  w\in A\Rightarrow f(w)\in C,\qquad
+  w\notin A\Rightarrow f(w)\notin C.
+\]
+La segunda implicación equivale a
+\(f(w)\in C\Rightarrow w\in A\).
+Si el origen contiene solo códigos válidos, los códigos
+inválidos siguen siendo palabras de \(\Sigma^*\) y
+requieren una salida definida.
+
+\begin{propiedad}[Composición y complementos]\label{prop:u5-composicion}
+Para \(A,C,E\subseteq\Sigma^*\) se cumplen las siguientes
+propiedades.
+\begin{enumerate}
+  \item \(A\le_m A\).
+  \item Si \(A\le_m C\) y \(C\le_m E\), entonces \(A\le_m E\).
+  \item La misma función reduce \(A\) a \(C\) y
+    \(\overline A\) a \(\overline C\), donde
+    \(\overline A=\Sigma^*\setminus A\) y análogamente para \(C\).
+\end{enumerate}
+\end{propiedad}
+
+\begin{proof}
+Para la reflexividad sirve la identidad. Para la
+transitividad, si \(f\) y \(g\) certifican las dos
+reducciones, \(g\circ f\) es total computable y
+\(w\in A\Leftrightarrow f(w)\in C
+\Leftrightarrow g(f(w))\in E\).
+Para los complementos se niegan ambos lados de la
+bicondicional de la Definición~\ref{def:u5-reduccion}.
+\end{proof}
+
+\begin{nota}[Destinos triviales]
+Como \(f\) tiene un valor para toda palabra,
+\(A\le_m\varnothing\) si y solo si \(A=\varnothing\),
+y \(A\le_m\Sigma^*\) si y solo si \(A=\Sigma^*\).
+Si \(A\) es decidible y \(C\) tiene un elemento
+\(c_+\) y una palabra \(c_-\) fuera de \(C\), una decisora
+de \(A\) permite computar \(f(w)=c_+\) al aceptar y
+\(f(w)=c_-\) al rechazar. En este caso \(A\le_m C\) aunque
+muchas entradas de \(A\) puedan compartir la misma salida.
+\end{nota}
+
+\subsubsection{Intercambio del primer símbolo}
+
+\begin{ejemplo}[Palabras que comienzan con \(a\) o \(b\), p.~292]
+Sobre \(\Sigma=\{a,b\}\), sea \(A\) el lenguaje de las
+palabras que comienzan con \(a\) y \(C\) el de las que
+comienzan con \(b\). La transformación se define por
+\[
+  f(\lambda)=\lambda,\qquad f(av)=bv,\qquad f(bv)=av,
+  \quad v\in\Sigma^*.
+\]
+La máquina de cómputo tiene un estado de trabajo \(q_0\)
+y un estado de detención \(q_d\). Con el cabezal inicial
+sobre el primer símbolo o sobre el blanco \(B\), usa
+\begin{align*}
+  \delta(q_0,a)&=(q_d,b,\quieto),\\
+  \delta(q_0,b)&=(q_d,a,\quieto),\\
+  \delta(q_0,B)&=(q_d,B,\quieto).
+\end{align*}
+Se detiene exactamente en un paso. Si la entrada empieza
+con \(a\), la salida empieza con \(b\). Si empieza con
+\(b\) o es \(\lambda\), la salida queda fuera de \(C\).
+Por tanto, \(A\le_m C\).
+\end{ejemplo}
+
+\subsubsection{Dos reducciones de la paridad}
+
+Para \(\Sigma=\{0,1\}\), denotamos por
+\(\operatorname{cant}_1(w)\) la cantidad de unos de \(w\).
+En particular, \(\operatorname{cant}_1(\lambda)=0\).
+Usamos \(P\) para el lenguaje donde esa cuenta es par,
+\(I\) para el de cuenta impar y \(U_1\) para el de
+cuenta igual a uno.
+
+\begin{ejemplo}[De cuenta par a cuenta impar, pp.~293--295]
+Sea \(f(w)=1w\). En \(q_0\), para cada lectura
+\(s\in\{0,1,B\}\), se conserva \(s\), se avanza una
+celda a la izquierda y se entra en \(q_1\).
+La celda alcanzada contiene \(B\). La regla
+\(\delta(q_1,B)=(q_d,1,\quieto)\) termina con \(1w\)
+en la cinta. Se pueden completar las reglas de \(q_1\)
+para \(0,1\) pasando a \(q_d\) sin cambiar el símbolo.
+Esas reglas quedan inalcanzables desde una entrada.
+
+En dos pasos se obtiene
+\(\operatorname{cant}_1(f(w))=\operatorname{cant}_1(w)+1\).
+Un entero es par si y solo si su sucesor es impar, de
+modo que \(w\in P\Leftrightarrow f(w)\in I\).
+En particular, \(\lambda\in P\) y \(f(\lambda)=1\in I\).
+\end{ejemplo}
+
+\begin{ejemplo}[De cuenta par a exactamente un uno, p.~296]
+Se construye una máquina que borra la entrada de izquierda
+a derecha. El estado \(q_0\) representa una cuenta par
+y \(q_1\) una cuenta impar en el prefijo procesado.
+La tabla completa es
+\begin{center}
+  \begin{tabular}{@{}lccc@{}}
+    \toprule
+    \(\delta\) & \(0\) & \(1\) & \(B\) \\
+    \midrule
+    \(q_0\) & \((q_0,B,\derecha)\) & \((q_1,B,\derecha)\)
+            & \((q_d,1,\quieto)\) \\
+    \(q_1\) & \((q_1,B,\derecha)\) & \((q_0,B,\derecha)\)
+            & \((q_d,B,\quieto)\) \\
+    \bottomrule
+  \end{tabular}
+\end{center}
+El invariante de paridad vale al inicio y se conserva
+porque leer un \(1\) cambia de estado y leer un \(0\)
+lo conserva. Se tarda \(|w|+1\) pasos, incluido el
+paso sobre el blanco posterior. La salida es \(1\)
+si \(w\in P\) y \(\lambda\) si \(w\notin P\).
+Estas salidas pertenecen a \(U_1\) y a su complemento,
+respectivamente. Así, \(P\le_m U_1\).
+\end{ejemplo}
+
+\subsection{Transferencia de decidibilidad y reconocibilidad}
+
+Recordamos que \(\claseR\) contiene los lenguajes que
+alguna máquina decide, deteniéndose en todas las entradas.
+\(\claseRE\) contiene los que alguna máquina reconoce.
+\(\claseCoRE\) reúne los lenguajes cuyo complemento está
+en \(\claseRE\).
+
+\begin{teorema}[Transferencia desde el destino, pp.~299--304]\label{teo:u5-transferencia}
+Si \(A\le_m C\), entonces se cumplen
+\[
+  C\in\claseR\ \Rightarrow\ A\in\claseR,\qquad
+  C\in\claseRE\ \Rightarrow\ A\in\claseRE .
+\]
+\end{teorema}
+
+\begin{proof}
+Sea \(f\) una reducción y \(M_C\) una máquina que reconoce
+\(C\). Sobre \(w\), la máquina \(M_A\) computa \(f(w)\),
+reinicia el cabezal sobre la entrada obtenida y simula
+\(M_C\). Si \(f(w)=\lambda\), la simulación comienza con
+la cinta en blanco. La composición de estas etapas se
+puede implementar en cintas de trabajo y convertir
+a una cinta.
+
+\begin{center}
+  \begin{tikzpicture}[>=stealth,font=\small]
+    \node at (0,0) (entrada) {\(w\)};
+    \node[draw,rounded corners=2pt,inner sep=5pt] at (2.6,0)
+      (reduccion) {Calcula \(f\)};
+    \node[draw,rounded corners=2pt,inner sep=5pt] at (6.7,0)
+      (simulacion) {Simula \(M_C\)};
+    \node[anchor=west] at (8.9,0) (resultado) {Resultado de \(M_C\)};
+    \draw[->] (entrada) -- (reduccion);
+    \draw[->] (reduccion) -- node[above] {\(f(w)\)} (simulacion);
+    \draw[->] (simulacion) -- (resultado);
+  \end{tikzpicture}
+\end{center}
+
+Siempre se llega a la segunda etapa por la totalidad de
+\(f\). Por construcción y por la reducción,
+\[
+  w\in L(M_A)
+  \ \Leftrightarrow\ f(w)\in C
+  \ \Leftrightarrow\ w\in A .
+\]
+Así se obtiene una reconocedora de \(A\). Si \(M_C\)
+decide \(C\), ambas etapas terminan en toda entrada y
+\(M_A\) decide \(A\). Una ejecución infinita de \(M_C\)
+es posible en la primera afirmación, donde alcanza
+con reconocer \(A\).
+\end{proof}
+
+\begin{corolario}[Uso por contrarrecíproca, p.~304]\label{cor:u5-no-transferencia}
+Para \(A\le_m C\) se cumple
+\[
+  A\notin\claseR\ \Rightarrow\ C\notin\claseR,\qquad
+  A\notin\claseRE\ \Rightarrow\ C\notin\claseRE .
+\]
+También se cumple \(C\in\claseCoRE\Rightarrow A\in\claseCoRE\)
+y su contrarrecíproca.
+\end{corolario}
+
+\begin{proof}
+Las dos primeras implicaciones son las contrarrecíprocas
+del Teorema~\ref{teo:u5-transferencia}. Para la tercera,
+se reduce \(\overline A\) a \(\overline C\) por la
+Propiedad~\ref{prop:u5-composicion} y se aplica el
+teorema a \(\claseRE\).
+\end{proof}
+
+\begin{advertencia}[El orden de los lenguajes en la prueba]
+Para probar que un destino \(C\) es indecidible se
+parte de un origen indecidible \(A\) y se construye
+\(A\le_m C\). La dirección importa. Como
+\(\lambda\notin L_u\), la función constante con valor
+\(\lambda\) prueba \(\varnothing\le_m L_u\). Este ejemplo
+tiene un origen decidible y un destino indecidible.
+\end{advertencia}
+
+\subsection{Problema de la detención}
+
+\subsubsection{Códigos y definición de \texorpdfstring{\(\mathrm{HP}\)}{HP}}
+
+En adelante se fija \(\Sigma=\{0,1\}\). Sea
+\(\mathcal C\subseteq\Sigma^*\) el conjunto de códigos
+bien formados de máquinas reconocedoras D-I-S de la
+Unidad 4. Es decidible. Un código \(c=\langle M\rangle\)
+incluye una transición para cada par de estado de
+trabajo y símbolo de cinta. La concatenación
+\(c\,\mathtt{000}\,w\) representa el par \((c,w)\).
+
+Para validar un par, se busca la primera aparición
+de \(\mathtt{000}\) y se verifica que el prefijo
+pertenezca a \(\mathcal C\). El primer delimitador
+es unívoco porque un código válido empieza y
+termina con \(1\) y carece de tres ceros seguidos.
+El sufijo puede ser cualquier palabra binaria,
+incluida \(\lambda\).
+
+\begin{definicion}[Problema de la detención, p.~305]
+El lenguaje del \emph{Halting Problem} es
+\[
+  \mathrm{HP}=
+  \bigl\{\langle M\rangle\,\mathtt{000}\,w\mid
+     \langle M\rangle\in\mathcal C,\
+     M\text{ se detiene sobre }w\bigr\}.
+\]
+En el modelo reconocedor, detenerse significa llegar
+a \(q_A\) o a \(q_R\). El lenguaje universal \(L_u\)
+reúne los pares válidos en los que \(M\) llega a \(q_A\).
+En particular, \(L_u\subseteq\mathrm{HP}\). Una máquina
+que rechaza en un paso con entrada \(\lambda\) da un
+par que está en \(\mathrm{HP}\) y queda fuera de \(L_u\).
+\end{definicion}
+
+\begin{proposicion}[Reconocibilidad de la detención, p.~305]
+\(\mathrm{HP}\in\claseRE\).
+\end{proposicion}
+
+\begin{proof}
+La reconocedora rechaza si falla la validación. En
+un par válido simula \(M\) sobre \(w\) con la máquina
+universal. Si la ejecución simulada llega a \(q_A\)
+o \(q_R\), la reconocedora acepta. Si la ejecución
+es infinita, la simulación también lo es. Con ello
+se acepta exactamente cada palabra de \(\mathrm{HP}\).
+\end{proof}
+
+\begin{nota}[Convención para códigos inválidos, p.~305]
+La diapositiva manda a \(q_A\) cuando aparece un par
+sintáctico cuyo código de máquina es inválido. Eso
+amplía la definición anterior con ese conjunto de
+pares, que es decidible. La reconocibilidad se
+conserva si se usa esa convención. La reducción de la
+próxima prueba también funciona con ella, porque la
+salida \(\lambda\) carece del separador de pares y
+queda fuera de ambas definiciones.
+\end{nota}
+
+\subsubsection{Reducción desde el lenguaje universal}
+
+\begin{teorema}[Indecidibilidad de la detención, pp.~306--311]\label{teo:u5-detencion}
+Se cumple \(L_u\le_m\mathrm{HP}\). En consecuencia,
+\(\mathrm{HP}\in\claseRE\setminus\claseR\).
+\end{teorema}
+
+\begin{proof}
+Sobre una palabra inválida para el formato de pares,
+se define \(f(x)=\lambda\). Para una entrada válida
+\(x=\langle M\rangle\,\mathtt{000}\,w\), se produce
+\[
+  f(x)=\langle M'\rangle\,\mathtt{000}\,w,
+\]
+donde \(M'\) se obtiene de \(M\) mediante estas
+operaciones sobre su tabla de transiciones.
+\begin{enumerate}
+  \item Agregar un estado de trabajo \(q_\infty\) con
+    un índice nuevo. En el campo de destino de
+    cada quíntupla que termina en \(q_R\), escribir
+    \(q_\infty\) en su lugar. Se conservan la
+    escritura y el movimiento de esa regla.
+  \item Agregar \(\delta'(q_\infty,s)=(q_\infty,s,\quieto)\)
+    para todo símbolo \(s\) del alfabeto de cinta
+    de \(M\).
+\end{enumerate}
+El código resultante conserva los estados de parada
+del modelo, con \(q_R\) inalcanzable. Es una tabla
+total, porque las reglas nuevas cubren todas las
+lecturas posibles en \(q_\infty\). La validación, la
+elección de un índice y las sustituciones recorren
+registros finitos. Por ello la producción de \(f(x)\)
+termina para cada \(x\).
+
+\begin{center}
+  \begin{tabular}{@{}lll@{}}
+    \toprule
+    \(M\) sobre \(w\) & \(M'\) sobre \(w\) & \(f(x)\) \\
+    \midrule
+    Acepta & Se detiene en \(q_A\) & Pertenece a \(\mathrm{HP}\) \\
+    Rechaza en \(q_R\) & Entra en el bucle de \(q_\infty\) &
+      Queda fuera de \(\mathrm{HP}\) \\
+    Ejecuta infinitamente & Reproduce los pasos de \(M\) &
+      Queda fuera de \(\mathrm{HP}\) \\
+    \bottomrule
+  \end{tabular}
+\end{center}
+Para una entrada válida, \(M'\) se detiene exactamente
+cuando \(M\) acepta \(w\). Para una inválida,
+\(x\notin L_u\) y \(f(x)=\lambda\notin\mathrm{HP}\).
+Así se prueba la bicondicional sobre todo \(\Sigma^*\).
+Como \(L_u\notin\claseR\) por la Unidad 4,
+el Corolario~\ref{cor:u5-no-transferencia} da
+\(\mathrm{HP}\notin\claseR\).
+\end{proof}
+
+\begin{corolario}[Complemento de la detención]
+\(\overline{\mathrm{HP}}\in\claseCoRE\setminus\claseRE\).
+\end{corolario}
+
+\begin{proof}
+La reconocibilidad de \(\mathrm{HP}\) coloca su
+complemento en \(\claseCoRE\). Si también fuese
+reconocible, se podrían alternar ambas reconocedoras
+hasta que una acepte. Esto decidiría \(\mathrm{HP}\),
+en contradicción con el Teorema~\ref{teo:u5-detencion}.
+\end{proof}
+
+\subsection{Propiedades del lenguaje de una máquina}
+
+\subsubsection{Construcción efectiva de una máquina a partir de datos}
+
+Las reducciones siguientes producen el código de
+una máquina \(N\). Los datos de la entrada que
+deben quedar fijos durante la ejecución de \(N\),
+como \(\langle M\rangle\) y \(w\), se incorporan a
+su tabla de transiciones. Una cadena fija de
+longitud \(n\) se puede escribir con \(n\) pasos
+de una cadena de estados nuevos, uno por símbolo.
+Si \(n=0\), el bloque queda vacío.
+
+Después de escribir esos datos, las reglas pueden
+continuar con una rutina fija de la máquina universal,
+o con una copia renumerada de la tabla de \(M\).
+Copiar, renumerar y completar las tablas sobre los
+alfabetos de cinta son operaciones efectivas sobre
+listas finitas. Una plantilla multicinta también
+se puede convertir a una cinta por la construcción
+de la Unidad 3, que opera sobre su tabla finita.
+La máquina que produce \(\langle N\rangle\)
+termina aun si \(N\) ejecuta para siempre sobre
+ciertas entradas.
+
+Usaremos dos máquinas fijas de una cinta.
+\(M_{\Sigma^*}\) tiene la regla
+\(\delta(q_0,s)=(q_A,s,\quieto)\) para todo
+\(s\in\{0,1,B\}\). \(M_{\varnothing}\) usa en esas
+reglas \(q_R\) como destino. Sus lenguajes son
+\(\Sigma^*\) y \(\varnothing\), respectivamente.
+
+\subsubsection{Universalidad del lenguaje aceptado}
+
+\begin{definicion}[Códigos de máquinas que aceptan todas las palabras, p.~312]
+\[
+  L_{\Sigma^*}=
+  \{\langle M\rangle\in\mathcal C\mid L(M)=\Sigma^*\}.
+\]
+El conjunto de entradas sobre las que se verifica esa
+igualdad incluye \(\lambda\).
+\end{definicion}
+
+\begin{proposicion}[Reducción desde \(L_u\), pp.~312--314]\label{prop:u5-universalidad}
+\(L_u\le_m L_{\Sigma^*}\), por lo que \(L_{\Sigma^*}\notin\claseR\).
+\end{proposicion}
+
+\begin{proof}
+Si \(x\) falla la validación de pares, la reducción
+devuelve \(\lambda\), que queda fuera de \(\mathcal C\).
+Si \(x=\langle M\rangle\,\mathtt{000}\,w\) es válido,
+produce el código de \(N_x\). Para cada entrada \(v\),
+\(N_x\) borra \(v\), escribe la palabra fija \(w\),
+sitúa el cabezal en la posición inicial correspondiente
+y ejecuta \(M\) sobre \(w\).
+
+El borrado termina en el primer blanco después de
+la entrada, que se puede usar como posición inicial
+de la nueva palabra. Si \(w=\lambda\), la cinta
+resultante queda en blanco. La escritura de \(w\)
+y el regreso del cabezal se implementan al construir
+la tabla a partir de la longitud y los símbolos de \(w\).
+Solo se necesita generar reglas finitas.
+
+Si \(M\) acepta \(w\), \(N_x\) acepta toda \(v\).
+Si \(M\) llega a \(q_R\), \(N_x\) rechaza toda \(v\).
+Si \(M\) ejecuta infinitamente, \(N_x\) lo hace para
+cada \(v\). En los últimos dos casos
+\(L(N_x)=\varnothing\). Así,
+\(x\in L_u\Leftrightarrow\langle N_x\rangle\in L_{\Sigma^*}\)
+para los pares válidos, y ambas pertenencias son
+falsas para el caso inválido y su salida \(\lambda\).
+\end{proof}
+
+\begin{teorema}[Reducción desde \(\overline{L_u}\), p.~315]\label{teo:u5-universo-no-re}
+\(\overline{L_u}\le_m L_{\Sigma^*}\).
+Por tanto, \(L_{\Sigma^*}\notin\claseRE\).
+\end{teorema}
+
+\begin{proof}
+Para \(x\) inválido se devuelve
+\(\langle M_{\Sigma^*}\rangle\), pues \(x\in\overline{L_u}\).
+Para \(x=\langle M\rangle\,\mathtt{000}\,w\) válido, se
+genera una máquina \(T_x\) que actúa así sobre \(v\).
+\begin{enumerate}
+  \item Cuenta \(|v|\) con un reloj unario en una
+    cinta de trabajo e inicia una simulación de
+    \(M\) sobre \(w\).
+  \item Rechaza si se observa que \(M\) acepta en
+    a lo sumo \(|v|\) pasos. Acepta si se llega a
+    \(q_R\) o si se agota el presupuesto sin
+    observar aceptación.
+\end{enumerate}
+Cada marca del reloj permite un paso de \(M\), aunque
+simular ese paso requiera varias operaciones físicas.
+Se comprueba el estado simulado al final de cada
+paso, incluido el último autorizado. Para
+\(v=\lambda\) se comprueba solo la configuración
+inicial. La prueba siempre termina y el código
+puede generarse a partir de los datos fijos \(M,w\).
+
+Si \(M\) nunca acepta \(w\), se tiene
+\(L(T_x)=\Sigma^*\). Si acepta por primera vez
+después de \(t\) pasos, se tiene
+\[
+  L(T_x)=\{v\in\Sigma^*\mid |v|<t\}.
+\]
+Existen palabras de longitud \(t\), de modo que
+este segundo lenguaje queda estrictamente dentro
+de \(\Sigma^*\). La función construida
+conserva también la pertenencia para el caso
+inválido. Como \(\overline{L_u}\notin\claseRE\)
+por la Unidad 4, se obtiene la clasificación.
+\end{proof}
+
+\begin{corolario}[Complemento de la universalidad]\label{cor:u5-universalidad-complemento}
+\(\overline{L_{\Sigma^*}}\notin\claseRE\).
+\end{corolario}
+
+\begin{proof}
+La Proposición~\ref{prop:u5-universalidad} y la
+Propiedad~\ref{prop:u5-composicion} dan
+\(\overline{L_u}\le_m\overline{L_{\Sigma^*}}\).
+Se aplica el Corolario~\ref{cor:u5-no-transferencia}.
+\end{proof}
+
+\subsubsection{Vaciedad del lenguaje aceptado}
+
+\begin{definicion}[Códigos de máquinas sin entradas aceptadas, p.~315]
+\[
+  L_{\varnothing}=
+  \{\langle M\rangle\in\mathcal C\mid L(M)=\varnothing\}.
+\]
+Un código pertenece a \(L_{\varnothing}\) cuando
+cada ejecución de su máquina termina en \(q_R\)
+o continúa indefinidamente. Los dos comportamientos
+pueden darse en entradas distintas.
+\end{definicion}
+
+\begin{proposicion}[Reducción a la vaciedad, p.~315]
+\(\overline{L_u}\le_m L_{\varnothing}\), por lo que
+\(L_{\varnothing}\notin\claseRE\).
+\end{proposicion}
+
+\begin{proof}
+Si \(x\) es inválido se devuelve
+\(\langle M_{\varnothing}\rangle\). Si
+\(x=\langle M\rangle\,\mathtt{000}\,w\) es válido,
+se reutiliza \(N_x\) de la prueba de la
+Proposición~\ref{prop:u5-universalidad}. En ese
+caso \(L(N_x)=\Sigma^*\) si \(M\) acepta \(w\),
+y \(L(N_x)=\varnothing\) si no lo acepta. Como
+\(\Sigma^*\) contiene a \(\lambda\), solo la
+segunda posibilidad satisface la vaciedad.
+La transformación termina en todos los casos y
+conserva la pertenencia de \(\overline{L_u}\).
+\end{proof}
+
+\begin{propiedad}[Reconocimiento de la no vaciedad]\label{prop:u5-no-vacio}
+\(\overline{L_{\varnothing}}\in\claseRE\). Por ende,
+\(L_{\varnothing}\in\claseCoRE\setminus\claseRE\).
+\end{propiedad}
+
+\begin{proof}
+Para un código inválido se acepta de inmediato,
+pues no pertenece a \(L_{\varnothing}\). Para un
+código válido \(c\) de \(M\), se enumeran las
+palabras \(v_1,v_2,\ldots\) en orden canónico.
+En la ronda \(t\ge1\) se simula a \(M\) hasta
+\(t\) pasos para cada una de las primeras \(t\)
+palabras. Se acepta el código al detectar una
+ejecución aceptante.
+
+Si algún \(v_i\) se acepta en \(s\) pasos, una
+ronda \(t\ge\max\{i,s\}\) lo detecta. Si
+ninguna palabra se acepta, todas las rondas
+terminan y la búsqueda sigue indefinidamente.
+Así se reconoce exactamente el complemento.
+\end{proof}
+
+\subsubsection{Equivalencia de dos lenguajes aceptados}
+
+\begin{definicion}[Equivalencia de lenguajes, pp.~316--317]
+\[
+  L_{\mathrm{EQ}}=
+  \bigl\{c_1\,\mathtt{000}\,c_2\mid
+    c_1,c_2\in\mathcal C,\ L(M_1)=L(M_2)\bigr\},
+  \qquad c_i=\langle M_i\rangle .
+\]
+Se usa el mismo alfabeto de entrada para ambas
+máquinas. La igualdad compara qué palabras se
+aceptan. Una máquina que rechaza toda entrada y
+otra que ejecuta infinitamente sobre toda entrada
+tienen ambas lenguaje vacío y forman un par de
+\(L_{\mathrm{EQ}}\).
+\end{definicion}
+
+\begin{teorema}[La equivalencia queda fuera de \(\claseRE\), pp.~316--317]
+\(L_{\Sigma^*}\le_m L_{\mathrm{EQ}}\).
+En particular, \(L_{\mathrm{EQ}}\notin\claseRE\)
+y \(\overline{L_{\mathrm{EQ}}}\notin\claseRE\).
+\end{teorema}
+
+\begin{proof}
+Si la entrada \(c\) es válida, la función devuelve
+\(c\,\mathtt{000}\,\langle M_{\Sigma^*}\rangle\).
+Si \(c\) es inválida devuelve \(\lambda\), que
+queda fuera de \(L_{\mathrm{EQ}}\). La función
+es total computable porque valida \(c\) y concatena
+una cadena fija. Para un código válido
+\(c=\langle M\rangle\), se cumple
+\begin{align*}
+  c\in L_{\Sigma^*}
+  &\ \Leftrightarrow\ L(M)=\Sigma^*\\
+  &\ \Leftrightarrow\ L(M)=L(M_{\Sigma^*})\\
+  &\ \Leftrightarrow\
+      c\,\mathtt{000}\,\langle M_{\Sigma^*}\rangle
+      \in L_{\mathrm{EQ}}.
+\end{align*}
+El Teorema~\ref{teo:u5-universo-no-re} y la
+dirección del Corolario~\ref{cor:u5-no-transferencia}
+dan \(L_{\mathrm{EQ}}\notin\claseRE\).
+La misma función reduce
+\(\overline{L_{\Sigma^*}}\) a
+\(\overline{L_{\mathrm{EQ}}}\). Por el
+Corolario~\ref{cor:u5-universalidad-complemento},
+el complemento tampoco es reconocible.
+\end{proof}
+
+\begin{nota}[Máquina fija en la prueba]
+La máquina del segundo componente acepta \(\Sigma^*\),
+como indica la p.~317. En la descripción de la p.~316
+figura \(L_{\Sigma^*}\) en esa frase. El argumento usa
+la igualdad \(L(M_{\Sigma^*})=\Sigma^*\).
+\end{nota}
+
+\begin{samepage}
+\subsubsection{Comparación de las clasificaciones}
+
+La última columna indica si existe una reconocedora
+para el complemento, es decir, si \(L\in\claseCoRE\).
+\begin{center}
+  \begin{tabular}{@{}lccc@{}}
+    \toprule
+    Lenguaje \(L\) & \(L\in\claseR\) & \(L\in\claseRE\) &
+      \(\overline L\in\claseRE\) \\
+    \midrule
+    \(L_u\) & No & Sí & No \\
+    \(\mathrm{HP}\) & No & Sí & No \\
+    \(L_{\Sigma^*}\) & No & No & No \\
+    \(L_{\varnothing}\) & No & No & Sí \\
+    \(L_{\mathrm{EQ}}\) & No & No & No \\
+    \bottomrule
+  \end{tabular}
+\end{center}
+\end{samepage}
+
+\subsection{Revisión del ejercicio sobre intercambio de aceptación y rechazo}
+
+\subsubsection{Análisis de la transformación de las pp.~297--298}
+
+Sea \(L\subseteq\Sigma^*\) un lenguaje decidible fijo
+y \(F=\overline L\). El ejercicio compara
+\begin{align*}
+  A_L &= \{c\in\mathcal C\mid
+           M_c\text{ decide }L\},\\
+  B_F &= \{c\in\mathcal C\mid L(M_c)=F\},
+\end{align*}
+donde \(M_c\) es la máquina decodificada a partir de
+\(c\). Decidir \(L\) exige tanto \(L(M_c)=L\) como
+la detención en cada entrada. En \(B_F\) se pide
+solo igualdad de lenguajes.
+
+La transformación propuesta deja los códigos
+inválidos como están y, en cada quíntupla de un
+código válido, intercambia \(q_A\) y \(q_R\)
+en el tercer campo, que contiene el estado de
+destino. Es total computable porque la validación
+termina y se modifican campos de una lista finita.
+Si \(c\in A_L\), la máquina obtenida decide \(F\)
+y su código pertenece a \(B_F\).
+
+\begin{advertencia}[La implicación recíproca requiere atención]
+Sea \(L\ne\varnothing\). Construimos, a partir de una
+decisora de \(L\), una máquina \(M\) que entra en un
+bucle cuando aquella acepta y llega a \(q_R\) cuando
+aquella rechaza. Así \(M\) rechaza sobre \(F\) y
+ejecuta infinitamente sobre \(L\).
+
+Como \(L\) tiene al menos una palabra, \(\langle M\rangle\)
+queda fuera de \(A_L\). Después del intercambio, las
+paradas en \(q_R\) se vuelven aceptaciones y el bucle
+se conserva. El código obtenido pertenece a \(B_F\).
+Esto refuta la bicondicional de la transformación de
+las pp.~297--298 para todo \(L\ne\varnothing\).
+\end{advertencia}
+
+Para \(L=\varnothing\), el destino exige aceptar
+toda entrada. En ese caso, la máquina intercambiada
+acepta todas las palabras si y solo si \(M\)
+rechaza todas las palabras en \(q_R\). Eso equivale
+a que \(M\) decida \(\varnothing\), y los códigos
+inválidos quedan fuera de ambos lenguajes. Por ello,
+en este caso el intercambio sí da la reducción.
+
+\subsubsection{Cuándo existe una reducción para el enunciado general}
+
+\begin{teorema}[Corrección del enunciado de las pp.~297--298]\label{teo:u5-correccion}
+Para \(L\in\claseR\) y \(F=\overline L\), se cumple
+\[
+  A_L\le_m B_F\quad\Leftrightarrow\quad F\text{ es infinito}.
+\]
+\end{teorema}
+
+\begin{proof}[Construcción para \(F\) infinito]
+Al ser decidible \(F\), se pueden filtrar las
+palabras de \(\Sigma^*\) en orden canónico y obtener
+la sucesión \(z_1,z_2,\ldots\) de sus miembros.
+Sea \(w_1,w_2,\ldots\) la enumeración de \(\Sigma^*\).
+A cada \(z_i\) le corresponde la prueba de si \(M_c\)
+responde correctamente y se detiene sobre \(w_i\).
+
+La reducción devuelve \(\lambda\) si \(c\) es
+inválido. Si es válido, devuelve el código de
+una máquina que en una entrada \(z\) hace lo siguiente.
+\begin{enumerate}
+  \item Decide si \(z\in F\). Si está fuera de
+    \(F\), rechaza. Si pertenece a \(F\), encuentra
+    su índice \(i\) al enumerar \(F\) y obtiene \(w_i\).
+  \item Decide si \(w_i\in L\) con una decisora
+    fija de \(L\). Simula \(M_c\) sobre \(w_i\)
+    y acepta \(z\) si la ejecución simulada
+    se detiene con la respuesta correcta. Si
+    se detiene con la respuesta equivocada, rechaza.
+\end{enumerate}
+Encontrar \(i\) termina para cada \(z\in F\).
+La simulación puede divergir si \(M_c\) diverge,
+lo que deja sin aceptar ese \(z_i\).
+Cada \(w_i\) tiene una prueba asociada porque
+la lista de \(F\) es infinita. El lenguaje de la
+máquina construida es exactamente \(F\) si y
+solo si todas esas pruebas son correctas, es decir,
+si \(M_c\) decide \(L\). El código se genera sin
+ejecutar las pruebas y se obtiene una reducción total.
+\end{proof}
+
+\begin{proof}[Imposibilidad para \(F\) finito]
+Primero se observa que \(B_F=P_F\setminus Q_F\), donde
+\begin{align*}
+  P_F &=
+  \{c\in\mathcal C\mid M_c\text{ acepta cada palabra de }F\},\\
+  Q_F &=
+  \{c\in\mathcal C\mid M_c\text{ acepta alguna palabra fuera de }F\}.
+\end{align*}
+Los dos lenguajes son reconocibles. Para \(P_F\)
+se valida el código y se espera que se acepte
+cada una de las palabras de la lista finita \(F\).
+Si \(F=\varnothing\), la condición se cumple con
+todo código válido. Para \(Q_F\) se valida el
+código y se alternan simulaciones acotadas sobre
+las palabras de \(\Sigma^*\setminus F\) hasta
+encontrar una aceptación.
+
+Una preimagen por una función total computable
+conserva la reconocibilidad, mediante la composición
+del Teorema~\ref{teo:u5-transferencia}. También
+conserva la forma de una diferencia de dos lenguajes,
+porque
+\[
+  g^{-1}[P_F\setminus Q_F]
+  =g^{-1}[P_F]\setminus g^{-1}[Q_F],
+\]
+donde \(g^{-1}[S]=\{x\mid g(x)\in S\}\) denota
+la preimagen de \(S\).
+
+Para construir un testigo diagonal, decodificamos
+cada par válido \(x=c_1\,\mathtt{000}\,c_2\) como
+dos máquinas \(P_x=M_{c_1}\) y \(Q_x=M_{c_2}\).
+Definimos el lenguaje
+\[
+  D_\triangle=\{x\text{ par de códigos válidos}\mid
+                 x\notin L(P_x)\ \text{o}\ x\in L(Q_x)\}.
+\]
+Si se pudiera escribir \(D_\triangle=E\setminus G\)
+con \(E,G\in\claseRE\), existirían reconocedoras
+de \(E\) y \(G\). Sea \(x_0\) el par de sus códigos,
+en ese orden. Por la definición de \(D_\triangle\),
+\[
+  x_0\in D_\triangle
+  \ \Leftrightarrow\ x_0\notin E\ \text{o}\ x_0\in G
+  \ \Leftrightarrow\ x_0\notin E\setminus G.
+\]
+Esto contradice \(D_\triangle=E\setminus G\).
+
+Queda reducir \(D_\triangle\) a \(A_L\).
+Para \(x\) inválido se devuelve \(\lambda\), que
+queda fuera de \(A_L\). Para \(x\) válido se
+genera el código de una máquina que, sobre \(v\),
+simula \(P_x\) sobre \(x\) durante a lo sumo
+\(|v|\) pasos. Si detecta aceptación, espera la
+aceptación de \(Q_x\) sobre \(x\). En esa espera,
+si \(Q_x\) rechaza, entra deliberadamente en un
+bucle. Si el primer sondeo termina sin aceptación
+o si \(Q_x\) acepta, ejecuta la decisora fija de \(L\)
+sobre \(v\).
+
+Si \(P_x\) nunca acepta \(x\), cada ejecución
+pasa al cómputo de la decisora de \(L\). Si
+\(Q_x\) acepta \(x\), toda espera iniciada termina
+y el resultado también lo determina esa decisora.
+Si \(P_x\) acepta \(x\) en \(t\) pasos y \(Q_x\)
+no acepta \(x\), la máquina construida diverge
+para cada \(v\) con \(|v|\ge t\). Esas palabras
+existen y la máquina queda fuera de \(A_L\).
+Por tanto, el código generado pertenece a
+\(A_L\) exactamente cuando \(x\in D_\triangle\).
+Su generación es efectiva por la simulación
+acotada y la incorporación de los datos fijos.
+
+Si existiera \(A_L\le_m B_F\), al componer las
+reducciones se tendría \(D_\triangle\le_m B_F\).
+La forma \(B_F=P_F\setminus Q_F\) haría de
+\(D_\triangle\) una diferencia de dos lenguajes
+reconocibles, en contradicción con el argumento
+diagonal. Se concluye que \(A_L\not\le_m B_F\)
+para \(F\) finito.
+\end{proof}
+
+\finunidad

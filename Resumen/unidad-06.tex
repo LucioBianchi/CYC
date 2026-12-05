@@ -1,0 +1,700 @@
+\ifdefined\resumenintegrado\else
+\documentclass[11pt,a4paper]{article}
+\input{preambulo.tex}
+
+\hypersetup{
+  pdftitle={Computabilidad y Complejidad. Unidad 6},
+  pdfsubject={Notación asintótica},
+  pdflang={es},
+  bookmarksdepth=3
+}
+\setcounter{tocdepth}{3}
+\setcounter{section}{5}
+
+\begin{document}
+
+{\LARGE\bfseries Computabilidad y Complejidad\par}
+{\large Resumen teórico de la Unidad 6\par}
+\medskip
+
+\textit{Material de referencia. Teoría Merged.pdf, pp.~318--345.}
+
+\begingroup
+\setlength{\parskip}{0pt}
+\tableofcontents
+\endgroup
+\fi
+
+\section{Notación asintótica}
+
+Una función \(t(n)\) puede describir la cantidad de
+operaciones asociada con entradas de tamaño \(n\).
+La notación asintótica compara su crecimiento con el
+de otra función \(f(n)\) para tamaños arbitrariamente
+grandes. Las constantes permiten cambiar la escala
+de \(f\). El umbral fija desde qué tamaño debe
+mantenerse la comparación.
+
+\subsection{Cotas asintóticas}
+
+\subsubsection{Dominio, cuantificadores y umbral}
+
+Como en la p.~320, se usan
+\(\mathbb N=\{0,1,2,\ldots\}\),
+\(\mathbb R_{\ge0}=\{x\in\mathbb R\mid x\ge0\}\) y
+\(\mathbb R_{>0}=\{x\in\mathbb R\mid x>0\}\).
+El apunte también escribe \(\mathbb R^+\) para
+\(\mathbb R_{>0}\). El tamaño \(n\) es natural,
+mientras que los factores que multiplican las
+funciones de comparación pueden ser reales.
+
+\begin{definicion}[Convención sobre las funciones, pp.~320--327]
+Sea \(\mathcal A\) el conjunto de las funciones de
+variable natural que, para todo \(n\) a partir de
+algún umbral, están definidas y toman valores en
+\(\mathbb R_{\ge0}\). En el prefijo anterior a ese
+umbral se permite que una función tome valores
+reales negativos o que quede indefinida. Se elige
+cada umbral de comparación dentro de una región
+donde todas las funciones involucradas estén
+definidas y sean no negativas.
+\end{definicion}
+
+La convención permite usar costos nulos y tratar
+expresiones que empiezan a tener sentido para
+tamaños grandes. Las funciones estrictamente
+positivas sobre todo \(\mathbb N\) forman el caso
+particular que se usa en la regla del umbral.
+La idea de crecimiento de la p.~319 motiva la
+comparación. Las definiciones formales también
+se aplican a funciones con oscilaciones.
+
+\begin{samepage}
+\begin{definicion}[Cuantificadores sobre los naturales, pp.~321--325]
+Para una condición \(P(n)\), se distinguen
+las siguientes afirmaciones.
+\begin{center}
+  \begin{tabular}{@{}lp{.68\linewidth}@{}}
+    \toprule
+    Notación & Significado \\
+    \midrule
+    \(\exists n\,P(n)\) & Algún natural cumple \(P\). \\
+    \(\exists^\infty n\,P(n)\) & Infinitos naturales cumplen \(P\). \\
+    \(\forall^\infty n\,P(n)\) & Todos salvo un número finito cumplen \(P\). \\
+    \(\forall n\,P(n)\) & Todos los naturales cumplen \(P\). \\
+    \bottomrule
+  \end{tabular}
+\end{center}
+\end{definicion}
+\end{samepage}
+
+\begin{proposicion}[Forma equivalente del cuantificador eventual]
+Para \(P\) definida en los naturales,
+\[
+  \forall^\infty n\,P(n)
+  \quad\Longleftrightarrow\quad
+  \exists n_0\in\mathbb N\ \forall n\ge n_0\ P(n).
+\]
+El cuantificador \(\exists^\infty n\,P(n)\) equivale a
+\(\forall m\in\mathbb N\ \exists n\ge m\ P(n)\).
+\end{proposicion}
+
+\begin{proof}
+Si el conjunto de excepciones es finito y no vacío,
+se toma \(n_0\) igual a uno más que su máximo.
+Si es vacío, sirve \(n_0=0\). Recíprocamente, un
+umbral \(n_0\) deja las excepciones dentro de
+\(\{n\in\mathbb N\mid n<n_0\}\), que es finito.
+
+Todo subconjunto infinito de \(\mathbb N\) tiene
+elementos arbitrariamente grandes, porque por
+debajo de cada cota natural hay solo finitos
+elementos. A su vez, un conjunto que tiene
+elementos arbitrariamente grandes es infinito.
+Esto prueba la segunda equivalencia.
+\end{proof}
+
+\begin{nota}[Negación y elección del umbral]
+\(\neg(\forall^\infty n\,P(n))\) equivale a
+\(\exists^\infty n\,\neg P(n)\). Por ejemplo,
+ser par se cumple para infinitos naturales,
+y también hay impares arbitrariamente grandes.
+Por eso la condición de paridad no se cumple
+a partir de ningún umbral.
+
+Escribir \(n>u_0\), como en la p.~320, o
+\(n\ge n_0\) expresa la misma condición eventual.
+Siempre se puede aumentar el umbral hasta
+que valga la otra forma de la desigualdad.
+\end{nota}
+
+\subsubsection{Cota superior, inferior y ajustada}
+
+\begin{definicion}[Clases asintóticas, pp.~320--329]\label{def:u6-cotas}
+Fijada \(f\in\mathcal A\), para \(t\in\mathcal A\)
+se definen las siguientes pertenencias.
+\begin{align*}
+  t\in O(f)
+    &\ \Longleftrightarrow\
+      \exists c>0\ \exists n_0\in\mathbb N\
+      \forall n\ge n_0\quad t(n)\le c f(n),\\
+  t\in \Omega(f)
+    &\ \Longleftrightarrow\
+      \exists c>0\ \exists n_0\in\mathbb N\
+      \forall n\ge n_0\quad t(n)\ge c f(n),\\
+  t\in \Theta(f)
+    &\ \Longleftrightarrow\
+      \exists c_1,c_2>0\ \exists n_0\in\mathbb N\
+      \forall n\ge n_0\quad c_1 f(n)\le t(n)\le c_2 f(n).
+\end{align*}
+Las constantes son reales. \(O(f)\) describe una
+cota superior, \(\Omega(f)\) una cota inferior y
+\(\Theta(f)\) una cota ajustada mediante las dos
+desigualdades en un mismo tramo de valores de \(n\).
+Escribimos \(O(f(n))\) o \(O(f)\) para el mismo
+conjunto. Así, \(O(n^2)\) usa la función \(n\mapsto n^2\).
+\end{definicion}
+
+La escritura de la p.~322 usa el cuantificador
+eventual para la cota superior.
+\[
+  t\in O(f)\quad\Longleftrightarrow\quad
+  \exists c>0\ \forall^\infty n\quad t(n)\le c f(n).
+\]
+La constante elegida debe dejar un conjunto
+finito de argumentos donde la desigualdad
+falle o quede indefinida.
+
+\begin{nota}[Elección de las constantes]
+Las constantes se eligen antes de cuantificar
+sobre \(n\) y deben servir simultáneamente para
+todos los \(n\ge n_0\). Por ejemplo, para cada
+\(n\ge1\) existe una constante \(c_n=n\) con
+\(n^2\le c_n n\). Para cualquier \(c>0\) fijo
+hay \(n>c\) con \(n^2>c n\), y por eso
+\(n^2\notin O(n)\).
+\end{nota}
+
+\begin{propiedad}[Una cantidad finita de cambios conserva la cota]
+Si se modifican \(t\) y \(f\) en un número finito
+de argumentos naturales, se conserva la pertenencia
+o la no pertenencia a cada clase de la
+Definición~\ref{def:u6-cotas}, usando las funciones
+modificadas en ambos lados de la comparación.
+\end{propiedad}
+
+\begin{proof}
+Se aumenta \(n_0\) hasta que supere a todos los
+argumentos modificados. Las desigualdades en
+ese tramo son las mismas para las funciones
+originales y para las modificadas. Por tanto,
+los testigos \(c\) o \(c_1,c_2\) pueden
+reutilizarse en ambos sentidos.
+\end{proof}
+
+\begin{ejemplo}[Valores negativos o indefinidos en el prefijo, p.~327]
+Sea \(p(n)=n^3-3n^2-n-8\). Para \(0\le n\le3\)
+sus valores son \(-8,-11,-14,-11\). Si \(n\ge4\),
+\[
+  p(n)=n^2(n-3)-n-8
+      \ge n^2-n-8
+      \ge 4\cdot3-8>0.
+\]
+Además, \(p(n)\le n^3\) para \(n\ge4\). Con
+\(n_0=4\) y \(c=1\) se obtiene \(p\in O(n^3)\).
+
+Para cualquier base \(b>1\), \(n/\log_b n\)
+queda indefinida en \(n=0\) y \(n=1\), por
+la ausencia de \(\log_b 0\) y por la división
+por \(\log_b 1=0\), respectivamente.
+Está definida y es positiva desde \(n=2\), de
+modo que puede usarse como función de comparación
+con un umbral al menos igual a \(2\).
+\end{ejemplo}
+
+\begin{nota}[La función de comparación puede anularse]
+Para \(t\in\mathcal A\), \(t\in O(0)\) equivale a
+que \(t(n)=0\) a partir de algún umbral.
+\(\Omega(0)=\mathcal A\), pues \(t(n)\ge c\cdot0\)
+se reduce a la no negatividad eventual.
+Así, \(\Theta(0)=O(0)\). Cuando \(f\) tiene
+ceros aislados o repetidos, las definiciones
+siguen siendo desigualdades bien definidas.
+\end{nota}
+
+\subsubsection{Pertenencia y uso del signo igual}
+
+\begin{propiedad}[Negación de una cota]\label{prop:u6-negacion}
+Sea \(n_*\) un umbral desde el que \(t\) y \(f\)
+están definidas y son no negativas. Entonces
+\begin{align*}
+  t\notin O(f)
+    &\ \Longleftrightarrow\
+      \forall c>0\ \forall m\ge n_*\ \exists n\ge m
+      \quad t(n)>c f(n),\\
+  t\notin\Omega(f)
+    &\ \Longleftrightarrow\
+      \forall c>0\ \forall m\ge n_*\ \exists n\ge m
+      \quad t(n)<c f(n).
+\end{align*}
+En ambas líneas \(m,n\) son naturales.
+\end{propiedad}
+
+\begin{proof}
+Al negar que existan una constante y un umbral
+válidos, cada candidato \(c,m\) debe admitir una
+violación en el tramo \(n\ge m\). La negación
+de \(\le\) es \(>\), y la de \(\ge\) es \(<\).
+Restringir \(m\ge n_*\) conserva la equivalencia
+porque cualquier umbral válido se puede aumentar
+hasta \(n_*\).
+\end{proof}
+
+\begin{ejemplo}[Una comparación en una sola dirección, p.~326]
+Para \(n\ge1\), \(n^2\le n^3\). Así, \(n^2\in O(n^3)\)
+con \(c=1\). Dados \(c>0\) y \(m\), un natural
+\(n>\max\{m,c,1\}\) satisface \(n^3>c n^2\).
+Por la Propiedad~\ref{prop:u6-negacion},
+\(n^3\notin O(n^2)\).
+\end{ejemplo}
+
+\begin{nota}[Lectura de igualdades asintóticas, p.~326]
+La abreviatura \(n^2=O(n^3)\) expresa la
+pertenencia \(n^2\in O(n^3)\). El significado
+de esa escritura depende de la posición de
+la función y del conjunto.
+
+La expresión \(t(n)=2n^2+O(n)\) afirma que
+hay un resto \(r\in O(n)\) tal que
+\(t(n)=2n^2+r(n)\) para tamaños suficientemente
+grandes. Si \(0\le r(n)\le c n\) desde cierto
+umbral, al exigir además \(n\ge1\) resulta
+\[
+  2n^2\le t(n)\le 2n^2+c n\le (2+c)n^2.
+\]
+Se obtiene \(t\in\Theta(n^2)\).
+La escritura \(2n^2+O(n)=O(n^2)\) afirma
+que las funciones de la primera familia
+pertenecen a \(O(n^2)\). La inclusión es
+propia. Por ejemplo, \(n^2\) pertenece a
+\(O(n^2)\), y el resto necesario para escribirlo
+como \(2n^2+r\) sería \(-n^2\), que queda
+fuera de la clase de restos de esta unidad.
+\end{nota}
+
+\subsection{Propiedades y reglas de comparación}
+
+\subsubsection{Dualidad, intersección y transitividad}
+
+\begin{teorema}[Dualidad e intersección, pp.~330--331]\label{teo:u6-dualidad}
+Sean \(f,g\in\mathcal A\). Se cumple
+\[
+  g\in\Omega(f)\ \Longleftrightarrow\ f\in O(g).
+\]
+Además,
+\[
+  \Theta(f)=O(f)\cap\Omega(f).
+\]
+\end{teorema}
+
+\begin{proof}
+Si \(g(n)\ge c f(n)\) desde \(n_0\), entonces
+\(f(n)\le (1/c)g(n)\) con el mismo umbral.
+Si \(f(n)\le d g(n)\) desde un umbral, entonces
+\(g(n)\ge (1/d)f(n)\) en ese tramo.
+Los recíprocos \(1/c\) y \(1/d\) son
+positivos. La prueba solo divide por la
+constante, así que vale en los ceros de las
+funciones.
+
+La pertenencia a \(\Theta(f)\) proporciona
+una constante para \(O(f)\) y otra para
+\(\Omega(f)\). Si \(g\) pertenece a ambas
+clases, hay testigos \(c_2,n_O\) para la cota
+superior y \(c_1,n_{\Omega}\) para la
+inferior. Con \(n_0=\max\{n_O,n_{\Omega}\}\)
+valen las dos desigualdades, lo que prueba
+la inclusión recíproca.
+\end{proof}
+
+\begin{propiedad}[Reflexividad y transitividad, p.~332]\label{prop:u6-transitividad}
+Para \(f,g,h\in\mathcal A\), y para cada una de
+las tres clases \(K=O,\Omega,\Theta\), se cumple
+\[
+  f\in K(f),\qquad
+  \bigl(f\in K(g)\ \land\ g\in K(h)\bigr)
+  \ \Rightarrow\ f\in K(h).
+\]
+\end{propiedad}
+
+\begin{proof}
+Para la reflexividad se elige factor \(1\)
+en cada desigualdad y un umbral a partir del
+cual \(f\) está definida y es no negativa.
+
+Para la transitividad de \(O\), si
+\(f(n)\le c g(n)\) desde \(n_1\) y
+\(g(n)\le d h(n)\) desde \(n_2\), para
+\(n\ge\max\{n_1,n_2\}\) se obtiene
+\(f(n)\le c g(n)\le cd h(n)\). Para
+\(\Omega\) se encadenan las dos desigualdades
+inferiores, con \(c,d>0\), y se obtiene
+\(f(n)\ge c g(n)\ge cd h(n)\).
+\(\Theta\) hereda ambas transitividades por
+el Teorema~\ref{teo:u6-dualidad}.
+\end{proof}
+
+\begin{corolario}[Comparación mutua y clases iguales]\label{cor:u6-clases}
+Para \(f,g\in\mathcal A\), son equivalentes
+las siguientes afirmaciones.
+\begin{enumerate}
+  \item \(f\in\Theta(g)\).
+  \item \(f\in O(g)\) y \(g\in O(f)\).
+  \item \(O(f)=O(g)\).
+\end{enumerate}
+En cualquiera de esos casos se cumple también
+\(g\in\Theta(f)\), \(\Omega(f)=\Omega(g)\)
+y \(\Theta(f)=\Theta(g)\).
+\end{corolario}
+
+\begin{proof}
+El Teorema~\ref{teo:u6-dualidad} cambia
+\(f\in\Omega(g)\) por \(g\in O(f)\) en la
+intersección que define \(\Theta(g)\).
+La segunda afirmación es simétrica en \(f,g\).
+
+Si \(f\in O(g)\), la transitividad da
+\(O(f)\subseteq O(g)\). Si además \(g\in O(f)\),
+da la inclusión recíproca. De la igualdad de
+clases se recupera la segunda afirmación por
+reflexividad. Finalmente, la dualidad da
+\(f\in\Omega(g)\) y \(g\in\Omega(f)\).
+La transitividad de \(\Omega\) prueba la
+igualdad de las clases inferiores, y la
+intersección prueba la de las clases ajustadas.
+\end{proof}
+
+\subsubsection{Regla del umbral}
+
+\begin{teorema}[Regla del umbral, pp.~333--336]\label{teo:u6-umbral}
+Sean \(t,f\colon\mathbb N\to\mathbb R_{>0}\).
+Entonces
+\[
+  t\in O(f)
+  \quad\Longleftrightarrow\quad
+  \exists c>0\ \forall n\in\mathbb N
+  \quad t(n)\le c f(n).
+\]
+\end{teorema}
+
+\begin{proof}
+Supongamos \(t\in O(f)\) con constante \(c_0>0\)
+y umbral \(n_0\). Para cubrir el prefijo se toma
+\[
+  c=\max\bigl(\{c_0\}\cup
+                 \{t(n)/f(n)\mid 0\le n<n_0\}\bigr).
+\]
+Cada cociente existe porque \(f(n)>0\), y el
+conjunto del que se toma el máximo es finito
+y contiene \(c_0\). Si \(n_0=0\), queda
+\(c=c_0\). Para \(n<n_0\), el término
+\(t(n)/f(n)\) queda acotado por \(c\). Para
+\(n\ge n_0\), la cota con \(c_0\) se conserva
+al usar \(c\ge c_0\). En ambos tramos se
+obtiene \(t(n)\le c f(n)\).
+
+Una desigualdad válida para todo \(\mathbb N\)
+da una cota asintótica con umbral \(n_0=0\).
+\end{proof}
+
+\begin{corolario}[Cotas globales inferiores y ajustadas]
+Bajo las hipótesis del Teorema~\ref{teo:u6-umbral},
+una cota eventual de \(\Omega(f)\) o de
+\(\Theta(f)\) equivale a una cota del mismo
+tipo con desigualdades válidas para todo
+\(n\in\mathbb N\).
+\end{corolario}
+
+\begin{proof}
+Para una cota inferior de \(t\), la dualidad
+da \(f\in O(t)\). La regla del umbral produce
+\(f(n)\le d t(n)\) para todo \(n\), y al usar
+\(c=1/d\) se obtiene \(t(n)\ge c f(n)\)
+globalmente. Para \(\Theta(f)\) se combinan
+las dos cotas globales. En ambos casos la
+implicación de global a eventual toma \(n_0=0\).
+\end{proof}
+
+\begin{proposicion}[Ceros y cotas válidas para todo natural]
+Sean \(t,f\colon\mathbb N\to\mathbb R_{\ge0}\).
+Si \(t\in O(f)\), la cota se puede hacer global
+si y solo si \(f(n)=0\Rightarrow t(n)=0\)
+para todo \(n\). Si \(t\in\Omega(f)\), la
+condición para una cota inferior global es
+\(t(n)=0\Rightarrow f(n)=0\) para todo \(n\).
+Para \(t\in\Theta(f)\) se requieren ambas
+condiciones, es decir, los mismos ceros.
+\end{proposicion}
+
+\begin{proof}
+Una cota superior global exige \(t(n)\le0\)
+en cada cero de \(f\). Como \(t\ge0\), debe
+valer \(t(n)=0\). Si se cumple esa condición,
+se usa el máximo del Teorema~\ref{teo:u6-umbral}
+tomando cocientes solo para \(n<n_0\) con
+\(f(n)>0\). En los demás puntos del prefijo
+se tiene \(t(n)=f(n)=0\) y vale la
+desigualdad para cualquier \(c>0\).
+
+Para la cota inferior se aplica el mismo
+argumento a \(f\in O(t)\) por dualidad.
+La cota ajustada exige los dos sentidos a la vez.
+\end{proof}
+
+\begin{ejemplo}[Una cota que necesita un umbral]\label{ej:u6-umbral}
+Sea \(t(n)=n+4\) y \(f(n)=n\).
+Para \(n\ge4\) se cumple
+\(f(n)\le t(n)\le 2f(n)\), así que
+\(t\in\Theta(f)\). En \(n=0\),
+\(t(0)=4\) y \(f(0)=0\). Ningún factor
+finito produce una cota superior en ese
+punto. El umbral permite excluirlo.
+\end{ejemplo}
+
+\begin{samepage}
+\begin{center}
+  \begin{tikzpicture}[x=.91cm,y=.24cm,font=\small,>=stealth]
+    \fill[black!6] (4,0) rectangle (8.22,17);
+    \draw[->] (0,0) -- (8.45,0) node[below] {\(n\)};
+    \draw[->] (0,0) -- (0,17.6);
+    \draw[dotted] (4,0) -- (4,17);
+    \foreach \x in {0,...,8} {
+      \draw (\x,0) -- (\x,-.28) node[below] {\(\x\)};
+    }
+    \foreach \y in {4,8,12,16} {
+      \draw (0,\y) -- (-.09,\y) node[left] {\(\y\)};
+    }
+    \draw[gray,densely dashed] (0,0) -- (8,16);
+    \draw[gray,dotted] (0,0) -- (8,8);
+    \draw (0,4) -- (8,12);
+    \foreach \x in {0,...,8} {
+      \fill[gray] (\x,{2*\x}) circle[radius=1pt];
+      \fill[gray] (\x,\x) circle[radius=1pt];
+      \fill (\x,{\x+4}) circle[radius=1.35pt];
+    }
+    \node[anchor=west] at (8.34,16) {\(2f(n)\)};
+    \node[anchor=west] at (8.34,12) {\(t(n)\)};
+    \node[anchor=west] at (8.34,8) {\(f(n)\)};
+  \end{tikzpicture}
+
+  \small En la región sombreada, \(n\ge4\), los
+  puntos de \(t\) quedan entre los de \(f\) y \(2f\).
+\end{center}
+\end{samepage}
+
+\subsubsection{Regla del máximo}
+
+\begin{teorema}[Regla del máximo, pp.~337--341]\label{teo:u6-maximo}
+Sean \(f,g\in\mathcal A\) y
+\(M(n)=\max\{f(n),g(n)\}\). Entonces
+\[
+  O(f+g)=O(M),\qquad
+  \Omega(f+g)=\Omega(M),\qquad
+  \Theta(f+g)=\Theta(M).
+\]
+\end{teorema}
+
+\begin{proof}
+En un tramo donde \(f,g\) están definidas y son
+no negativas, sea \(m(n)=\min\{f(n),g(n)\}\).
+Sumar \(M(n)\) a \(0\le m(n)\le M(n)\) da
+\[
+  M(n)\le m(n)+M(n)=f(n)+g(n)\le 2M(n).
+\]
+Esto corrige el paso intermedio de la p.~337,
+donde se omite la suma de \(M(n)\) en los
+dos últimos miembros.
+
+Si \(t(n)\le c(f(n)+g(n))\), se obtiene
+\(t(n)\le 2cM(n)\) en el tramo común. Si
+\(t(n)\le cM(n)\), se obtiene
+\(t(n)\le c(f(n)+g(n))\).
+Las dos direcciones prueban la igualdad
+de las clases \(O\).
+
+La doble desigualdad inicial también da
+\(f+g\in\Theta(M)\) con constantes \(1,2\).
+El Corolario~\ref{cor:u6-clases} prueba
+las igualdades para \(\Omega\) y \(\Theta\).
+\end{proof}
+
+\begin{corolario}[Una cantidad fija de sumandos, p.~341]
+Sean \(k\ge1\) fijo y \(f_1,\ldots,f_k\in\mathcal A\).
+Con \(S(n)=\sum_{i=1}^k f_i(n)\) y
+\(M(n)=\max_{1\le i\le k} f_i(n)\),
+las clases de \(S\) y \(M\) coinciden para
+\(O,\Omega,\Theta\).
+\end{corolario}
+
+\begin{proof}
+Se elige un umbral común para los \(k\) sumandos.
+La suma incluye un término que alcanza \(M(n)\)
+y todos los demás son no negativos. Además,
+cada sumando es a lo sumo \(M(n)\). Entonces
+\(M(n)\le S(n)\le k M(n)\). Como \(k\) es un
+factor constante, \(S\in\Theta(M)\) y se
+aplica el Corolario~\ref{cor:u6-clases}.
+\end{proof}
+
+\begin{advertencia}[Cancelación y cantidad variable de sumandos]
+En el ejemplo de las pp.~341--343,
+\(n+n^2-n^2=n\), mientras que
+\(\max\{n,n^2,-n^2\}=n^2\) para \(n\ge1\).
+Si \(n\in\Omega(n^2)\), existiría \(c>0\)
+con \(n\ge c n^2\) para todo \(n\) grande.
+Un \(n>1/c\) viola esa desigualdad. Por
+eso \(\Theta(n)\ne\Theta(n^2)\).
+El término \(-n^2\) es negativo para todo \(n\ge1\)
+y permite la cancelación.
+
+Si la cantidad de sumandos depende de \(n\),
+el factor que resulta puede dejar de ser
+constante. Para \(n\ge1\), la suma de \(n\)
+términos iguales a \(1\) vale \(n\), con
+máximo \(1\). La función \(n\) no pertenece
+a \(O(1)\).
+\end{advertencia}
+
+\begin{ejemplo}[Sumandos que se alternan como máximo]
+Sean \(f(n)=n+1\) para \(n\) par y \(f(n)=1\)
+para \(n\) impar. Definimos \(g\) intercambiando
+esas dos ramas. Entonces \(f(n)+g(n)=n+2\) y
+\(\max\{f(n),g(n)\}=n+1\).
+
+En los pares, \(f(n)/g(n)=n+1\), y en los
+impares, \(g(n)/f(n)=n+1\). Cada cociente
+supera cualquier constante en una subsecuencia
+infinita. Por eso \(f\notin O(g)\) y
+\(g\notin O(f)\). El máximo de la regla es
+puntual y puede corresponder a sumandos
+distintos según \(n\).
+\end{ejemplo}
+
+\subsubsection{Regla del límite}
+
+Sean \(f,g\in\mathcal A\) con \(g(n)>0\) a
+partir de algún umbral. En ese tramo se puede
+usar el cociente \(r_n=f(n)/g(n)\).
+Dividir las cotas de la Definición~\ref{def:u6-cotas}
+por \(g(n)\) transforma \(O(g)\) en una cota
+superior constante de \(r_n\) y \(\Omega(g)\) en
+una cota inferior estrictamente positiva de \(r_n\).
+\(\Theta(g)\) exige ambas cotas.
+
+\begin{samepage}
+\begin{teorema}[Regla del límite, pp.~344--345]\label{teo:u6-limite}
+Bajo esas hipótesis, si existe
+\(\ell=\lim_{n\to\infty} f(n)/g(n)\) como límite
+real o \(+\infty\), se obtienen las
+siguientes pertenencias.
+\begin{center}
+  \begin{tabular}{@{}lccc@{}}
+    \toprule
+    Límite \(\ell\) & \(f\in O(g)\) & \(f\in\Omega(g)\) &
+      \(f\in\Theta(g)\) \\
+    \midrule
+    \(0\) & Sí & No & No \\
+    \(0<\ell<+\infty\) & Sí & Sí & Sí \\
+    \(+\infty\) & No & Sí & No \\
+    \bottomrule
+  \end{tabular}
+\end{center}
+Por dualidad, la columna de \(\Omega(g)\) indica
+también cuándo \(g\in O(f)\).
+\end{teorema}
+\end{samepage}
+
+\begin{proof}
+\textbf{Límite real estrictamente positivo.}
+Se toma \(\varepsilon=\ell/2\) en la definición
+de límite. Desde un umbral,
+\[
+  \frac{\ell}{2}\le r_n\le\frac{3\ell}{2}.
+\]
+Multiplicar por \(g(n)>0\) produce las dos
+cotas de \(\Theta(g)\), con constantes
+\(\ell/2\) y \(3\ell/2\).
+
+\textbf{Límite cero.}
+Desde algún umbral se cumple \(0\le r_n\le1\),
+lo que prueba \(f\in O(g)\). Si existiera
+cota inferior con \(c>0\), desde otro umbral
+se tendría \(r_n\ge c\). El límite cero,
+con \(\varepsilon=c/2\), implica que
+\(r_n<c/2\) para todo \(n\) suficientemente
+grande. Las dos condiciones se contradicen.
+
+\textbf{Límite \(+\infty\).}
+En particular, \(r_n\ge1\) para todo
+\(n\) suficientemente grande, y con ello
+\(f\in\Omega(g)\). Ante cualquier candidato
+a cota superior \(c>0\), el límite infinito
+da \(r_n>c\) para todo \(n\) desde algún
+umbral. La cota superior falla. En los
+casos cero e infinito, la ausencia de una
+de las dos cotas excluye \(\Theta(g)\).
+\end{proof}
+
+\begin{advertencia}[Corrección de la p.~345]
+Cuando el cociente tiende a \(+\infty\),
+la última viñeta debe dar \(f\in\Omega(g)\)
+y \(f\notin O(g)\). La pertenencia a
+\(\Omega(g)\) también se obtiene de
+\(g\in O(f)\), como indica la p.~344,
+junto con la regla de dualidad.
+\end{advertencia}
+
+\begin{ejemplo}[Potencias, polinomio y logaritmo]
+Para \(n\ge1\), \(n^2/n^3=1/n\to0\)
+y \(n^3/n^2=n\to+\infty\).
+La primera comparación da
+\(n^2\in O(n^3)\setminus\Theta(n^3)\).
+La segunda da
+\(n^3\in\Omega(n^2)\setminus O(n^2)\).
+
+Para el polinomio \(p\) de la p.~327,
+\[
+  \frac{p(n)}{n^3}=1-\frac{3}{n}
+                    -\frac{1}{n^2}-\frac{8}{n^3}
+     \ \longrightarrow\ 1 .
+\]
+Por tanto, \(p\in\Theta(n^3)\).
+Con el mismo criterio, si \(b>1\),
+\((n/\log_b n)/n=1/\log_b n\to0\).
+Así, \(n/\log_b n\in O(n)\setminus\Omega(n)\).
+\end{ejemplo}
+
+\begin{ejemplo}[Cota ajustada con cociente sin límite]
+Sean \(g(n)=n+1\) y \(f(n)=(2+(-1)^n)(n+1)\).
+El cociente vale \(3\) en los pares y \(1\)
+en los impares. Las subsucesiones tienen
+límites distintos. Para todo \(n\)
+se cumple \(g(n)\le f(n)\le3g(n)\).
+La definición da \(f\in\Theta(g)\) con
+constantes \(1,3\).
+\end{ejemplo}
+
+\begin{advertencia}[Ceros del denominador en la cola]
+Sean \(g(n)=0\) para \(n\) par, \(g(n)=1\)
+para \(n\) impar y \(f(n)=1\) para todo \(n\).
+Sobre los impares el cociente vale \(1\).
+Cada umbral deja pares con
+\(f(n)=1>c g(n)=0\) para cualquier \(c>0\).
+Así, \(f\notin O(g)\) y \(f\in\Omega(g)\)
+por las desigualdades directas. Comparar
+\(g\) consigo misma da \(g\in\Theta(g)\),
+aunque el cociente
+\(g(n)/g(n)\) esté indefinido en esos pares.
+\end{advertencia}
+
+\finunidad

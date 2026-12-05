@@ -1,0 +1,1052 @@
+\ifdefined\resumenintegrado\else
+\documentclass[11pt,a4paper]{article}
+\input{preambulo.tex}
+
+\hypersetup{
+  pdftitle={Computabilidad y Complejidad. Unidad 1},
+  pdfsubject={Problemas computacionales, lógica y conjuntos},
+  pdflang={es},
+  bookmarksdepth=3
+}
+\setcounter{tocdepth}{2}
+
+\begin{document}
+
+{\LARGE\bfseries Computabilidad y Complejidad\par}
+{\large Resumen teórico de la Unidad 1\par}
+\medskip
+
+\textit{Material de referencia. Teoría Merged.pdf, pp.~1--99.}
+
+\begingroup
+\setlength{\parskip}{0pt}
+\tableofcontents
+\endgroup
+\fi
+
+\section{Problemas computacionales, lógica y conjuntos}
+
+La unidad parte de la especificación de un problema mediante sus entradas
+y salidas. La lógica proposicional y los cuantificadores permiten expresar
+condiciones sobre esas entradas. También permiten formular y demostrar
+resultados sobre inclusión, igualdad y operaciones entre conjuntos.
+
+\subsection{Problemas, instancias y algoritmos}
+
+La especificación determina el criterio de corrección de cualquier
+procedimiento. Si \(\mathcal I\) es el conjunto de instancias y
+\(\operatorname{Sol}(i)\) es el conjunto de salidas admitidas para
+una instancia \(i\), resolver el problema exige producir, para
+cada \(i\in\mathcal I\), un elemento de \(\operatorname{Sol}(i)\).
+Así se pueden comparar procedimientos que resuelven la misma tarea.
+
+\begin{definicion}[Problema computacional]
+Un problema computacional especifica las entradas admisibles y la condición
+que debe satisfacer una salida para cada una de ellas.
+\end{definicion}
+
+\begin{definicion}[Instancia y algoritmo]
+Una \emph{instancia} es una elección concreta de los datos de entrada que
+cumple las condiciones del problema. Un \emph{algoritmo} es un procedimiento
+de cómputo especificado. Resuelve el problema si, para cada instancia
+admisible, produce una salida que satisface la especificación.
+\end{definicion}
+
+\begin{ejemplo}[Ordenamiento]
+La entrada es una secuencia de \(n\) números \((a_1,\ldots,a_n)\).
+La salida \((b_1,\ldots,b_n)\) es una permutación de la entrada y satisface
+\[
+  b_1\le b_2\le \cdots\le b_n.
+\]
+La condición de permutación conserva cada valor con todas sus repeticiones.
+Una instancia del apunte y su salida son
+\[
+  (31,41,59,26,41,58)\ \longmapsto\ (26,31,41,41,58,59),
+\]
+donde \(\longmapsto\) indica la salida asociada a esa entrada.
+La secuencia ordenada \(26,31,41,58,59,59\) viola la
+especificación porque cambia las repeticiones de \(41\) y \(59\).
+Si la especificación admite \(n=0\), la salida es la secuencia vacía.
+\end{ejemplo}
+
+El apunte denota por \(\mathrm{PC}\) el conjunto de problemas
+computacionales y por \(\mathrm{PCC}\) el de aquellos que admiten un
+algoritmo que los resuelve. La relación \(\mathrm{PCC}\subseteq
+\mathrm{PC}\) indica que todo problema computable pertenece a
+\(\mathrm{PC}\). La pregunta de si ambos conjuntos coinciden motiva
+el estudio de la cardinalidad.
+
+\subsection{Lógica proposicional}
+
+La evaluación de una fórmula parte de los valores de sus
+proposiciones simples. Cada conectivo transforma los valores
+de sus operandos. Al recorrer todas las asignaciones posibles
+se pueden probar equivalencias, encontrar contraejemplos y
+distinguir las conclusiones que se siguen de las premisas.
+
+\subsubsection{Proposiciones y tablas de verdad}
+
+\begin{definicion}[Proposición y valuación]
+Una \emph{proposición} es un enunciado declarativo al que le corresponde un
+valor de verdad, verdadero (\(\mathrm{V}\)) o falso (\(\mathrm{F}\)).
+Una \emph{valuación} asigna uno de esos dos valores a cada variable
+proposicional de una fórmula. Su tabla de verdad muestra el resultado
+para cada asignación posible.
+\end{definicion}
+
+\begin{ejemplo}[Enunciados y valores de verdad]
+«\(7\) es primo» es verdadero y «\(5>25\)» es falso. «Hoy es viernes»
+adquiere su valor al fijar la fecha a la que se refiere «hoy».
+Preguntas, órdenes y saludos carecen de un valor de verdad.
+\end{ejemplo}
+
+\begin{definicion}[Conectivos lógicos]
+Un \emph{conectivo} forma una proposición compuesta y determina su valor
+a partir del de sus operandos. Sean \(p,q\) proposiciones.
+
+\begin{itemize}
+  \item La \emph{negación} \(\neg p\) es unaria e invierte el valor de \(p\).
+    El apunte también la escribe con el símbolo \(\sim\).
+  \item La \emph{conjunción} \(p\land q\) se lee «\(p\) y \(q\)». Es
+    verdadera exactamente cuando ambas proposiciones son verdaderas.
+  \item La \emph{disyunción} \(p\lor q\) se lee «\(p\) o \(q\)». Es
+    \emph{inclusiva}. Basta que al menos una sea verdadera, lo que
+    admite que ambas lo sean.
+  \item El \emph{condicional} \(p\to q\) se lee «si \(p\), entonces \(q\)».
+    \(p\) es el \emph{antecedente} y \(q\) el \emph{consecuente}. Su única
+    fila falsa es aquella con antecedente verdadero y consecuente falso.
+  \item El \emph{bicondicional} \(p\leftrightarrow q\) se lee
+    «\(p\) si y solo si \(q\)». Es verdadero cuando los dos operandos tienen
+    el mismo valor.
+\end{itemize}
+
+La conjunción, la disyunción, el condicional y el bicondicional son
+conectivos binarios, pues requieren dos operandos.
+\end{definicion}
+
+\begin{center}
+  \begin{tabular}{@{}cc@{}}
+    \toprule
+    \(p\) & \(\neg p\) \\
+    \midrule
+    V & F \\
+    F & V \\
+    \bottomrule
+  \end{tabular}
+  \qquad
+  \begin{tabular}{@{}cccccc@{}}
+    \toprule
+    \(p\) & \(q\) & \(p\land q\) & \(p\lor q\) & \(p\to q\) & \(p\leftrightarrow q\) \\
+    \midrule
+    V & V & V & V & V & V \\
+    V & F & F & V & F & F \\
+    F & V & F & V & V & F \\
+    F & F & F & F & V & V \\
+    \bottomrule
+  \end{tabular}
+\end{center}
+
+\begin{ejemplo}[Conjunción y disyunción]
+«\(5\) es impar y \(6\) es par» es verdadera porque lo son sus dos
+componentes. «Hoy es \(3\) de noviembre y mañana es \(5\) de
+noviembre» es falsa porque ambas fechas no pueden darse a la vez.
+
+Si \(p\) significa «el objeto es viejo» y \(q\) significa «el objeto
+resulta inútil», la condición \(p\lor q\) también se cumple para un
+objeto que reúne las dos características.
+\end{ejemplo}
+
+\begin{advertencia}[Antecedente falso]
+Si \(p\) es falsa, \(p\to q\) es verdadera para ambos valores de \(q\).
+En el ejemplo «si aprobás todas las materias, podés salir», no aprobar
+todas las materias y quedarse en casa corresponde a la fila \((\mathrm{F},
+\mathrm{F})\).
+\end{advertencia}
+
+\begin{samepage}
+\begin{ejemplo}[Evaluación de condicionales]
+La tabla recoge las instancias de la p.~23, tomando como verdadera la
+afirmación de que la persona interpelada es humana y sabe leer.
+
+\begin{center}
+  \begin{tabular}{@{}p{.70\linewidth}ccc@{}}
+    \toprule
+    Condicional & \(p\) & \(q\) & \(p\to q\) \\
+    \midrule
+    Si llueve hacia arriba, entonces sos humano. & F & V & V \\
+    Si \(2+2=4\), entonces las ranas tienen pelo. & V & F & F \\
+    Si sabés leer, entonces los círculos son cuadrados. & V & F & F \\
+    Si los burros vuelan, entonces las tortugas saben álgebra. & F & F & V \\
+    \bottomrule
+  \end{tabular}
+\end{center}
+\end{ejemplo}
+\end{samepage}
+
+\subsubsection{Tautologías, implicación y equivalencia}
+
+\begin{definicion}[Tautología]
+Una fórmula es una \emph{tautología} cuando toma el valor \(\mathrm{V}\)
+en todas las valuaciones de sus variables proposicionales.
+\end{definicion}
+
+\begin{definicion}[Implicación y equivalencia lógicas]
+Sean \(p,q\) fórmulas. Se escribe \(p\Rightarrow q\) cuando \(p\to q\)
+es una tautología. Por tanto, en toda valuación que hace verdadera a
+\(p\), también \(q\) es verdadera.
+
+Se escribe \(p\Leftrightarrow q\) cuando \(p\leftrightarrow q\) es una
+tautología. Esto equivale a que \(p\) y \(q\) tengan el mismo valor en
+cada valuación.
+\end{definicion}
+
+\begin{nota}
+\(\to\) y \(\leftrightarrow\) son conectivos que se evalúan en una
+valuación. \(\Rightarrow\) y \(\Leftrightarrow\) expresan una relación
+válida en todas las valuaciones. Basta una fila con valores distintos
+para refutar una equivalencia lógica.
+\end{nota}
+
+\begin{propiedad}[Recíproca, contrarrecíproca y bicondicional]\label{prop:u1-contra}
+La \emph{recíproca} de \(p\to q\) es \(q\to p\). La
+\emph{contrarrecíproca}, también llamada \emph{contrapositiva}, es
+\(\neg q\to\neg p\). Se cumplen
+\begin{align*}
+  (p\to q)&\Leftrightarrow(\neg q\to\neg p),\\
+  (p\leftrightarrow q)&\Leftrightarrow
+    \bigl((p\to q)\land(q\to p)\bigr).
+\end{align*}
+La recíproca y el condicional pueden tomar valores distintos.
+\end{propiedad}
+
+\begin{proof}
+La última columna de la tabla verifica la primera equivalencia.
+
+\begin{center}
+  \begin{tabular}{@{}ccccccc@{}}
+    \toprule
+    \(p\) & \(q\) & \(\neg p\) & \(\neg q\) &
+    \(p\to q\) & \(\neg q\to\neg p\) &
+    \((p\to q)\leftrightarrow(\neg q\to\neg p)\) \\
+    \midrule
+    V & V & F & F & V & V & V \\
+    V & F & F & V & F & F & V \\
+    F & V & V & F & V & V & V \\
+    F & F & V & V & V & V & V \\
+    \bottomrule
+  \end{tabular}
+\end{center}
+
+Para la segunda equivalencia, los dos condicionales son verdaderos
+conjuntamente cuando los valores de \(p,q\) coinciden. Si \(p\) vale
+\(\mathrm{V}\) y \(q\) vale \(\mathrm{F}\), \(p\to q\) es falso y
+\(q\to p\) es verdadero. Esa misma fila refuta la equivalencia entre
+un condicional y su recíproca.
+\end{proof}
+
+\begin{samepage}
+\subsubsection{Leyes de equivalencia}
+\begin{propiedad}[Leyes de los conectivos]\label{prop:u1-leyes}
+En la tabla, \(r\) es una tercera variable proposicional.
+
+\begingroup
+\renewcommand{\arraystretch}{1.20}
+\begin{center}
+  \begin{tabular}{@{}ll@{}}
+    \toprule
+    Ley & Equivalencias \\
+    \midrule
+    Doble negación & \(\neg\neg p\Leftrightarrow p\) \\
+    Conmutatividad & \(p\lor q\Leftrightarrow q\lor p\) \\
+                   & \(p\land q\Leftrightarrow q\land p\) \\
+                   & \((p\leftrightarrow q)\Leftrightarrow(q\leftrightarrow p)\) \\
+    Asociatividad & \((p\lor q)\lor r\Leftrightarrow p\lor(q\lor r)\) \\
+                  & \((p\land q)\land r\Leftrightarrow p\land(q\land r)\) \\
+    Distributividad & \(p\lor(q\land r)\Leftrightarrow(p\lor q)\land(p\lor r)\) \\
+                    & \(p\land(q\lor r)\Leftrightarrow(p\land q)\lor(p\land r)\) \\
+    Idempotencia & \(p\lor p\Leftrightarrow p\) \\
+                  & \(p\land p\Leftrightarrow p\) \\
+    Leyes de De Morgan & \(\neg(p\lor q)\Leftrightarrow\neg p\land\neg q\) \\
+                        & \(\neg(p\land q)\Leftrightarrow\neg p\lor\neg q\) \\
+    \bottomrule
+  \end{tabular}
+\end{center}
+\endgroup
+\end{propiedad}
+\end{samepage}
+
+\begin{proof}
+La negación aplicada dos veces recupera el valor inicial.
+Intercambiar los operandos preserva las condiciones de verdad de
+\(\lor\), \(\land\) y \(\leftrightarrow\).
+Repetir un operando en una conjunción o disyunción preserva su valor.
+
+En la asociatividad, una disyunción de tres operandos es verdadera cuando
+al menos uno lo es. Una conjunción de tres operandos exige que los tres
+sean verdaderos. Ambas condiciones valen para cualquiera de las dos
+agrupaciones.
+
+Para la primera distributividad, si \(p\) es verdadera, los dos
+miembros son verdaderos. Si \(p\) es falsa, ambos toman el valor de
+\(q\land r\). En la segunda ley, si \(p\) es verdadera, los dos toman
+el valor de \(q\lor r\). Si \(p\) es falsa, ambos son falsos.
+
+Para De Morgan, \(\neg(p\lor q)\) es verdadera exactamente cuando
+ambos operandos son falsos. \(\neg(p\land q)\) es verdadera exactamente
+cuando al menos uno es falso. Estas son las condiciones de
+\(\neg p\land\neg q\) y \(\neg p\lor\neg q\), respectivamente.
+\end{proof}
+
+\begin{propiedad}[Formas equivalentes del condicional]\label{prop:u1-formas-impl}
+\begin{align*}
+  (p\to q)&\Leftrightarrow(\neg p\lor q),\\
+  (p\to q)&\Leftrightarrow\neg(p\land\neg q),\\
+  \neg(p\to q)&\Leftrightarrow(p\land\neg q).
+\end{align*}
+\end{propiedad}
+
+\begin{proof}
+Las dos primeras expresiones del lado derecho son falsas exactamente
+cuando \(p\) es verdadera y \(q\) es falsa. Es la misma condición de
+falsedad que tiene \(p\to q\). La tercera equivalencia se obtiene
+negando ambos miembros de la segunda y aplicando doble negación.
+\end{proof}
+
+\begin{samepage}
+\subsubsection{Reglas de inferencia}
+\begin{propiedad}[Implicaciones válidas]\label{prop:u1-inferencia}
+Las fórmulas de la tabla indican que la condición a la izquierda de
+\(\Rightarrow\) basta para concluir la fórmula de la derecha.
+
+\begingroup
+\renewcommand{\arraystretch}{1.20}
+\begin{center}
+  \begin{tabular}{@{}ll@{}}
+    \toprule
+    Regla & Implicación lógica \\
+    \midrule
+    Adición & \(p\Rightarrow(p\lor q)\) \\
+    Simplificación & \((p\land q)\Rightarrow p\) \\
+    \textit{Modus ponens} & \(\bigl(p\land(p\to q)\bigr)\Rightarrow q\) \\
+    \textit{Modus tollens} & \(\bigl((p\to q)\land\neg q\bigr)\Rightarrow\neg p\) \\
+    Transitividad del condicional &
+      \(\bigl((p\to q)\land(q\to r)\bigr)\Rightarrow(p\to r)\) \\
+    Transitividad del bicondicional &
+      \(\bigl((p\leftrightarrow q)\land(q\leftrightarrow r)\bigr)
+        \Rightarrow(p\leftrightarrow r)\) \\
+    \bottomrule
+  \end{tabular}
+\end{center}
+\endgroup
+\end{propiedad}
+\end{samepage}
+
+\begin{proof}
+La disyunción es verdadera si \(p\) es verdadera. La conjunción exige
+que \(p\) lo sea, lo que justifica la simplificación. Para \textit{modus
+ponens}, un condicional verdadero con \(p\) verdadera fuerza \(q\).
+Para \textit{modus tollens}, \(p\to q\) permite usar \(\neg q\to\neg p\)
+por la Propiedad~\ref{prop:u1-contra}. Con \(\neg q\) se obtiene \(\neg p\).
+
+En la transitividad del condicional, si \(p\) es verdadera, \(p\to q\)
+da \(q\) y \(q\to r\) da \(r\). Si \(p\) es falsa, \(p\to r\) es
+verdadera por su tabla. En el bicondicional, ambos supuestos igualan
+los valores de \(p,q\) y de \(q,r\), por lo que coinciden los de \(p,r\).
+\end{proof}
+
+\subsection{Esquemas proposicionales y cuantificadores}
+
+Un esquema proposicional asigna una condición a los objetos de
+un dominio. Cuantificar permite afirmar que todos satisfacen esa
+condición o que existe algún testigo. El alcance del
+cuantificador determina qué ocurrencias se refieren al mismo
+objeto y, por lo tanto, puede cambiar el valor de la fórmula.
+
+\subsubsection{Indeterminadas y sustitución}
+
+\begin{definicion}[Esquema proposicional]
+Un \emph{esquema proposicional} en la indeterminada \(x\) es una expresión
+\(P(x)\) que se convierte en proposición al sustituir \(x\) por al
+menos un valor o nombre admisible. La indeterminada también se llama
+\emph{variable}. El \emph{dominio} indica cuáles son las sustituciones
+permitidas en el problema.
+\end{definicion}
+
+\begin{ejemplo}[Sustituciones admisibles]
+El esquema \(P(x)\) dado por \(x+2=5\) produce la proposición verdadera
+\(3+2=5\) al sustituir \(x\) por \(3\), y la falsa \(7+2=5\) al
+sustituirlo por \(7\). La expresión «\(x\) es blanca» se vuelve un
+enunciado evaluable al sustituir \(x\) por «esta flor».
+\end{ejemplo}
+
+\subsubsection{Cuantificación y valores de verdad}
+
+\begin{definicion}[Cuantificadores universal y existencial]
+Sea \(D\) el conjunto de valores admisibles para \(x\).
+La notación \(x\in D\) significa que \(x\) pertenece a \(D\).
+Si cada sustitución en \(D\) produce una proposición \(P(x)\), se
+definen las siguientes proposiciones.
+
+\begin{itemize}
+  \item \(\forall x\in D\,P(x)\) se lee «para todo \(x\) de \(D\),
+    vale \(P(x)\)». Es verdadera cuando todas las sustituciones de \(D\)
+    hacen verdadera a \(P(x)\). Un solo \emph{contraejemplo} la refuta.
+  \item \(\exists x\in D\,P(x)\) se lee «existe al menos un \(x\)
+    de \(D\) para el que vale \(P(x)\)». Un \emph{testigo} es uno
+    de esos valores. La proposición es falsa si no existe un testigo.
+\end{itemize}
+
+Cuando el dominio queda establecido por el contexto, puede omitirse
+en la notación. El apunte escribe \((\forall x):P(x)\) y
+\((\exists x):P(x)\) en ese caso.
+\end{definicion}
+
+\begin{nota}[Cuantificación sobre un conjunto sin elementos]
+La proposición universal es verdadera porque no hay contraejemplos.
+La existencial es falsa porque no hay testigos. Este caso se llama
+\emph{verdad vacía} para la proposición universal.
+\end{nota}
+
+\begin{ejemplo}[Esquemas sobre los naturales]
+Sea \(\mathbb{N}=\{0,1,2,\ldots\}\) el dominio de los naturales.
+\begin{itemize}
+  \item \(n+1>n\) es un esquema. Su cuantificación universal sobre
+    \(\mathbb{N}\) es verdadera.
+  \item \(n^2+1\) es una expresión numérica. Sustituir \(n\)
+    da un número, de modo que la expresión carece de valor de verdad.
+  \item \(n^2-3n+2=0\) es un esquema. El producto \((n-1)(n-2)\)
+    se anula para \(n=1\) o \(n=2\). Su cuantificación existencial es
+    verdadera, y \(n=0\) refuta la cuantificación universal.
+  \item «\(n\) es racional» es un esquema. La cuantificación universal
+    sobre \(\mathbb{N}\) es verdadera porque cada natural puede
+    escribirse como \(n/1\).
+\end{itemize}
+\end{ejemplo}
+
+\subsubsection{Alcance del cuantificador}
+
+\begin{definicion}[Alcance]
+El \emph{alcance} de un cuantificador es la fórmula a la que se aplica.
+Dentro de ese alcance, el cuantificador \emph{liga} las apariciones
+de su variable que están bajo su acción. Una aparición que no está
+ligada por ningún cuantificador queda \emph{libre}.
+\end{definicion}
+
+Según la convención del apunte, sin paréntesis el cuantificador alcanza
+el esquema inmediato. Los conectivos binarios quedan fuera de ese
+alcance salvo que se los agrupe. Una negación que acompaña al esquema
+inmediato, como en \(\exists x\,\neg P(x)\), integra su alcance.
+
+\begin{ejemplo}[Una variable libre y una ligada]
+Sea \(G(x)\) «\(x\) es verde» y \(R(x)\) «\(x\) es rojo». En
+\[
+  \bigl(\exists x\,G(x)\bigr)\land R(x),
+\]
+la aparición de \(x\) en \(R(x)\) queda libre. En
+\[
+  \exists x\,\bigl(G(x)\land R(x)\bigr),
+\]
+el mismo valor de \(x\) debe satisfacer las dos condiciones. Los
+paréntesis indican que el cuantificador alcanza toda la conjunción.
+\end{ejemplo}
+
+\subsubsection{Negación de cuantificadores}
+
+\begin{propiedad}[Negación de una proposición cuantificada]\label{prop:u1-neg-cuant}
+Para un mismo dominio \(D\),
+\begin{align*}
+  \neg\bigl(\forall x\in D\,P(x)\bigr)
+    &\Leftrightarrow \exists x\in D\,\neg P(x),\\
+  \neg\bigl(\exists x\in D\,P(x)\bigr)
+    &\Leftrightarrow \forall x\in D\,\neg P(x).
+\end{align*}
+\end{propiedad}
+
+\begin{proof}
+La universal es falsa si alguna sustitución admisible hace
+falsa a \(P(x)\). Ese valor es un testigo de la primera existencial.
+La existencial es falsa si toda sustitución admisible hace
+falsa a \(P(x)\). Esto es exactamente la segunda universal.
+\end{proof}
+
+\begin{ejemplo}[Negación de una proposición sobre primalidad]
+Sea \(P(n)\) el esquema «\(n\) es primo», con dominio \(\mathbb{N}\).
+Negar «todos los naturales son primos» equivale a afirmar que existe
+un natural que no es primo. \(4\) es un testigo de esta afirmación.
+\end{ejemplo}
+
+\subsubsection{Traducción entre lenguaje natural y fórmulas}
+
+\begin{ejemplo}[Del enunciado a la fórmula, p.~56]
+Sobre un dominio de individuos, sean \(H(x)\) «\(x\) es humano»,
+\(M(x)\) «\(x\) es mortal», \(O(x)\) «\(x\) es honrado», \(L(x)\)
+«\(x\) es ladrón» y \(U(x)\) «\(x\) come uvas». Para los números se
+usa \(P(n)\) para «\(n\) es primo», con dominio \(\mathbb{N}\).
+
+\begin{center}
+  \begin{tabular}{@{}p{.54\linewidth}l@{}}
+    \toprule
+    Enunciado & Fórmula \\
+    \midrule
+    Todos los humanos son mortales. & \(\forall x\,(H(x)\to M(x))\) \\
+    Hay algún número primo. & \(\exists n\in\mathbb{N}\,P(n)\) \\
+    Hay honrados y hay ladrones. &
+      \((\exists x\,O(x))\land(\exists x\,L(x))\) \\
+    Hay ladrones o hay honrados. &
+      \((\exists x\,L(x))\lor(\exists x\,O(x))\) \\
+    Algún individuo es ladrón o come uvas. &
+      \(\exists x\,(L(x)\lor U(x))\) \\
+    No todos comen uvas. & \(\neg(\forall x\,U(x))\) \\
+    \bottomrule
+  \end{tabular}
+\end{center}
+
+En la tercera fila, las dos existenciales pueden tener testigos
+distintos. En la última, \(\exists x\,\neg U(x)\) es una formulación
+equivalente por la Propiedad~\ref{prop:u1-neg-cuant}.
+\end{ejemplo}
+
+\begin{ejemplo}[De la fórmula al enunciado, p.~57]
+Sean \(T(x)\) «\(x\) es metal», \(F(x)\) «\(x\) se funde»,
+\(C(x)\) «\(x\) es un cuadrado» y \(B(x)\) «\(x\) es un
+paralelogramo». La constante \(o\) representa al oro.
+
+\begin{enumerate}
+  \item \(\forall x\,(T(x)\to F(x))\) afirma que todo metal se funde.
+  \item \((\forall x\,T(x))\lor F(o)\) dice que todos los objetos son
+    metales o que el oro se funde.
+  \item \((\exists x\,C(x))\to(\exists x\,B(x))\) afirma que, si existe
+    algún cuadrado, entonces existe algún paralelogramo.
+  \item \(\neg(\forall x\,(H(x)\to M(x)))\) afirma que hay un humano
+    que no es mortal. Se obtiene
+    \(\exists x\,(H(x)\land\neg M(x))\) al negar la universal y luego el
+    condicional.
+\end{enumerate}
+\end{ejemplo}
+
+\begin{ejemplo}[Testigos independientes y testigo común]
+En el dominio de los naturales, sea \(P(x)\) «\(x\) es par» y
+\(Q(x)\) «\(x\) es impar». La proposición
+\((\exists x\,P(x))\land(\exists x\,Q(x))\) es verdadera, con
+testigos \(2\) y \(1\). La proposición
+\(\exists x\,(P(x)\land Q(x))\) es falsa, pues exige que el
+mismo natural satisfaga las dos condiciones.
+\end{ejemplo}
+
+\subsection{Conjuntos, operaciones y relaciones}
+
+Las condiciones de pertenencia convierten afirmaciones sobre
+conjuntos en fórmulas lógicas. Una inclusión se prueba con un
+elemento arbitrario del primer conjunto y se refuta con un
+contraejemplo. Para una igualdad se puede probar la doble
+inclusión o demostrar que ambas condiciones de pertenencia
+son equivalentes para todo elemento.
+
+\subsubsection{Conjuntos, pertenencia y conjunto vacío}
+
+\begin{definicion}[Conjunto y elementos]
+Un \emph{conjunto} es una colección de objetos tratada como una unidad.
+Cada objeto de la colección es un \emph{elemento}. \(x\in A\) indica
+que \(x\) pertenece a \(A\), y \(x\notin A\) abrevia \(\neg(x\in A)\).
+
+Un conjunto queda determinado por sus elementos. Las enumeraciones
+\(\{1,2\}\) y \(\{2,1,2\}\) representan el mismo conjunto.
+Un elemento puede ser a su vez un conjunto y se considera como
+una unidad al evaluar su pertenencia.
+\end{definicion}
+
+El apunte usa tres formas de representar conjuntos.
+
+\begin{itemize}
+  \item \emph{Diagrama de Venn.} El contorno rotulado \(A\) encierra
+    los puntos que representan sus elementos. Un punto dentro
+    representa \(x\in A\) y uno fuera representa \(x\notin A\).
+  \item \emph{Por extensión.} Se enumeran los elementos, por ejemplo
+    \(A=\{1,2,3,4,5\}\).
+  \item \emph{Por comprensión.} Se establece una condición de
+    pertenencia. En \(\{x\in D\mid P(x)\}\), la barra se lee «tal
+    que». Se incluyen los valores de \(D\) que satisfacen \(P(x)\).
+    Por ejemplo, los naturales pares forman el conjunto
+    \(\{n\in\mathbb{N}\mid \exists k\in\mathbb{N}\,(n=2k)\}\).
+\end{itemize}
+
+\begin{definicion}[Conjunto vacío]\label{def:u1-vacio}
+El \emph{conjunto vacío} es el conjunto sin elementos. Se denota
+\(\varnothing\) o \(\{\}\) y satisface \(\forall x\,(x\notin\varnothing)\).
+\end{definicion}
+
+\begin{ejemplo}[Conjuntos como elementos]
+\(\{\varnothing\}\) tiene un único elemento, el conjunto vacío.
+Si \(A=\{1,\{3,-1\},\varnothing\}\), entonces \(A\) tiene tres
+elementos. Se cumplen \(\{3,-1\}\in A\) y \(\varnothing\in A\).
+En cambio, \(3\notin A\) y \(-1\notin A\). Ambos pertenecen al
+elemento \(\{3,-1\}\).
+\end{ejemplo}
+
+\subsubsection{Inclusión, inclusión propia e igualdad}
+
+\begin{definicion}[Subconjunto e inclusión propia]\label{def:u1-inclusion}
+Sean \(A,B\) conjuntos. \(A\) es un \emph{subconjunto} de \(B\),
+denotado \(A\subseteq B\), si todo elemento de \(A\) pertenece a \(B\).
+\[
+  A\subseteq B\quad\Leftrightarrow\quad
+  \forall x\,\bigl((x\in A)\to(x\in B)\bigr).
+\]
+La \emph{inclusión propia} \(A\subsetneq B\) exige además un elemento de
+\(B\) que quede fuera de \(A\). Corresponde al símbolo \(\subset\) de la
+p.~71.
+\[
+  A\subsetneq B\quad\Leftrightarrow\quad
+  (A\subseteq B)\land\bigl(\exists x\,((x\in B)\land(x\notin A))\bigr).
+\]
+\end{definicion}
+
+\begin{propiedad}[Contraejemplo a una inclusión]\label{prop:u1-contra-incl}
+La expresión \(A\nsubseteq B\) significa que \(A\subseteq B\) es falsa.
+Para demostrarla basta exhibir un \(x\) tal que \(x\in A\) y \(x\notin B\).
+\end{propiedad}
+
+\begin{proof}
+Al negar la universal de la Definición~\ref{def:u1-inclusion} se obtiene
+una existencial por la Propiedad~\ref{prop:u1-neg-cuant}. La negación del
+condicional se transforma mediante la Propiedad~\ref{prop:u1-formas-impl}.
+\begin{align*}
+  A\nsubseteq B
+    &\Leftrightarrow
+      \exists x\,\neg\bigl((x\in A)\to(x\in B)\bigr)\\
+    &\Leftrightarrow
+      \exists x\,\bigl((x\in A)\land(x\notin B)\bigr).
+\end{align*}
+El elemento elegido debe satisfacer las dos condiciones.
+\end{proof}
+
+\begin{propiedad}[Inclusión del vacío, reflexividad y transitividad]\label{prop:u1-incl-vacio}
+Para todo conjunto \(A\), \(\varnothing\subseteq A\) y \(A\subseteq A\).
+Si \(A\subseteq B\) y \(B\subseteq C\), entonces \(A\subseteq C\).
+\end{propiedad}
+
+\begin{proof}
+En la primera inclusión, \(x\in\varnothing\) es falso para cada
+\(x\), por la Definición~\ref{def:u1-vacio}. Así, el condicional
+\((x\in\varnothing)\to(x\in A)\) es siempre verdadero.
+
+Para \(A\subseteq A\) se usa que \(x\in A\) implica \(x\in A\).
+Para la transitividad, si \(x\in A\), la primera inclusión da
+\(x\in B\), y la segunda da \(x\in C\). Se encadenan los
+condicionales como en la Propiedad~\ref{prop:u1-inferencia}.
+\end{proof}
+
+\begin{ejemplo}[Inclusiones del apunte, pp.~72--81]
+\(\varnothing\subseteq\{a,b\}\) y \(\varnothing\subseteq\varnothing\)
+son verdaderas por la inclusión del vacío. \(\varnothing\subsetneq
+\varnothing\) y \(A\subsetneq A\) son falsas porque el término derecho
+carece de un elemento que quede fuera del izquierdo.
+\end{ejemplo}
+
+\begin{definicion}[Igualdad de conjuntos]\label{def:u1-igualdad}
+\(A=B\) si y solo si \(A\) y \(B\) tienen exactamente los mismos
+elementos.
+\[
+  A=B\quad\Leftrightarrow\quad
+  \forall x\,\bigl((x\in A)\leftrightarrow(x\in B)\bigr).
+\]
+\end{definicion}
+
+\begin{proposicion}[Igualdad por doble inclusión]\label{prop:u1-doble-incl}
+\[
+  A=B\quad\Leftrightarrow\quad
+  (A\subseteq B)\land(B\subseteq A).
+\]
+\end{proposicion}
+
+\begin{proof}
+Si \(A=B\), el bicondicional de pertenencia es verdadero para
+cualquier \(x\). Por la Propiedad~\ref{prop:u1-contra}, esto exige
+los condicionales \((x\in A)\to(x\in B)\) y \((x\in B)\to(x\in A)\)
+para todo \(x\). Por definición, son las dos inclusiones.
+
+Si se tienen las dos inclusiones, se obtienen ambos condicionales
+para cualquier \(x\). Su conjunción da el bicondicional, que por la
+Definición~\ref{def:u1-igualdad} establece \(A=B\).
+\end{proof}
+
+\begin{corolario}[Unicidad del vacío e inclusión propia]
+Si \(A\subseteq\varnothing\), entonces \(A=\varnothing\). Por tanto,
+todo conjunto sin elementos es igual a \(\varnothing\).
+Además,
+\[
+  A\subsetneq B\quad\Leftrightarrow\quad(A\subseteq B)\land(A\ne B).
+\]
+\end{corolario}
+
+\begin{proof}
+En el primer caso, la inclusión inversa
+\(\varnothing\subseteq A\) resulta de la
+Propiedad~\ref{prop:u1-incl-vacio}. Se aplica la doble inclusión.
+Todo conjunto sin elementos está incluido en \(\varnothing\), por
+el mismo argumento que prueba \(\varnothing\subseteq A\).
+
+Si \(A\subseteq B\), la igualdad equivale a \(B\subseteq A\)
+por la Proposición~\ref{prop:u1-doble-incl}. La
+Propiedad~\ref{prop:u1-contra-incl} caracteriza la falla de esa
+segunda inclusión mediante un elemento de \(B\) fuera de \(A\).
+\end{proof}
+
+\begin{nota}[Pertenencia e inclusión]
+Para \(A=\{\varnothing\}\), son verdaderas tanto
+\(\varnothing\in A\) como \(\varnothing\subsetneq A\). La primera
+afirmación reconoce un elemento de \(A\). La segunda compara dos
+conjuntos y usa \(\varnothing\) como testigo de la inclusión propia.
+\end{nota}
+
+\subsubsection{Unión, intersección, diferencia y complemento}
+
+\begin{definicion}[Operaciones entre conjuntos]
+Sean \(A,B\) conjuntos. Cada operación queda determinada por la
+condición de pertenencia indicada en la tabla.
+
+\begin{center}
+  \begin{tabular}{@{}lll@{}}
+    \toprule
+    Operación & Conjunto & Condición para que \(x\) pertenezca \\
+    \midrule
+    Unión & \(A\cup B\) & \((x\in A)\lor(x\in B)\) \\
+    Intersección & \(A\cap B\) & \((x\in A)\land(x\in B)\) \\
+    Diferencia & \(A\setminus B\) & \((x\in A)\land(x\notin B)\) \\
+    Complemento en \(U\) & \(\overline A=U\setminus A\) &
+      \((x\in U)\land(x\notin A)\) \\
+    \bottomrule
+  \end{tabular}
+\end{center}
+
+El apunte escribe \(A-B\) para la diferencia. Si \(A\subseteq B\),
+el complemento de \(A\) relativo a \(B\) es \(B\setminus A\).
+En las leyes con \(\overline A\), \(U\) es el \emph{universo} común
+y contiene a todos los conjuntos que se complementan.
+\end{definicion}
+
+\begin{advertencia}[Fórmula de la p.~87]
+La condición de pertenencia impresa en la descripción final de esa
+página se corrige a \(x\notin A\). Por la definición de \(U\setminus A\),
+\(\overline A=\{x\in U\mid x\notin A\}\).
+\end{advertencia}
+
+\begin{propiedad}[Leyes de las operaciones, p.~89]
+Las leyes con complemento usan el mismo universo \(U\).
+\begingroup
+\renewcommand{\arraystretch}{1.20}
+\begin{center}
+  \begin{tabular}{@{}ll@{}}
+    \toprule
+    Ley & Igualdades \\
+    \midrule
+    Conmutatividad & \(A\cup B=B\cup A\) \\
+                   & \(A\cap B=B\cap A\) \\
+    Distributividad & \(A\cup(B\cap C)=(A\cup B)\cap(A\cup C)\) \\
+                    & \(A\cap(B\cup C)=(A\cap B)\cup(A\cap C)\) \\
+    Leyes de De Morgan & \(\overline{A\cup B}=\overline A\cap\overline B\) \\
+                        & \(\overline{A\cap B}=\overline A\cup\overline B\) \\
+    Doble complemento & \(\overline{\overline A}=A\) \\
+    \bottomrule
+  \end{tabular}
+\end{center}
+\endgroup
+\end{propiedad}
+
+\begin{proof}
+Para comparar conjuntos se toma un elemento arbitrario \(x\) y se
+prueba que las dos condiciones de pertenencia son equivalentes.
+En las leyes de la unión y la intersección, se sustituyen
+\(x\in A\), \(x\in B\), \(x\in C\) por \(p,q,r\)
+en las equivalencias de la Propiedad~\ref{prop:u1-leyes}.
+
+Por ejemplo, la primera distributividad se lee
+\begin{align*}
+  x\in A\cup(B\cap C)
+    &\Leftrightarrow (x\in A)\lor\bigl((x\in B)\land(x\in C)\bigr)\\
+    &\Leftrightarrow \bigl((x\in A)\lor(x\in B)\bigr)
+       \land\bigl((x\in A)\lor(x\in C)\bigr)\\
+    &\Leftrightarrow x\in(A\cup B)\cap(A\cup C).
+\end{align*}
+La equivalencia es válida para todo \(x\), lo que da la igualdad.
+
+Para las leyes con complementos basta considerar \(x\in U\),
+pues todos los conjuntos de esas igualdades están contenidos en \(U\).
+En ese caso \(x\in\overline A\) equivale a \(\neg(x\in A)\). Las
+dos leyes de De Morgan se obtienen aplicando sus versiones lógicas a
+\((x\in A)\lor(x\in B)\) y \((x\in A)\land(x\in B)\). Para el
+doble complemento se usa \(\neg\neg(x\in A)\Leftrightarrow x\in A\).
+\end{proof}
+
+\begin{propiedad}[Casos con el vacío y el universo]
+Para \(A\subseteq U\), al sustituir las condiciones de pertenencia
+se obtiene
+\begin{align*}
+  A\cup\varnothing&=A, &
+  A\cap\varnothing&=\varnothing, &
+  A\setminus\varnothing&=A,\\
+  A\cup U&=U, &
+  A\cap U&=A, &
+  \varnothing\setminus A&=A\setminus A=\varnothing,\\
+  \overline{\varnothing}&=U, &
+  \overline U&=\varnothing.
+\end{align*}
+\end{propiedad}
+
+\begin{proof}
+\(x\in\varnothing\) es siempre falso, de modo que su disyunción con
+\(x\in A\) preserva \(x\in A\) y su conjunción es falsa. En la
+diferencia \(A\setminus\varnothing\), la condición
+\(x\notin\varnothing\) es siempre verdadera. Las condiciones para
+\(\varnothing\setminus A\) y para \(A\setminus A\) son siempre falsas.
+
+Como \(A\subseteq U\), la disyunción con \(x\in U\) equivale a
+\(x\in U\), y la conjunción equivale a \(x\in A\). Los complementos
+se calculan como \(U\setminus\varnothing\) y \(U\setminus U\).
+\end{proof}
+
+\begin{proposicion}[Diferencia respecto de una unión, p.~90]
+\[
+  (A\setminus B)\cap(A\setminus C)=A\setminus(B\cup C).
+\]
+\end{proposicion}
+
+\begin{proof}
+Por las definiciones de intersección y diferencia, las leyes de
+asociatividad, conmutatividad e idempotencia de \(\land\) y la
+primera ley de De Morgan,
+\begin{align*}
+  x\in(A\setminus B)\cap(A\setminus C)
+    &\Leftrightarrow
+      \bigl((x\in A)\land(x\notin B)\bigr)
+      \land\bigl((x\in A)\land(x\notin C)\bigr)\\
+    &\Leftrightarrow (x\in A)\land
+      \bigl(\neg(x\in B)\land\neg(x\in C)\bigr)\\
+    &\Leftrightarrow (x\in A)\land
+      \neg\bigl((x\in B)\lor(x\in C)\bigr)\\
+    &\Leftrightarrow (x\in A)\land(x\notin B\cup C)\\
+    &\Leftrightarrow x\in A\setminus(B\cup C).
+\end{align*}
+Como la cadena vale para todo \(x\), se tiene la igualdad.
+\end{proof}
+
+\begin{ejemplo}[Lectura de regiones en un diagrama de Venn, p.~88]
+En \((A\cup B)\setminus(A\cup C)\), excluir \(A\cup C\) deja fuera a
+\(A\). Así, la condición \(x\in A\cup B\) exige \(x\in B\).
+
+\begin{center}
+  \begin{tabular}{@{}lp{.62\linewidth}@{}}
+    \toprule
+    Expresión & Región seleccionada \\
+    \midrule
+    \((A\cup B)\setminus(A\cup C)\) & Parte de \(B\) exterior a
+      \(A\) y a \(C\). \\
+    \((A\cap B)\cup(C\setminus B)\) & Intersección de \(A,B\), junto
+      con la parte de \(C\) exterior a \(B\). \\
+    \((A\setminus B)\cap C\) & Intersección de \(A,C\) exterior a
+      \(B\). \\
+    \bottomrule
+  \end{tabular}
+\end{center}
+\end{ejemplo}
+
+\begin{ejemplo}[Conteo de regiones, p.~88]
+Sea \(X\) el conjunto de naturales del ejercicio. \(M_d\) reúne los
+múltiplos de \(d\) que pertenecen a \(X\), y \(J\) reúne sus impares.
+Como \(12\) es el mínimo común múltiplo de \(4\) y \(6\),
+\(M_4\cap M_6=M_{12}\). La unión \(M_4\cup M_6\) contiene solo
+pares, de modo que su intersección con \(J\) es vacía.
+
+En \(M_4\setminus M_6\) hay \(12-5=7\) elementos. En
+\(M_6\setminus M_4\) hay \(7-5=2\). Las dos regiones y su
+intersección aportan \(7+5+2=14\) pares. Al sumar los ocho
+impares de \(J\) se obtienen \(22\) elementos.
+
+\begin{center}
+  \begin{tikzpicture}[font=\small]
+    \draw (0,0) rectangle (9.3,3.35);
+    \node[anchor=north west] at (.13,3.2) {\(X\)};
+    \fill[gray!9] (2.45,1.82) circle (1.15);
+    \fill[gray!9] (4.02,1.82) circle (1.15);
+    \begin{scope}
+      \clip (2.45,1.82) circle (1.15);
+      \fill[gray!24] (4.02,1.82) circle (1.15);
+    \end{scope}
+    \draw (2.45,1.82) circle (1.15);
+    \draw (4.02,1.82) circle (1.15);
+    \filldraw[fill=gray!9] (6.75,1.82) circle (1.08);
+    \node at (2.16,2.48) {\(M_4\)};
+    \node at (4.31,2.48) {\(M_6\)};
+    \node at (6.75,2.48) {\(J\)};
+    \node at (2.09,1.72) {\(7\)};
+    \node at (3.24,1.72) {\(5\)};
+    \node at (4.38,1.72) {\(2\)};
+    \node at (6.75,1.72) {\(8\)};
+    \node[anchor=south west] at (.16,.12) {Pares fuera de \(M_4\cup M_6\)};
+  \end{tikzpicture}
+\end{center}
+
+Los datos permiten construir un \(X_0\) de exactamente \(22\)
+elementos tomando las cuatro regiones siguientes.
+\begin{center}
+  \begin{tabular}{@{}ll@{}}
+    \toprule
+    Región & Elementos de \(X_0\) \\
+    \midrule
+    \(M_4\setminus M_6\) & \(4,8,16,20,28,32,40\) \\
+    \(M_4\cap M_6\) & \(12,24,36,48,60\) \\
+    \(M_6\setminus M_4\) & \(6,18\) \\
+    \(J\) & \(1,3,5,7,9,11,13,15\) \\
+    \bottomrule
+  \end{tabular}
+\end{center}
+Para \(k\in\mathbb N\), \(12k+2\) es par y deja resto \(2\)
+al dividirse por \(4\) o \(6\). Por eso se puede agregar
+cualquier cantidad de esos elementos a \(X_0\) conservando
+los cuatro conteos del enunciado. Si \(X\) es finito, cualquier
+total \(22+n\), con \(n\in\mathbb N\), es posible. También es
+posible un \(X\) infinito si se agregan todos esos pares.
+La cantidad es exactamente \(22\) si y solo si
+\(X=M_4\cup M_6\cup J\).
+\end{ejemplo}
+
+\subsubsection{Producto cartesiano}
+
+\begin{definicion}[Pares ordenados y producto cartesiano]
+En un par ordenado \((a,b)\), \(a\) ocupa la primera posición y
+\(b\) la segunda. Dos pares son iguales si coinciden sus
+componentes en el mismo orden.
+
+El \emph{producto cartesiano} de \(A\) y \(B\) reúne los pares
+cuya primera componente pertenece a \(A\) y cuya segunda pertenece
+a \(B\).
+\[
+  A\times B=\{(a,b)\mid (a\in A)\land(b\in B)\}.
+\]
+\(A^2\) abrevia \(A\times A\). Para \(n\ge 1\), \(A^n\) reúne las
+\(n\)-tuplas ordenadas \((a_1,\ldots,a_n)\) con cada \(a_i\in A\).
+\end{definicion}
+
+\begin{propiedad}[Producto con un factor vacío]
+\(A\times B=\varnothing\) si y solo si \(A=\varnothing\) o
+\(B=\varnothing\).
+\end{propiedad}
+
+\begin{proof}
+Un factor vacío hace falsa una de las condiciones de pertenencia
+para cada par. Por tanto, el producto queda vacío. Si ambos factores
+tienen elementos, se eligen \(a\in A\) y \(b\in B\). El par
+\((a,b)\) pertenece al producto, por lo que este tiene al menos un
+elemento. En particular,
+\(\varnothing\times A=A\times\varnothing=\varnothing\).
+\end{proof}
+
+\subsubsection{Relaciones y funciones}
+
+\begin{definicion}[Relación, función parcial y función total]
+Una relación de \(A\) en \(B\) se representa por un subconjunto de
+\(A\times B\). Una \emph{función parcial} \(f\) de \(A\) en \(B\)
+tiene un gráfico \(G_f\subseteq A\times B\) que asigna a cada
+\(a\in A\) a lo sumo un valor en \(B\).
+
+La condición formal de unicidad es
+\[
+  \forall a\in A\ \forall b,b'\in B\quad
+  \Bigl[\bigl(((a,b)\in G_f)\land((a,b')\in G_f)\bigr)\to(b=b')\Bigr].
+\]
+Si \((a,b)\in G_f\), se escribe \(f(a)=b\). Los \(a\in A\) que
+tienen un valor asignado forman el \emph{dominio efectivo}. \(B\) es
+el \emph{codominio}.
+
+La función es \emph{total} si también se cumple
+\[
+  \forall a\in A\ \exists b\in B\quad (a,b)\in G_f .
+\]
+Para una función total escribiremos \(f\colon A\to B\), con
+dominio \(A\). En la notación del apunte también se usa \(A\) como
+conjunto de partida para funciones parciales.
+\end{definicion}
+
+\begin{advertencia}[Cuándo el gráfico es un subconjunto propio, p.~94]
+Si algún factor es vacío, el único gráfico posible es el vacío.
+En ese caso la función es total exactamente cuando \(A=\varnothing\).
+
+\begin{itemize}
+  \item Si \(A\) tiene al menos un elemento y \(B\) tiene al menos
+    dos, \(G_f\subsetneq A\times B\). Para un \(a\in A\), al menos uno
+    de los pares con primera componente \(a\) queda fuera del
+    gráfico por unicidad.
+  \item Si \(B=\{b\}\), una función total manda cada \(a\in A\)
+    a \(b\) y su gráfico es todo \(A\times B\). Si el dominio
+    efectivo es un subconjunto propio de \(A\), el gráfico es
+    un subconjunto propio de \(A\times B\).
+\end{itemize}
+\end{advertencia}
+
+\begin{ejemplo}[Gráficos y dominio, p.~95]
+\(f\colon\mathbb{N}\to\mathbb{N}\), dada por \(f(n)=2n\),
+es total. Su gráfico es \(\{(n,2n)\mid n\in\mathbb{N}\}\), que
+incluye \((0,0)\).
+
+Sea \(\mathbb{R}\) el conjunto de los reales. La expresión
+\(-\sqrt{x}\) asigna un único valor real si \(x\ge0\). Su gráfico
+incluye \((4,-2)\), \((9,-3)\) y \((0,0)\). Considerada sobre
+\(\mathbb{R}\), la regla es parcial, con dominio efectivo
+\(\{x\in\mathbb{R}\mid x\ge0\}\). Es total sobre ese dominio.
+
+Para \(\mathbb{R}_{>0}=\{x\in\mathbb{R}\mid x>0\}\), la función
+\(g\colon\mathbb{R}_{>0}\to\mathbb{R}\) dada por \(g(x)=\sqrt{x}\)
+es total. Su gráfico contiene \((4,2)\) y \((9,3)\). El par
+\((0,0)\) queda fuera por la condición \(x>0\).
+
+Si se admiten simultáneamente ambas ramas para cada \(x>0\), el valor
+\(x=4\) queda asociado a \(2\) y a \(-2\). Esa relación falla
+la condición de unicidad.
+\end{ejemplo}
+
+\subsubsection{Conjunto de partes}
+
+\begin{definicion}[Conjunto de partes o conjunto potencia]
+\(\rho(A)\) es el conjunto de todos los subconjuntos de \(A\).
+\[
+  \rho(A)=\{B\mid B\subseteq A\},
+  \qquad
+  B\in\rho(A)\ \Leftrightarrow\ B\subseteq A.
+\]
+El apunte también menciona la notación \(2^A\) para este conjunto.
+\end{definicion}
+
+\begin{propiedad}[Partes que siempre están presentes]
+\(\varnothing\in\rho(A)\) y \(A\in\rho(A)\) para cualquier \(A\).
+Se sigue de \(\varnothing\subseteq A\) y \(A\subseteq A\),
+respectivamente. Además, \(A=\varnothing\) si y solo si
+\(\rho(A)=\{\varnothing\}\).
+\end{propiedad}
+
+\begin{proof}
+Si \(A=\varnothing\), toda parte de \(A\) es vacía por la
+igualdad por doble inclusión. Así, el único elemento de
+\(\rho(A)\) es \(\varnothing\). Si \(\rho(A)=\{\varnothing\}\),
+la pertenencia \(A\in\rho(A)\) obliga a que \(A=\varnothing\).
+\end{proof}
+
+\begin{ejemplo}[Partes de conjuntos pequeños, pp.~97--98]
+Si \(a,b\) son dos elementos distintos,
+\[
+  \rho(\{a,b\})=\{\varnothing,\{a\},\{b\},\{a,b\}\}.
+\]
+Al aplicar la definición a los conjuntos de la p.~98 se obtiene
+\begin{align*}
+  \rho(\varnothing)&=\{\varnothing\},\\
+  \rho(\{\varnothing\})&=\{\varnothing,\{\varnothing\}\},\\
+  \rho(\{\{\varnothing\},\varnothing\})
+    &=\bigl\{\varnothing,\{\{\varnothing\}\},\{\varnothing\},
+      \{\{\varnothing\},\varnothing\}\bigr\}.
+\end{align*}
+En la última línea, los dos elementos del conjunto de partida son
+\(\{\varnothing\}\) y \(\varnothing\). Cada uno puede incluirse o
+excluirse al formar una parte. El conteo general se desarrolla en
+la Unidad 2.
+\end{ejemplo}
+
+\finunidad

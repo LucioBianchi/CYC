@@ -1,0 +1,1059 @@
+\ifdefined\resumenintegrado\else
+\documentclass[11pt,a4paper]{article}
+\input{preambulo.tex}
+
+\hypersetup{
+  pdftitle={Computabilidad y Complejidad. Unidad 9},
+  pdfsubject={Recurrencias, estructuras de datos y diseño},
+  pdflang={es},
+  bookmarksdepth=3
+}
+\setcounter{tocdepth}{2}
+\setcounter{section}{8}
+
+\begin{document}
+
+{\LARGE\bfseries Computabilidad y Complejidad\par}
+{\large Resumen teórico de la Unidad 9\par}
+\medskip
+
+\textit{Material de referencia. Teoría Merged.pdf, pp.~432--492.}
+
+\begingroup
+\setlength{\parskip}{0pt}
+\tableofcontents
+\endgroup
+\fi
+
+\section{Recurrencias, estructuras de datos y diseño}
+
+Una recurrencia expresa el costo de una llamada en términos
+del costo de las llamadas que origina. La forma en que se reducen
+las instancias determina cómo se acumula el trabajo. La unidad
+también analiza qué se puede garantizar cuando se elige una
+alternativa local, se reutilizan resultados intermedios o se
+toman decisiones al azar.
+
+\subsection{Formulación y resolución de recurrencias}
+
+\subsubsection{Casos base y costo fuera de las llamadas}
+
+\begin{definicion}[Recurrencia, pp.~434--435]
+Una recurrencia define los términos de una sucesión a partir
+de una cantidad finita de valores iniciales y de una regla que
+expresa cada término restante mediante términos anteriores.
+Si todos los argumentos del lado derecho son menores que el
+actual y los casos base los cubren al llegar al final de
+cada descenso, la regla determina una única sucesión.
+\end{definicion}
+
+\begin{proof}
+Los valores base están fijados. Supongamos conocidos todos
+los términos de índice menor que \(n\). Si \(n\) no es base,
+la regla usa solamente esos términos y determina el de
+índice \(n\). Por inducción fuerte, esto da existencia y
+unicidad para todos los índices naturales.
+\end{proof}
+
+Para analizar un algoritmo recursivo, sea \(n\) el tamaño
+de la instancia y \(t(n)\) su costo bajo un modelo de conteo
+fijado. Si en una llamada se resuelven instancias de tamaños
+\(n_1,\ldots,n_a<n\) y su trabajo fuera de las llamadas
+cuesta \(f(n)\), se contabiliza
+\[
+  t(n)=\sum_{i=1}^{a}t(n_i)+f(n).
+\]
+La expresión es exacta cuando los costos indicados se
+realizan juntos en la ejecución. Para el peor caso, se
+obtiene una cota superior tomando máximos de los costos
+de las llamadas y del trabajo local. Una cota inferior
+requiere justificar cuánto trabajo se realiza en un caso
+concreto o en todas las instancias.
+
+\begin{samepage}
+\begin{ejemplo}[Costo del factorial, pp.~436--445]\label{ej:u9-factorial}
+Para \(n\in\mathbb N=\{0,1,2,\ldots\}\), la rutina
+devuelve \(1\) si \(n=0\) y \(n\) por el valor
+de la llamada sobre \(n-1\) si \(n>0\).
+La función devuelta cumple \(0!=1\) y
+\(n!=n(n-1)!\). El conteo de la p.~436 toma
+una unidad en el caso base y dos unidades de
+trabajo local por cada llamada no base.
+\[
+  t_{\mathrm{fac}}(n)=
+  \begin{cases}
+    1, & n=0,\\
+    t_{\mathrm{fac}}(n-1)+2, & n>0 .
+  \end{cases}
+\]
+\end{ejemplo}
+\end{samepage}
+
+\begin{proof}[Despliegue y verificación]
+Después de \(j\) sustituciones, con \(0\le j\le n\),
+\(t_{\mathrm{fac}}(n)=t_{\mathrm{fac}}(n-j)+2j\).
+Para \(j=n\), el lado derecho es \(1+2n\).
+
+La fórmula cumple el caso \(n=0\). Si
+\(t_{\mathrm{fac}}(h)=2h+1\), entonces
+\[
+  t_{\mathrm{fac}}(h+1)=t_{\mathrm{fac}}(h)+2
+    =2h+1+2=2(h+1)+1.
+\]
+Así se verifica por inducción. El apunte presenta
+este procedimiento de obtener una fórmula y luego
+verificarla como \emph{intelligent guesswork}.
+\end{proof}
+
+\begin{nota}[Modelo de costo]
+El resultado \(\Theta(n+1)\) se refiere al trabajo
+unitario en función del valor del índice \(n\).
+Si \(n\) es un entero en binario, su longitud es
+del orden de \(\log_2(n+1)\) para \(n\ge1\).
+Al contar operaciones sobre bits, las multiplicaciones
+de los resultados intermedios se deben medir según
+la longitud de los operandos.
+\end{nota}
+
+\subsubsection{Reducción del tamaño por resta}
+
+\begin{teorema}[Disminución aditiva, pp.~449--450]\label{teo:u9-resta}
+Sean \(a,b\) enteros con \(a\ge1\) y \(b\ge1\),
+y \(k\ge0\) fijo. Consideremos
+\[
+  t(n)=
+  \begin{cases}
+    c, & 0\le n\le b,\\
+    a\,t(n-b)+f(n), & n>b ,
+  \end{cases}
+  \qquad c>0,\quad f(n)\ge0.
+\]
+Si \(f(n)\in O(n^k)\), entonces
+\[
+  t(n)\in
+  \begin{cases}
+    O(n^{k+1}), & a=1,\\
+    \Theta(a^{\lfloor n/b\rfloor}), & a>1 .
+  \end{cases}
+\]
+Si \(a=1\) y además \(f(n)\in\Theta(n^k)\),
+se obtiene \(t(n)\in\Theta(n^{k+1})\).
+\end{teorema}
+
+\begin{proof}
+Para \(n>b\), se llega al caso base después de
+\(h=\lfloor(n-1)/b\rfloor\) restas. El tamaño
+restante \(s=n-hb\) está entre \(1\) y \(b\).
+Desplegar la recurrencia da
+\[
+  t(n)=a^h c+\sum_{i=0}^{h-1}a^i f(n-ib).
+\]
+El entero \(h\) difiere de \(\lfloor n/b\rfloor\)
+en a lo sumo uno. Como \(b\) es fijo, \(h=\Theta(n)\).
+
+Si \(a=1\), los \(h\) sumandos están acotados
+por \(C n^k\) para alguna constante \(C\).
+Se puede elegir \(C\) para todos los índices
+de trabajo, incluidos los del prefijo finito.
+Así se obtiene \(O(n^{k+1})\). Si \(f\in\Theta(n^k)\),
+una cantidad \(\Theta(n)\) de los primeros
+sumandos tiene argumento al menos \(n/2\)
+y costo \(\Omega(n^k)\).
+Eso da \(\Omega(n^{k+1})\).
+
+Si \(a>1\), reindexamos con \(j=h-i\).
+\[
+  t(n)=a^h\left(c+\sum_{j=1}^{h}\frac{f(s+jb)}{a^j}\right).
+\]
+Como \(s\le b\), \(f(s+jb)\le C b^k(j+1)^k\).
+La suma de \((j+1)^k/a^j\) está acotada
+independientemente de \(h\): la razón entre
+términos consecutivos tiende a \(1/a<1\), por lo
+que su cola queda acotada por una suma geométrica.
+El paréntesis queda entre \(c>0\) y una constante
+positiva. Así \(t(n)\in\Theta(a^h)\), lo que da
+la expresión del enunciado.
+\end{proof}
+
+\begin{nota}[Hipótesis de las cotas ajustadas]
+La observación de la p.~450 sobre \(\Theta\)
+requiere una cota inferior de \(f\) en el caso
+\(a=1\). Si \(a=1,\ c=1,\ f(n)=0\), se tiene
+\(t(n)=1\), aunque \(f(n)\in O(n^k)\).
+Para \(a>1\), el costo positivo de las hojas basta
+como cota inferior exponencial. La prueba admite
+distintos costos base si están acotados entre
+constantes positivas fijas.
+\end{nota}
+
+\subsubsection{Torres de Hanói}
+
+\begin{ejemplo}[Dos llamadas con un disco menos, pp.~451--456]\label{ej:u9-hanoi}
+Se trasladan \(n\) discos apilados de menor a
+mayor, desde la vara \(i\) hasta la vara \(j\).
+Se mueve un disco por paso y un disco mayor
+nunca se coloca sobre uno menor. Las varas
+están numeradas \(1,2,3\), con \(i\ne j\),
+por lo que la auxiliar es \(6-i-j\).
+\begin{tabbing}
+\qquad\=\qquad\=\kill
+\textsc{Hanói}\((n,i,j)\)\\
+\> \textbf{si} \(n>0\)\\
+\>\> \textsc{Hanói}\((n-1,i,6-i-j)\)\\
+\>\> mover el disco superior de \(i\) a \(j\)\\
+\>\> \textsc{Hanói}\((n-1,6-i-j,j)\)
+\end{tabbing}
+Con \(n=0\) no se emite ningún movimiento.
+En la primera llamada se liberan el disco
+mayor del grupo y la vara de destino. Una vez
+movido ese disco, la segunda llamada coloca
+encima los restantes. Por inducción, todas
+las llamadas son legales y consiguen el traslado.
+\end{ejemplo}
+
+\begin{proposicion}[Movimientos y tiempo de Hanói]
+La rutina emite \(2^n-1\) movimientos,
+que es la cantidad mínima para tres varas.
+Con costo unitario por movimiento y
+trabajo local constante, su tiempo es
+\(\Theta(2^n)\).
+\end{proposicion}
+
+\begin{proof}
+El número \(M(n)\) de movimientos de la rutina
+cumple \(M(0)=0\) y \(M(n)=2M(n-1)+1\).
+Entonces \(M(n)+1=2(M(n-1)+1)\), y por
+inducción \(M(n)=2^n-1\).
+
+Para \(n\ge1\), antes del primer movimiento
+del disco mayor, los \(n-1\) menores deben estar
+en la vara que queda libre de ese traslado.
+Después del último movimiento del disco mayor
+hacia el destino, los \(n-1\) menores aún deben
+trasladarse desde la tercera vara. Cada uno de
+esos dos tramos requiere al menos el mínimo para
+\(n-1\) discos. Junto con al menos un movimiento
+del mayor, se obtiene por inducción la cota
+inferior \(2^n-1\). La rutina la alcanza.
+
+El tiempo de la rutina tiene \(a=2\), \(b=1\)
+y trabajo adicional constante. El
+Teorema~\ref{teo:u9-resta} da el orden
+\(\Theta(2^n)\), contando además el costo base.
+\end{proof}
+
+\subsubsection{Reducción del tamaño por división}
+
+\begin{samepage}
+\begin{teorema}[Forma polinomial del método maestro, pp.~457--465]\label{teo:u9-maestro}
+Sean \(a\ge1\) y \(b\ge2\) enteros fijos,
+y \(k\ge0\) fijo. Sea
+\[
+  t(n)=
+  \begin{cases}
+    c, & 0\le n\le b,\\
+    a\,t(\lfloor n/b\rfloor)+f(n), & n>b ,
+  \end{cases}
+  \qquad c>0,\quad f(n)\ge0 .
+\]
+Con \(f(n)\in O(n^k)\) se obtienen las
+siguientes cotas. La última columna usa
+\(f(n)\in\Theta(n^k)\).
+\begin{center}
+  \begin{tabular}{@{}lcc@{}}
+    \toprule
+    Condición & Cota superior & Cota ajustada \\
+    \midrule
+    \(a>b^k\) & \(O(n^{\log_b a})\) & \(\Theta(n^{\log_b a})\) \\
+    \(a=b^k\) & \(O(n^k\log_b n)\) & \(\Theta(n^k\log_b n)\) \\
+    \(a<b^k\) & \(O(n^k)\) & \(\Theta(n^k)\) \\
+    \bottomrule
+  \end{tabular}
+\end{center}
+En el primer caso, la cota ajustada ya
+se obtiene con \(f\in O(n^k)\) y \(c>0\).
+\end{teorema}
+\end{samepage}
+
+\begin{proof}
+Todas las llamadas de profundidad \(i\) tienen
+tamaño \(n_i=\lfloor n/b^i\rfloor\), porque
+las divisiones enteras sucesivas se componen.
+Sea \(h\) la primera profundidad con \(n_h\le b\).
+Si \(n>b\), la última división da
+\[
+  \frac{b+1}{b}\le \frac{n}{b^h}<b+1.
+\]
+La cota izquierda usa \(n_{h-1}\ge b+1\),
+y la derecha usa \(n_h\le b\). Por ello
+\(h=\log_b n+O(1)\) y
+\(c a^h\in\Theta(n^{\log_b a})\).
+
+En cada nivel \(i<h\) hay \(a^i\) llamadas.
+Para \(f(n_i)\in O(n_i^k)\), el trabajo
+del nivel está acotado por
+\(C n^k(a/b^k)^i\).
+Como \(n_i\ge (n/b^i)/2\) en esos niveles,
+si además \(f\in\Theta(n^k)\), se obtiene
+una cota inferior proporcional para los
+niveles en los que \(n_i\) está por encima
+del umbral de \(f\). A lo sumo una cantidad
+fija de niveles finales queda por debajo
+de ese umbral, porque \(n/b^h\) está
+acotado entre constantes positivas.
+
+Sea \(r=a/b^k\). Si \(r>1\),
+\(\sum_{i=0}^{h-1}r^i=O(r^h)\), y
+\(n^k r^h\in\Theta(a^h)\).
+Las hojas ya tienen ese orden, por lo que
+se obtiene \(\Theta(n^{\log_b a})\).
+Si \(r=1\), la suma de los \(h\) niveles
+cuesta \(O(n^k h)\) y, con la cota inferior
+de \(f\), \(\Omega(n^k h)\).
+Las hojas cuestan \(\Theta(n^k)\).
+Si \(r<1\), la serie geométrica está
+acotada y las hojas son \(O(n^k)\).
+Cuando \(f\in\Theta(n^k)\), el trabajo
+de la raíz da \(\Omega(n^k)\).
+\end{proof}
+
+\begin{nota}[Alcance de la regla de la p.~458]
+La tabla corresponde a un número fijo de
+llamadas que reducen el tamaño por un mismo
+factor y a trabajo local de orden polinomial.
+La escritura \(t(n/b)\) se puede leer en
+potencias exactas de \(b\); el
+Teorema~\ref{teo:u9-maestro} explicita
+el redondeo para entradas enteras.
+
+Con redondeo por techo, el nivel \(i\)
+tiene tamaño \(\lceil n/b^i\rceil\).
+Para \(n>b\), en la primera profundidad \(h\) con
+\(\lceil n/b^h\rceil\le b\) se tiene
+\(1<n/b^h\le b\). Esto conserva los
+órdenes de las hojas y de los costos
+por nivel, de modo que la misma tabla
+se aplica con ese redondeo.
+\end{nota}
+
+\subsubsection{Búsqueda binaria y ordenación por mezcla}
+
+\begin{ejemplo}[Búsqueda binaria, p.~466]
+En la versión de la Unidad 8 con la clave
+presente, una vuelta deja, como máximo,
+\(\lfloor n/2\rfloor\) candidatos. Esa
+reducción se alcanza en el peor caso.
+Así se identifica \(a=1\), \(b=2\), \(k=0\):
+una sola continuación, mitad del tamaño
+y trabajo local constante. Como
+\(a=b^k=1\), el método maestro da
+\(\Theta(\log_2 n)\) para \(n\) grande.
+El conteo exacto de vueltas en la Unidad 8
+trata además el caso \(n=1\).
+\end{ejemplo}
+
+\begin{ejemplo}[Ordenación por mezcla, p.~466]\label{ej:u9-merge}
+Se divide la secuencia en dos mitades,
+se ordena cada una por recursión y
+se mezclan las dos mitades ya ordenadas.
+La secuencia vacía o unitaria es base.
+Al mezclar, se compara el primer elemento
+pendiente de cada mitad y se copia el
+menor. Si una mitad se agota, se copia
+el resto de la otra.
+
+En cada paso de mezcla, el menor de las
+dos primeras claves pendientes es un
+mínimo de todas las que quedan. Así la
+mezcla preserva las claves y produce
+orden no decreciente. La inducción sobre
+el tamaño prueba la correctitud de la
+ordenación completa. Elegir la mitad
+izquierda cuando las claves empatan
+preserva el orden relativo de los empates.
+\end{ejemplo}
+
+\begin{proof}[Análisis del costo]
+Para dos mitades no vacías con \(n\) claves
+en conjunto, se realizan a lo sumo \(n-1\)
+comparaciones durante la mezcla y se
+copian las \(n\) claves. El costo local
+es \(\Theta(n)\) con costo unitario.
+En potencias de dos se obtiene
+\(a=2,\ b=2,\ k=1\). Como
+\(2=2^1\), el caso crítico da
+\(\Theta(n\log_2 n)\).
+
+Para \(n\) arbitrario, la ecuación contiene
+dos tamaños distintos si \(n\) es impar:
+\[
+  t(n)=t(\lfloor n/2\rfloor)+t(\lceil n/2\rceil)
+       +\Theta(n),\qquad n\ge2.
+\]
+A profundidad \(i\), los tamaños están
+entre \(\lfloor n/2^i\rfloor\) y
+\(\lceil n/2^i\rceil\). Esto sigue por
+inducción al dividir cada límite por dos
+y redondear hacia afuera. Hasta profundidad
+\(\lfloor\log_2 n\rfloor-1\), todos los
+nodos son de tamaño al menos \(2\) y
+las partes suman \(n\). El trabajo de
+cada uno de esos niveles es \(\Theta(n)\).
+En los demás niveles el trabajo es
+\(O(n)\), y la altura es a lo sumo
+\(\lceil\log_2 n\rceil\). Las hojas
+unitarias añaden \(O(n)\). Se obtiene la
+misma cota ajustada para todo \(n\ge2\).
+\end{proof}
+
+\subsubsection{Cambio de variable y ecuación característica}
+
+\begin{ejemplo}[Cambio de variable, pp.~446--448]
+En potencias de \(b\), escribir \(n=b^m\)
+cambia una división del argumento en una
+resta del exponente. Si \(u_m=t(b^m)\),
+\[
+  t(n)=a\,t(n/b)+f(n)
+  \quad\Longrightarrow\quad
+  u_m=a u_{m-1}+f(b^m).
+\]
+Por ejemplo, para \(t(1)=c\) y
+\(t(n)=2t(n/2)+n\), se obtiene
+\(u_m=2u_{m-1}+2^m\).
+Al dividir por \(2^m\),
+\(u_m/2^m=u_{m-1}/2^{m-1}+1\).
+De ahí \(u_m=2^m(c+m)\), es decir
+\(t(n)=n(c+\log_2 n)\) en esas potencias.
+\end{ejemplo}
+
+\begin{definicion}[Recurrencia lineal homogénea]
+Una recurrencia lineal de coeficientes
+constantes es homogénea si tiene la forma
+\[
+  u_n=\alpha_1u_{n-1}+\cdots+\alpha_du_{n-d},
+  \qquad n\ge d .
+\]
+Se fijan \(u_0,\ldots,u_{d-1}\). Su polinomio
+característico es
+\[
+  P(z)=z^d-\alpha_1z^{d-1}-\cdots-\alpha_d.
+\]
+Si se propone \(u_n=r^n\) con \(r\ne0\),
+la recurrencia se reduce a \(P(r)=0\).
+\end{definicion}
+
+\begin{teorema}[Soluciones a partir de raíces no nulas]
+Para cada raíz \(r\ne0\) de \(P\) con
+multiplicidad \(m_r\), aparecen soluciones
+\[
+  r^n,\ nr^n,\ \ldots,\ n^{m_r-1}r^n.
+\]
+Si todas las raíces son no nulas,
+cualquier solución es una combinación
+lineal de esas sucesiones. Los coeficientes
+quedan determinados por los valores iniciales.
+\end{teorema}
+
+\begin{proof}
+Sea \(E\) el desplazamiento definido por
+\((Eu)_n=u_{n+1}\). La ecuación es \(P(E)u=0\).
+Sobre una sucesión \(r^n Q(n)\), con \(Q\)
+polinomio, el operador \(E-r\) produce
+\(r^{n+1}(Q(n+1)-Q(n))\). Cada aplicación
+reduce el grado de \(Q\) hasta anularlo.
+Por ello el factor \((E-r)^{m_r}\) anula
+\(n^j r^n\) para \(j<m_r\).
+
+Para la independencia, supongamos que una
+suma \(\sum_r r^n Q_r(n)\) es cero, con
+\(\deg Q_r<m_r\). Se fija una raíz \(r\)
+y se aplica \(\prod_{s\ne r}(E-s)^{m_s}\).
+Desaparecen los términos asociados a \(s\ne r\).
+Si \(Q_r\) fuera no nulo, cada factor
+\(E-s\) mantendría el grado del polinomio
+de su término, porque multiplica su
+coeficiente principal por \(r-s\ne0\).
+El término restante tendría un
+polinomio no nulo y no podría anularse
+para todo \(n\). Por tanto \(Q_r=0\).
+
+Cuando todas las raíces son no nulas,
+hay \(d\) soluciones independientes.
+El espacio de soluciones tiene dimensión
+\(d\), porque un vector de \(d\) valores
+iniciales determina una única solución.
+Así, las sucesiones forman una base.
+\end{proof}
+
+\begin{nota}[Raíz cero y datos reales]
+Si \(P(z)=z^q Q(z)\) con \(Q(0)\ne0\),
+\(P(E)u=0\) equivale a \(Q(E)v=0\)
+para la cola \(v_n=u_{n+q}\).
+Los primeros \(q\) términos se conservan
+como datos iniciales separados de la cola.
+Con coeficientes y datos reales, la
+solución es real por unicidad, incluso
+si se usan raíces complejas conjugadas
+para construirla.
+\end{nota}
+
+\begin{proposicion}[Trabajo adicional y recurrencia no homogénea]
+Si la ecuación tiene un término conocido
+fuera de la combinación lineal, se escribe
+\(P(E)u=g\). Si \(u^{(p)}\) es una solución
+particular, las soluciones son
+\(u=u^{(p)}+v\), donde \(P(E)v=0\).
+\end{proposicion}
+
+\begin{proof}
+Por linealidad,
+\(P(E)(u-u^{(p)})=g-g=0\).
+Recíprocamente, sumar una solución homogénea
+a \(u^{(p)}\) da otra solución de la ecuación
+con término \(g\). Los datos iniciales fijan
+la parte homogénea.
+\end{proof}
+
+\begin{nota}[Término no homogéneo polinomial]
+Si \(g_n\) es un polinomio en \(n\) de
+grado \(q\), \((E-1)^{q+1}g=0\) por
+diferencias sucesivas. Así se puede
+resolver la ecuación homogénea ampliada
+\((E-1)^{q+1}P(E)u=0\) usando \(q+1\)
+términos iniciales adicionales obtenidos
+de la ecuación original. Con esos datos,
+el residuo \(P(E)u-g\) empieza con
+\(q+1\) ceros y su diferencia de orden
+\(q+1\) se anula. Por unicidad, el residuo
+es cero.
+\end{nota}
+
+\begin{ejemplo}[Término constante y raíz repetida]
+Si \(u_n-u_{n-1}=2\), restar las ecuaciones
+de índices sucesivos da
+\(u_n-2u_{n-1}+u_{n-2}=0\) para \(n\ge2\).
+El polinomio es \((z-1)^2\), de donde
+\(u_n=A+Bn\). Al usar \(u_0=1\) y
+\(u_1=3\) obtenidos de la ecuación original,
+resulta \(u_n=1+2n\), como en el
+Ejemplo~\ref{ej:u9-factorial}.
+\end{ejemplo}
+
+\subsubsection{Fibonacci recursivo}
+
+\begin{ejemplo}[Dos reducciones de tamaño distintas, pp.~467--468]\label{ej:u9-fib}
+Los números de Fibonacci cumplen
+\[
+  F_0=0,\qquad F_1=1,\qquad
+  F_n=F_{n-1}+F_{n-2}\quad(n\ge2).
+\]
+La versión recursiva directa devuelve \(n\)
+si \(n<2\). En otro caso, llama sobre
+\(n-1\) y \(n-2\) y suma los resultados.
+Con costo \(1\) en los casos base y
+trabajo local fijo \(c>0\), su tiempo es
+\[
+  T(0)=T(1)=1,\qquad
+  T(n)=T(n-1)+T(n-2)+c\quad(n\ge2).
+\]
+Los dos tamaños de llamada difieren.
+Por eso esta ecuación queda fuera de las
+dos reglas de reducción uniforme del apunte.
+\end{ejemplo}
+
+\begin{proposicion}[Costo exacto del modelo para Fibonacci recursivo]
+Con los costos del Ejemplo~\ref{ej:u9-fib},
+\[
+  T(n)=(1+c)F_{n+1}-c,\qquad
+  T(n)\in\Theta(\varphi^n),\quad
+  \varphi=\frac{1+\sqrt5}{2}.
+\]
+\end{proposicion}
+
+\begin{proof}
+Sea \(U(n)=T(n)+c\). La ecuación se convierte
+en \(U(n)=U(n-1)+U(n-2)\), con
+\(U(0)=U(1)=1+c\).
+Como \(F_1=F_2=1\), la unicidad de la
+recurrencia da \(U(n)=(1+c)F_{n+1}\).
+
+El polinomio de Fibonacci es \(z^2-z-1\).
+Sus raíces son \(\varphi\) y
+\(\psi=(1-\sqrt5)/2\). La sucesión
+\((\varphi^n-\psi^n)/\sqrt5\) cumple
+la recurrencia y vale \(0,1\) en los
+dos índices base. Por unicidad es \(F_n\).
+Como \(\varphi>1\) y \(|\psi|<1\),
+\(F_{n+1}\in\Theta(\varphi^n)\).
+\end{proof}
+
+\subsection{Estructuras de datos}
+
+\subsubsection{Costo de una operación y de una secuencia}
+
+Una estructura de datos guarda un estado
+sobre el que actúan sus operaciones.
+Si una operación se define recursivamente
+sobre partes de la estructura, se formula
+su costo usando los tamaños de esas
+partes y el trabajo local. Si una llamada
+modifica el estado y cambia el costo de
+las siguientes, se puede analizar el
+trabajo total de la secuencia mediante
+los métodos amortizados de la Unidad 8.
+
+\begin{ejemplo}[Índice ordenado con ampliación por duplicación]
+La p.~472 propone la construcción de un índice como
+ejemplo de amortización. Consideremos un modelo en memoria
+donde se reciben \(m\) pares \((\text{clave},\text{referencia})\)
+en orden no decreciente de clave. El índice se guarda en un
+arreglo de capacidad inicial \(1\). Cada par se agrega al final.
+Si el arreglo está lleno, se reserva uno de doble capacidad
+y se copian al nuevo arreglo las entradas existentes.
+
+El invariante es que el prefijo ocupado contiene exactamente
+los pares procesados, en el orden de llegada. La copia
+conserva ese prefijo y la siguiente inserción respeta su
+orden. Así, el índice terminado admite búsquedas binarias
+por clave. Se cuenta una unidad al agregar un par y otra
+por cada par copiado durante las ampliaciones.
+\end{ejemplo}
+
+\begin{proposicion}[Costo amortizado del índice del ejemplo]
+Para \(m\ge1\), el costo total de escritura y copia
+es \(m+2^{\lceil\log_2 m\rceil}-1\). Por tanto, el
+costo total es \(\Theta(m)\) y el costo amortizado
+por par es \(\Theta(1)\).
+\end{proposicion}
+
+\begin{proof}
+Agregar los \(m\) pares cuesta \(m\). Se copian
+\(2^j\) entradas al completar una capacidad \(2^j\)
+y necesitar un lugar para una entrada adicional.
+Por eso se amplía únicamente en capacidades
+\(2^j<m\). Si \(h=\lceil\log_2 m\rceil\), el
+costo total es
+\[
+  m+\sum_{j=0}^{h-1}2^j=m+2^h-1.
+\]
+Para \(m=1\) la suma es vacía. Como \(2^h<2m\),
+el costo de la secuencia está entre \(m\) y \(3m\).
+Una ampliación individual sí puede copiar todas
+las entradas presentes, y su costo queda
+distribuido en el total de la secuencia.
+\end{proof}
+
+\begin{samepage}
+\begin{nota}[Alcance del ejemplo y datos del apunte]
+Con entradas ordenadas, el trabajo de construcción es
+lineal en este modelo. La capacidad final y la suma de
+capacidades mientras coexisten los dos arreglos son
+\(O(m)\) para \(m\ge1\). Si las claves llegan desordenadas,
+ordenarlas primero por mezcla agrega \(O(m\log m)\) al
+costo de construir el índice. Con \(m=0\) se obtiene
+un índice vacío y no hay escrituras ni copias.
+
+La p.~472 deja sin especificar la representación,
+el procedimiento y la unidad de costo del índice
+de la cátedra.
+\mbox{\textbf{[Completar con apunte]}}.
+\end{nota}
+\end{samepage}
+
+\subsection{Estrategias de diseño}
+
+\subsubsection{Dividir y conquistar}
+
+\begin{definicion}[División, resolución y combinación, pp.~435 y 473--475]
+En \emph{dividir y conquistar}, una
+instancia se descompone en subproblemas
+menores del mismo tipo. Se resuelven
+los casos base directamente y los demás
+por recursión. Sus resultados se
+combinan para obtener el de la instancia
+original.
+\end{definicion}
+
+Para justificar un diseño de este tipo,
+se comprueba que los tamaños decrecen,
+que los subproblemas se resuelven
+correctamente y que la combinación
+preserva la especificación. La
+correspondiente recurrencia incluye
+el costo de dividir y combinar en el
+trabajo local \(f(n)\).
+La búsqueda binaria conserva un único
+subproblema, y la ordenación por
+mezcla resuelve las dos mitades.
+La cantidad y el tamaño de las
+llamadas, junto con el trabajo local,
+determinan el costo.
+
+\subsubsection{Elección voraz y el problema del viajante}
+
+\begin{definicion}[Algoritmo voraz, p.~476]
+Un algoritmo voraz construye una solución
+en pasos. En cada paso, a partir del
+estado parcial, elige una alternativa
+admisible que es mejor según un criterio
+local. Una forma de probar optimalidad
+global es justificar que la solución
+parcial se puede completar de manera
+óptima después de cada elección.
+\end{definicion}
+
+\begin{proposicion}[Criterio de extensión óptima]
+Si después de cada paso existe una
+solución óptima que prolonga todas
+las decisiones ya tomadas y la rutina
+termina con una solución completa,
+esa solución es óptima.
+\end{proposicion}
+
+\begin{proof}
+Al comienzo, una solución óptima
+prolonga la solución parcial vacía.
+La propiedad del enunciado mantiene
+esa posibilidad tras cada elección.
+Cuando la rutina completa la solución,
+una solución que la prolonga coincide
+con ella. Por tanto, su costo es óptimo.
+\end{proof}
+
+\begin{ejemplo}[Vecino más cercano en el viajante, pp.~477--485]
+En esta versión se busca un circuito
+de longitud mínima que visite cada
+ciudad una vez y vuelva a la inicial.
+Desde una ciudad dada, el criterio
+voraz es ir a la ciudad no visitada
+más cercana, hasta visitar todas
+y regresar al origen.
+
+Llamemos \(A\) a la ciudad inicial,
+\(B\) a la que está encima, \(C\) a
+la más a la izquierda, y \(D,E\)
+a las restantes de izquierda a
+derecha. El recorrido de las
+pp.~478--483 es \(A,B,C,D,E,A\).
+La p.~485 muestra \(A,C,B,D,E,A\).
+
+Para medir una realización esquemática
+de esa secuencia, se toman coordenadas
+\[
+  A=(0,0),\quad B=(0,3),\quad C=(-3,4),
+  \quad D=(5,3),\quad E=(9,4).
+\]
+Con distancia euclidiana, \(B\) es
+la más cercana a \(A\), a distancia \(3\).
+Desde \(B\), las distancias a \(C,D,E\)
+son \(\sqrt{10},5,\sqrt{82}\). Desde \(C\),
+\(D\) queda a distancia \(\sqrt{65}\)
+y \(E\) a distancia \(12\).
+Así se reproduce la secuencia voraz.
+Ambos circuitos comparten los tramos
+\(BC\), \(DE\) y \(EA\) en alguna
+orientación. Sus longitudes difieren
+en
+\[
+  L_{\mathrm{voraz}}-L_{\mathrm{alternativo}}
+    =(3+\sqrt{65})-(5+5)>0.
+\]
+La elección de la ciudad más cercana
+puede dar un circuito más largo que
+otra solución factible.
+\end{ejemplo}
+
+\begin{samepage}
+\begin{center}
+  \begin{tikzpicture}[x=.48cm,y=.55cm,font=\small]
+    \begin{scope}
+      \draw[thick] (0,0) -- (0,3) -- (-3,4) -- (5,3) -- (9,4) -- cycle;
+      \foreach \x/\y/\name in {0/0/A,0/3/B,-3/4/C,5/3/D,9/4/E} {
+        \filldraw[fill=white] (\x,\y) circle[radius=2pt];
+        \node[above] at (\x,\y+.16) {\(\name\)};
+      }
+      \node at (3,-.85) {Circuito voraz};
+    \end{scope}
+    \begin{scope}[xshift=7.2cm]
+      \draw[thick] (0,0) -- (-3,4) -- (0,3) -- (5,3) -- (9,4) -- cycle;
+      \foreach \x/\y/\name in {0/0/A,0/3/B,-3/4/C,5/3/D,9/4/E} {
+        \filldraw[fill=white] (\x,\y) circle[radius=2pt];
+        \node[above] at (\x,\y+.16) {\(\name\)};
+      }
+      \node at (3,-.85) {Circuito más corto};
+    \end{scope}
+  \end{tikzpicture}
+\end{center}
+\end{samepage}
+
+\begin{nota}[Costos y factibilidad]
+Con \(m\) ciudades y consulta de
+distancias de costo constante, revisar
+los candidatos restantes en cada paso
+cuesta \(O(m^2)\). Si hay empates,
+se puede fijar una regla determinista
+para elegir. En un grafo incompleto,
+puede faltar un tramo hacia las
+ciudades no visitadas o el tramo final
+de regreso, por lo que se debe comprobar
+la factibilidad de cada elección y del
+cierre del circuito.
+\end{nota}
+
+\subsubsection{Programación dinámica y Fibonacci iterativo}
+
+\begin{definicion}[Programación dinámica, p.~486]
+Se resuelven primero los subproblemas
+más pequeños y se conservan resultados
+que vuelven a usarse. En una implementación
+ascendente, o \emph{bottom-up}, cada
+resultado se calcula después de los
+resultados de los que depende.
+\end{definicion}
+
+Para Fibonacci, una tabla guarda
+\(F_0=0,F_1=1\) y calcula de izquierda
+a derecha las posiciones \(2,\ldots,n\)
+mediante una suma cada una. Para \(n=0\)
+basta devolver \(0\). La tabla evita
+las llamadas repetidas sobre los mismos
+índices de la versión recursiva. Como
+cada nueva posición usa solo las dos
+anteriores, se pueden mantener esos
+valores en dos registros.
+
+\begin{ejemplo}[Versión con dos registros, p.~469]
+La inicialización de \(i\) es \(1\).
+Así se corrige la asignación
+\(i\gets i\) de la diapositiva y se
+conservan las actualizaciones en el
+orden que allí se indica.
+\begin{tabbing}
+\qquad\=\qquad\=\kill
+\textsc{FibIter}\((n)\)\\
+\> \(i\gets1,\quad j\gets0\)\\
+\> \textbf{para} \(k\gets1,\ldots,n\)\\
+\>\> \(j\gets i+j\)\\
+\>\> \(i\gets j-i\)\\
+\> \textbf{devolver} \(j\)
+\end{tabbing}
+En la segunda asignación se usa el
+nuevo valor de \(j\). Si \(n=0\),
+el ciclo es vacío y devuelve \(0\).
+\end{ejemplo}
+
+\begin{proposicion}[Invariante y costo]
+Después de la vuelta \(k\ge1\), los
+registros son \(i=F_{k-1}\) y \(j=F_k\).
+El algoritmo devuelve \(F_n\) en tiempo
+\(\Theta(n+1)\) con aritmética de costo
+unitario, y usa una cantidad constante
+de registros.
+\end{proposicion}
+
+\begin{proof}
+La primera vuelta deja \(j=1\) e
+\(i=0\). Si se cumple el invariante
+tras la vuelta \(k\), la siguiente
+asignación pone \(j=F_k+F_{k-1}=F_{k+1}\).
+Restar el valor anterior de \(i\)
+deja \(i=F_k\). Esto prueba el
+invariante y la salida por inducción.
+El cuerpo ejecuta dos operaciones
+aritméticas en cada una de \(n\)
+vueltas y mantiene solo los dos
+valores y el índice de control.
+\end{proof}
+
+\begin{nota}[Registros y tamaño de los valores]
+Los registros contienen números de
+longitud creciente. Como
+\(F_n\in\Theta(\varphi^n)\), se
+requieren \(\Theta(n)\) bits para
+representar \(F_n\) cuando \(n\)
+crece. Con suma y resta por barrido
+de dígitos binarios, el costo de la
+vuelta \(k\) es \(O(k)\) en bits
+y el tiempo total es \(O(n^2)\)
+en ese modelo.
+\end{nota}
+
+\subsubsection{Algoritmos probabilísticos}
+
+En un algoritmo probabilístico, parte
+de la ejecución depende de elecciones
+aleatorias. Incluso sobre una instancia
+fija puede variar el resultado o el
+tiempo. El análisis de la aleatoriedad
+interna se distingue del promedio
+sobre instancias de la Unidad 8.
+
+\begin{definicion}[Garantías de salida, p.~487]
+El apunte usa las siguientes garantías.
+\begin{itemize}
+  \item Un algoritmo \emph{numérico} estima
+    una cantidad \(A\) y puede garantizar
+    \(\Pr(|\widehat A-A|\le\varepsilon)
+    \ge1-\delta\), para una tolerancia
+    \(\varepsilon>0\) y un riesgo
+    \(0<\delta<1\).
+  \item Un algoritmo de \emph{Monte Carlo}
+    entrega una respuesta que es exacta
+    con una probabilidad especificada.
+    Existe la posibilidad de que entregue
+    una respuesta errónea.
+  \item Un algoritmo de \emph{Las Vegas}
+    entrega una respuesta exacta cuando
+    encuentra una. Un intento puede fallar
+    sin respuesta, o el procedimiento puede
+    emplear un tiempo aleatorio hasta
+    obtener una respuesta.
+\end{itemize}
+\end{definicion}
+
+\begin{nota}[Reintentos de Las Vegas]
+Si los intentos independientes tienen
+probabilidad \(p>0\) de éxito para una
+entrada fija, la probabilidad de que
+fallen los primeros \(r\) intentos
+es \((1-p)^r\). Repetir hasta el
+éxito preserva la exactitud de la
+respuesta. Si cada intento tiene
+costo acotado por \(c\), el costo
+esperado es a lo sumo \(c/p\),
+porque la suma de las probabilidades
+de necesitar más de \(r\) intentos
+es \(\sum_{r\ge0}(1-p)^r=1/p\).
+\end{nota}
+
+\subsubsection{Estimación del área de un lago}
+
+\begin{ejemplo}[Muestreo dentro de un rectángulo, pp.~488--492]
+Sea \(S\) el lago contenido en un
+rectángulo de \(3\,\mathrm{km}\) por
+\(1\,\mathrm{km}\). Escribimos \(A\)
+para el área del lago y
+\(A_R=3\,\mathrm{km}^2\) para el área
+del rectángulo. Se eligen \(N\ge1\)
+puntos de forma uniforme e independiente
+en el rectángulo. Si \(M\) puntos
+caen dentro del lago, se estima el
+área por
+\[
+  \widehat A=A_R\frac{M}{N},
+  \qquad N=\#\mathrm{in}+\#\mathrm{out}.
+\]
+\end{ejemplo}
+
+\begin{samepage}
+\begin{center}
+  \begin{tikzpicture}[x=2.8cm,y=2.8cm,font=\small,>=stealth]
+    \draw (0,0) rectangle (3,1);
+    \filldraw[fill=gray!18,draw=black]
+      (.53,.48) .. controls (.46,.76) and (.98,.9) .. (1.21,.7)
+      .. controls (1.53,.42) and (1.76,.78) .. (2.16,.7)
+      .. controls (2.43,.63) and (2.6,.42) .. (2.29,.33)
+      .. controls (2.03,.26) and (1.86,.32) .. (1.64,.29)
+      .. controls (1.46,.26) and (1.34,.18) .. (1.12,.22)
+      .. controls (.85,.23) and (.56,.25) .. cycle;
+    \foreach \x/\y in {.72/.51,1.03/.49,1.42/.41,1.78/.46,2.18/.49} {
+      \fill (\x,\y) circle[radius=1.65pt];
+    }
+    \foreach \x/\y in {.25/.27,.34/.8,1.53/.86,2.49/.77,2.64/.19} {
+      \filldraw[fill=white] (\x,\y) circle[radius=1.65pt];
+    }
+    \draw[<->] (0,-.12) -- (3,-.12) node[midway,below] {\(3\,\mathrm{km}\)};
+    \draw[<->] (-.12,0) -- (-.12,1) node[midway,left] {\(1\,\mathrm{km}\)};
+  \end{tikzpicture}
+
+  \small Muestra ilustrativa. Los puntos llenos se cuentan en \(M\).
+\end{center}
+\end{samepage}
+
+\begin{advertencia}[Proporción sobre el rectángulo completo]
+Las pp.~491--492 dividen
+\(\#\mathrm{in}\) por \(\#\mathrm{out}\).
+Para estimar la fracción del área
+total se divide por \(N\). Si todos
+los puntos caen dentro, el estimador
+da \(A_R\) y sigue definido. Si ninguno
+cae dentro, da cero. En los dos
+casos se trata de una estimación
+a partir de la muestra.
+\end{advertencia}
+
+\begin{samepage}
+\begin{teorema}[Exactitud en esperanza y cota del error]\label{teo:u9-area}
+Bajo el muestreo indicado, sea
+\(p=A/A_R\). Entonces
+\[
+  \mathbb E[\widehat A]=A,\qquad
+  \operatorname{Var}(\widehat A)
+    =\frac{A_R^2p(1-p)}{N}
+    \le\frac{A_R^2}{4N}.
+\]
+Para todo \(\varepsilon>0\),
+\[
+  \Pr(|\widehat A-A|\ge\varepsilon)
+     \le \frac{A_R^2}{4N\varepsilon^2}.
+\]
+\end{teorema}
+
+\begin{proof}
+Sea \(X_i=1\) si el punto \(i\)
+cae en \(S\), y \(X_i=0\) en otro
+caso. Por uniformidad,
+\(\Pr(X_i=1)=p\). Por tanto,
+\(\mathbb E[X_i]=p\) y, como
+\(X_i^2=X_i\),
+\(\operatorname{Var}(X_i)=p-p^2\).
+Además \(M=\sum_{i=1}^N X_i\).
+La linealidad de la esperanza y
+la independencia de los puntos
+dan las fórmulas de esperanza y
+varianza. La desigualdad usa
+\(p(1-p)\le1/4\).
+
+En el evento \(|\widehat A-A|\ge\varepsilon\),
+el cociente
+\((\widehat A-A)^2/\varepsilon^2\)
+es al menos \(1\).
+La probabilidad de ese evento se
+acota por la esperanza del cociente,
+que es \(\operatorname{Var}(\widehat A)/
+\varepsilon^2\) por la primera fórmula.
+\end{proof}
+\end{samepage}
+
+\begin{corolario}[Tamaño de muestra para una tolerancia]
+Con tolerancia \(\varepsilon>0\) y
+riesgo \(0<\delta<1\), basta elegir
+un entero positivo \(N\) con
+\[
+  N\ge\frac{A_R^2}{4\varepsilon^2\delta}
+\]
+para que el intervalo
+\([\widehat A-\varepsilon,\widehat A+\varepsilon]\)
+cubra \(A\) con probabilidad al
+menos \(1-\delta\).
+Para \(A_R=3\,\mathrm{km}^2\),
+\(\varepsilon=0{,}15\,\mathrm{km}^2\)
+y \(\delta=0{,}10\), la cota da
+\(N\ge1000\).
+\end{corolario}
+
+\begin{nota}[Costo y efecto de aumentar la muestra]
+Si generar un punto y decidir si
+pertenece al lago son operaciones de
+costo uniforme, el muestreo tarda
+\(\Theta(N)\) y se puede mantener un
+contador de aciertos y otro del total.
+Al aumentar \(N\), la varianza
+disminuye como \(1/N\) y la cota
+sobre la probabilidad de error también
+disminuye. Un punto adicional puede
+alejar una estimación concreta del
+valor verdadero.
+\end{nota}
+
+\finunidad

@@ -1,0 +1,1672 @@
+\ifdefined\resumenintegrado\else
+\documentclass[11pt,a4paper]{article}
+\input{preambulo.tex}
+
+\hypersetup{
+  pdftitle={Computabilidad y Complejidad. Unidad 3},
+  pdfsubject={Máquinas de Turing y lenguajes formales},
+  pdflang={es},
+  bookmarksdepth=3
+}
+\setcounter{tocdepth}{2}
+\setcounter{section}{2}
+
+\begin{document}
+
+{\LARGE\bfseries Computabilidad y Complejidad\par}
+{\large Resumen teórico de la Unidad 3\par}
+\medskip
+
+\textit{Material de referencia. Teoría Merged.pdf, pp.~165--245.}
+
+\begingroup
+\setlength{\parskip}{0pt}
+\tableofcontents
+\endgroup
+\fi
+
+\section{Máquinas de Turing y lenguajes formales}
+
+La máquina de Turing formaliza un cálculo como una sucesión de
+pasos sobre una cinta. El control finito y el símbolo leído
+determinan cada paso. El modelo permite obtener una salida o
+reconocer las palabras de un lenguaje. La simulación permite
+comparar variantes del modelo por los lenguajes que reconocen.
+
+\subsection{Máquinas de Turing de cómputo}
+
+El estado, la posición del cabezal y el contenido de la
+cinta determinan el siguiente paso. Esa descripción permite
+seguir un cálculo, comprobar cómo se detiene y construir
+máquinas a partir de operaciones elementales.
+
+\subsubsection{Cinta, cabezal y control finito}
+
+El modelo abstrae un cálculo que se realiza sobre papel. En cada
+momento solo se observa una porción, se trabaja con un repertorio
+finito de símbolos y se pasa por estados distinguibles. La cinta
+representa el espacio disponible para seguir escribiendo.
+
+\begin{definicion}[Componentes y alfabetos]
+Una máquina de Turing tiene una cinta infinita hacia ambos lados,
+dividida en celdas, y un cabezal que lee y escribe en una celda por
+vez. Su control se encuentra en un estado de un conjunto finito.
+En el modelo básico, cada paso desplaza el cabezal una celda a la
+derecha (\(\derecha\)) o una a la izquierda (\(\izquierda\)).
+
+Un \emph{alfabeto} es un conjunto finito y no vacío de símbolos
+tomados como unidades indivisibles. \(\Sigma\) es el alfabeto de
+entrada y \(\Gamma\) el de cinta. Se exige
+\(\Sigma\subsetneq\Gamma\) y \(B\in\Gamma\setminus\Sigma\), donde
+\(B\) es el símbolo \emph{blanco}.
+\end{definicion}
+
+Para un alfabeto \(H\), \(H^*\) reúne todas sus secuencias finitas
+de símbolos. Denotamos por \(\lambda\) a la secuencia vacía.
+
+\begin{definicion}[Configuración inicial]
+Al inicio, el estado es \(q_0\). Para una entrada
+\(w=s_1\cdots s_n\in\Sigma^*\) con \(n\ge 1\), los símbolos
+ocupan celdas consecutivas y el cabezal lee \(s_1\). Las demás
+celdas contienen \(B\). Como \(B\notin\Sigma\), cada blanco de
+la cinta inicial queda fuera de la palabra escrita.
+
+Para \(w=\lambda\), la cinta está completamente en blanco y el
+cabezal comienza sobre una celda blanca.
+\end{definicion}
+
+\subsubsection{Función de transición y modelos de detención}
+
+\begin{definicion}[Máquina de cómputo con transición parcial]
+El modelo se escribe \(M=\langle Q,\Sigma,\Gamma,\delta,q_0\rangle\),
+con \(Q\) finito y \(q_0\in Q\). La función de transición parcial es
+\[
+  \delta\colon Q\times\Gamma
+    \rightharpoonup Q\times\Gamma\times\{\derecha,\izquierda\}.
+\]
+La flecha \(\rightharpoonup\) indica que puede haber pares sin
+transición. Si \(\delta(q,a)=(p,b,m)\), en el estado \(q\) y al leer
+\(a\), la máquina escribe \(b\) en la celda actual, pasa al estado
+\(p\) y mueve el cabezal en la dirección \(m\). Las tres acciones
+corresponden a un único paso, incluso si \(b=a\) o \(p=q\).
+
+Si \(\delta(q,a)\) queda indefinida, la ejecución se detiene en la
+configuración actual. El contenido de la cinta al detenerse
+constituye el resultado, según el formato de salida del problema.
+\end{definicion}
+
+En una tabla de transiciones se busca la fila del estado y la
+columna del símbolo leído. En un grafo, la misma transición es
+un arco de \(q\) a \(p\) rotulado \(a\mapsto(b,m)\). La ejecución
+sigue la transición de la pareja actual \((q,a)\).
+
+\begin{advertencia}[Unicidad de la transición]
+En el modelo determinista, cada pareja \((q,a)\) tiene a lo sumo
+un resultado. Si se asignaran resultados distintos a la misma
+pareja, la tabla dejaría de definir la función de este modelo.
+La p.~174 anticipa el modelo no determinista, que admite varias
+alternativas como parte del valor de la transición.
+\end{advertencia}
+
+\begin{definicion}[Máquina de cómputo con estado de detención]
+El modelo alternativo se escribe
+\(M=\langle Q,\Sigma,\Gamma,\delta,q_0,q_d\rangle\), con
+\(q_d\notin Q\). Aquí la función es total sobre \(Q\times\Gamma\)
+y tiene tipo
+\[
+  \delta\colon Q\times\Gamma
+    \longrightarrow (Q\cup\{q_d\})\times\Gamma
+    \times\{\derecha,\izquierda\}.
+\]
+Una transición hacia \(q_d\) escribe y mueve el cabezal antes de
+que termine la ejecución. En \(q_d\) ya no hay otro paso. La
+totalidad de \(\delta\) permite que la ejecución continúe
+indefinidamente si nunca alcanza \(q_d\).
+\end{definicion}
+
+\begin{proposicion}[Conversión entre las formas de detenerse]
+Los dos modelos de cómputo pueden preservar el contenido de
+cinta de cada ejecución que se detiene, así como las ejecuciones
+infinitas.
+\end{proposicion}
+
+\begin{proof}
+Para pasar del modelo parcial al de estado de detención, se
+conservan las transiciones definidas y se agrega
+\(\delta'(q,a)=(q_d,a,\derecha)\) en cada pareja antes indefinida.
+Así la parada ocurre un paso después y la cinta queda con el
+mismo contenido.
+
+Para pasar al modelo parcial, se incorpora \(q_d\) al conjunto
+de estados y se deja \(\delta'\) indefinida para
+\((q_d,a)\), con cualquier \(a\in\Gamma\). Las demás reglas se
+copian. La máquina se detiene al alcanzar \(q_d\). En ambos
+sentidos, una trayectoria infinita del modelo original nunca
+activa el mecanismo de parada agregado.
+\end{proof}
+
+\begin{samepage}
+\subsubsection{Descripciones instantáneas, pasos y trazas}
+\begin{definicion}[Descripción instantánea]
+Una configuración registra el estado, el contenido de la cinta
+y la posición del cabezal. La escribimos como \(u\,q\,a v\)
+con \(u,v\in\Gamma^*\), \(a\in\Gamma\) y \(q\) el estado.
+La cinta descrita es \(\cdots B\,uav\,B\cdots\), y el cabezal
+lee \(a\), el símbolo inmediatamente posterior a \(q\).
+La ventana escrita incluye el cabezal y todas las celdas no
+blancas. Después de un número finito de pasos, solo puede
+haber un número finito de celdas no blancas, porque la entrada
+es finita y cada paso escribe en una única celda. Se usan
+nombres de estados disjuntos de \(\Gamma\) para distinguir la
+marca de estado de los símbolos de cinta.
+
+Escribimos \(C_{\mathrm{ini}}(w)=q_0w\) para \(w\ne\lambda\) y
+\(C_{\mathrm{ini}}(\lambda)=q_0B\).
+\end{definicion}
+\end{samepage}
+
+\begin{propiedad}[Actualización de una configuración]
+Si el estado es \(q\), se lee \(a\) y
+\(\delta(q,a)=(p,b,m)\), el paso escribe \(b\) donde estaba \(a\)
+y sitúa a \(p\) delante del símbolo de la celda que pasa a leer.
+
+\begin{center}
+  \begin{tabular}{@{}lll@{}}
+    \toprule
+    Movimiento & Configuración actual & Configuración siguiente \\
+    \midrule
+    \(\derecha\) & \(u\,q\,a c v\) & \(u b\,p\,c v\) \\
+    \(\derecha\) hacia un blanco implícito & \(u\,q\,a\) & \(u b\,p\,B\) \\
+    \(\izquierda\) & \(u c\,q\,a v\) & \(u\,p\,c b v\) \\
+    \(\izquierda\) hacia un blanco implícito & \(q\,a v\) & \(p\,B b v\) \\
+    \bottomrule
+  \end{tabular}
+\end{center}
+Aquí \(c\in\Gamma\) representa el símbolo de la celda vecina
+cuando ya se encuentra escrito en la descripción.
+\end{propiedad}
+
+\begin{definicion}[Paso, cómputo y traza]
+\(C\vdash_M C'\) indica que \(M\) pasa de \(C\) a \(C'\) en
+un paso. \(C\vdash_M^* C'\) indica que llega en una cantidad
+finita de pasos, que puede ser cero. Por eso \(C\vdash_M^* C\).
+Una \emph{traza} escribe las configuraciones observadas en
+orden, con un \(\vdash_M\) por cada paso que se muestra.
+Al concatenar dos trazas finitas con una configuración
+común en el enlace se obtiene otra traza finita.
+\end{definicion}
+
+\begin{ejemplo}[Lectura de los diagramas del apunte]
+La regla \(\delta(q_1,c)=(q_2,a,\derecha)\) aplicada con el
+cabezal sobre la primera letra de \(\texttt{casa}\) da
+\(q_1\,\texttt{casa}\vdash_M a\,q_2\,\texttt{asa}\)
+(pp.~171--172). En las pp.~175--178, las reglas
+\(\delta(q_3,a)=(q_4,b,\derecha)\) y
+\(\delta(q_4,a)=(q_4,a,\izquierda)\) producen
+\[
+  a\,q_3\,\texttt{aabbb}
+  \ \vdash_M\ \texttt{ab}\,q_4\,\texttt{abbb}
+  \ \vdash_M\ a\,q_4\,\texttt{babbb}.
+\]
+El segundo paso conserva el estado y la cinta, con el cabezal
+una celda más a la izquierda.
+\end{ejemplo}
+
+\subsubsection{Construcciones de cómputo del apunte}
+
+\begin{ejemplo}[Bit de paridad par, pp.~181--182 y 190--191]\label{ej:u3-paridad}
+Para \(\Sigma=\{0,1\}\), \(\Gamma=\{0,1,B\}\), el estado \(q_0\)
+corresponde a haber leído una cantidad par de unos y \(q_1\) a
+haber leído una cantidad impar. Al leer un \(0\) se conserva la
+paridad, y al leer un \(1\) se alterna. Al alcanzar el blanco de
+la derecha se escribe el bit que completa la paridad par.
+
+\begin{center}
+  \begin{tabular}{@{}lccc@{}}
+    \toprule
+    \(\delta\) & \(0\) & \(1\) & \(B\) \\
+    \midrule
+    \(q_0\) & \((q_0,0,\derecha)\) & \((q_1,1,\derecha)\)
+            & \((q_d,0,\derecha)\) \\
+    \(q_1\) & \((q_1,0,\derecha)\) & \((q_0,1,\derecha)\)
+            & \((q_d,1,\derecha)\) \\
+    \bottomrule
+  \end{tabular}
+\end{center}
+
+El invariante de paridad vale al inicio, pues se han leído cero
+unos. Cada paso sobre un bit lo conserva actualizando el estado.
+Como se avanza a la derecha sobre una palabra finita, se llega
+al blanco y se anexa \(0\) o \(1\) según corresponda. Para
+\(w=\lambda\), el primer símbolo leído es \(B\) y la salida es
+\(0\). En la versión parcial de la p.~182, \(q_2\) ocupa el
+lugar de \(q_d\) y carece de transiciones salientes.
+\end{ejemplo}
+
+\begin{ejemplo}[Traza de paridad, p.~198]
+Con la máquina del Ejemplo~\ref{ej:u3-paridad} y la entrada
+\(100101\), se obtiene
+\begin{align*}
+  q_0\,100101
+    &\vdash_M 1\,q_1\,00101
+      \vdash_M 10\,q_1\,0101
+      \vdash_M 100\,q_1\,101\\
+    &\vdash_M 1001\,q_0\,01
+      \vdash_M 10010\,q_0\,1
+      \vdash_M 100101\,q_1\,B\\
+    &\vdash_M 1001011\,q_d\,B.
+\end{align*}
+La entrada contiene tres unos. Se agrega \(1\) y quedan cuatro.
+\end{ejemplo}
+
+\begin{ejemplo}[Tres variantes de borrado, pp.~183--184]
+Las tres máquinas emplean \(\delta(q_0,x)=(q_0,B,\derecha)\)
+para \(x\in\{0,1\}\). Al recorrer la entrada de izquierda a
+derecha, borran cada bit. Difieren en el paso que sigue al
+alcanzar el primer blanco de la derecha.
+
+\begin{center}
+  \begin{tabular}{@{}lll@{}}
+    \toprule
+    Variante & Regla al leer \(B\) en \(q_0\) & Resultado de la ejecución \\
+    \midrule
+    a & \((q_1,B,\derecha)\), \(q_1\) sin reglas & Se detiene en \(q_1\) \\
+    b & Indefinida & Se detiene en \(q_0\) \\
+    c & \((q_0,B,\derecha)\) & Sigue avanzando indefinidamente \\
+    \bottomrule
+  \end{tabular}
+\end{center}
+Para la entrada vacía se lee \(B\) desde el inicio. En la
+variante c la cinta acaba en blanco, pero la ejecución continúa.
+\end{ejemplo}
+
+\begin{ejemplo}[Borrado local y recorrido oscilante, p.~179]
+En el modelo parcial, sea \(q_h\) un estado sin transiciones.
+Las palabras de entrada se forman con \(\{a,b\}\).
+\begin{itemize}
+  \item Para borrar el primer símbolo solo si es \(a\), se usa
+    \(\delta(q_0,a)=(q_h,B,\derecha)\). Para borrar cualquier
+    primer símbolo, se usa la misma regla para \(x=a\) y \(x=b\).
+    Un \(B\) inicial deja la cinta sin cambios.
+  \item Para borrar los símbolos en posiciones pares se usan un
+    estado \(q_{\mathrm{impar}}\), que es el inicial, y otro
+    \(q_{\mathrm{par}}\). Sobre \(x\in\{a,b\}\), el primero copia
+    \(x\), el segundo escribe \(B\), y ambos alternan de estado y
+    avanzan a la derecha. En \(B\) se detienen. Las posiciones se
+    cuentan desde \(1\) y quedan blancos en las celdas borradas.
+  \item Para recorrer la palabra indefinidamente se usan los
+    estados \(q_{\mathrm{der}}\) y \(q_{\mathrm{izq}}\).
+    Cada uno conserva el símbolo y continúa en su dirección sobre
+    \(a\) o \(b\). En \(B\) conserva el blanco, cambia de estado y
+    se mueve una celda en la nueva dirección. Sobre entrada vacía
+    alterna entre dos celdas blancas.
+\end{itemize}
+\end{ejemplo}
+
+\begin{samepage}
+\begin{ejemplo}[Escrituras finitas e infinitas, p.~180]
+Para las escrituras sin entrada especificada se parte de una
+cinta en blanco. \(\Gamma\) incluye los símbolos que deben
+escribirse.
+\begin{itemize}
+  \item Para escribir unos indefinidamente hacia la derecha basta
+    \(\delta(q_0,B)=(q_0,1,\derecha)\). Para ceros hacia la
+    izquierda se usa \(\delta(q_0,B)=(q_0,0,\izquierda)\).
+    En cada paso el cabezal pasa a una celda blanca nueva.
+  \item Para escribir \(\texttt{casa}\) se usan cuatro
+    transiciones sobre \(B\), una por letra, desde \(q_0\) hasta
+    \(q_4\), moviendo a la derecha en cada paso. \(q_4\) queda
+    sin reglas. Para escribir \(\texttt{casa-casa}\) hacia la
+    izquierda indefinidamente, se escriben \(a,s,a,c\) y un guion,
+    moviendo a la izquierda en cada paso. Después del guion se
+    vuelve a \(q_0\). Cada bloque se lee como \(\texttt{casa}\)
+    de izquierda a derecha.
+  \item Para extender una cadena con unos a la derecha y ceros a
+    la izquierda se usan \(q_{\mathrm{der}}\), inicial, y
+    \(q_{\mathrm{izq}}\). Sobre \(x\in\Gamma\setminus\{B\}\),
+    cada uno conserva \(x\) y continúa en su dirección. En \(B\),
+    \(q_{\mathrm{der}}\) escribe \(1\), cambia a
+    \(q_{\mathrm{izq}}\) y mueve a la izquierda.
+    \(q_{\mathrm{izq}}\) escribe \(0\), vuelve a
+    \(q_{\mathrm{der}}\) y mueve a la derecha. Si hay una
+    palabra inicial, el primer barrido la conserva y añade un
+    \(1\) al final. Los cambios de sentido siguen extendiendo
+    el bloque contiguo.
+\end{itemize}
+\end{ejemplo}
+\end{samepage}
+
+\begin{ejemplo}[Sucesor en unario, p.~185]
+El natural \(n\) se representa mediante \(n\) símbolos \(1\), de
+modo que cero se representa por \(\lambda\). Con
+\(\Sigma=\{1\}\) y \(\Gamma=\{1,B\}\), \(q_0\) copia \(1\)
+y avanza a la derecha mientras lee unos. Sobre \(B\), escribe
+\(1\), avanza y se detiene. La salida tiene \(n+1\) unos,
+incluido el caso \(n=0\).
+\end{ejemplo}
+
+\begin{ejemplo}[Corrimiento a la derecha con marca, p.~185]
+Sean \(\Sigma=\{0,1\}\) y \(\Gamma=\{0,1,B,\#\}\). El estado
+auxiliar \(p_x\), con \(x\in\{0,1\}\), recuerda el bit que hay
+que trasladar a la celda que se está leyendo. En el modelo
+parcial se usan las reglas
+\begin{align*}
+  \delta(q_0,x)&=(p_x,\#,\derecha), & x&\in\{0,1\},\\
+  \delta(p_x,y)&=(p_y,x,\derecha), & x,y&\in\{0,1\},\\
+  \delta(p_x,B)&=(q_h,x,\derecha), & x&\in\{0,1\},
+\end{align*}
+con \(q_h\) sin reglas. Al escribir el bit pendiente se guarda
+el bit que acaba de leerse. Por tanto, al llegar al blanco, se
+coloca el último bit y se termina con \(\#w\) escrito desde la
+celda inicial. Para \(\lambda\), se deja \(\delta(q_0,B)\)
+indefinida y se conserva la cinta en blanco, pues no hay un
+primer símbolo que desplazar.
+\end{ejemplo}
+
+\subsection{Alfabetos, palabras y lenguajes}
+
+Un alfabeto fija las unidades que puede leer la máquina.
+La longitud cuenta unidades en una palabra. La pertenencia
+a un lenguaje se evalúa dentro del universo de palabras de
+ese alfabeto, que también determina el complemento.
+
+\subsubsection{Palabras, longitud y operaciones}
+
+\begin{definicion}[Palabra, longitud y conjunto de palabras]
+Una \emph{palabra}, también llamada cadena o sentencia sobre
+\(\Sigma\), es una secuencia finita de símbolos del alfabeto.
+\(|w|\) cuenta los símbolos de la palabra \(w\). En particular,
+\(|\lambda|=0\).
+
+Para \(n\in\mathbb N=\{0,1,2,\ldots\}\), \(\Sigma^n\) denota
+el conjunto de palabras de longitud \(n\). Así,
+\(\Sigma^0=\{\lambda\}\) y
+\(\Sigma^*=\bigcup_{n\in\mathbb N}\Sigma^n\).
+\end{definicion}
+
+\begin{samepage}
+\begin{ejemplo}[Unidades del alfabeto]
+Sobre \(\{0,1\}\), \(0011\), \(101\) y \(1\) son palabras, y
+\(|010|=3\). Los ejemplos de la p.~205 cuentan \(00\) y \(01\)
+como palabras porque \(0\) y \(1\) son los símbolos elegidos.
+Análogamente, con las letras como unidades, \(sa\), \(ca\) y
+\(\texttt{casa}\) son cadenas de letras.
+
+Para \(\Sigma=\{a,b\}\) se tiene
+\(\Sigma^*=\{\lambda,a,b,aa,ab,ba,bb,aaa,\ldots\}\).
+\end{ejemplo}
+\end{samepage}
+
+\begin{definicion}[Concatenación y potencia]
+La \emph{concatenación} \(uv\) coloca la palabra \(v\) a
+continuación de \(u\). El apunte también la escribe \(u\cdot v\).
+Para \(i\in\mathbb N\) se define la potencia de una palabra por
+\[
+  w^0=\lambda,\qquad w^{i+1}=w w^i.
+\]
+Así, si \(w=ab\), \(w^3=ababab\).
+\end{definicion}
+
+\begin{propiedad}[Longitud y leyes de la concatenación]
+Para \(u,v,w\in\Sigma^*\),
+\[
+  (uv)w=u(vw),\qquad \lambda w=w\lambda=w,
+  \qquad |uv|=|u|+|v|.
+\]
+En general, intercambiar los factores cambia la palabra. Con
+\(u=a\) y \(v=b\), \(uv=ab\) y \(vu=ba\). Para cualquier
+\(i\in\mathbb N\), \(|w^i|=i|w|\) y \(\lambda^i=\lambda\).
+\end{propiedad}
+
+\begin{proof}
+Ambas agrupaciones de tres palabras escriben los símbolos de
+\(u\), luego los de \(v\) y finalmente los de \(w\), en el
+mismo orden. Concatenar \(\lambda\) agrega cero símbolos, y
+concatenar dos palabras suma sus respectivas longitudes.
+
+Para las potencias, \(w^0=\lambda\) tiene longitud \(0\).
+Si \(|w^i|=i|w|\), entonces
+\(|w^{i+1}|=|w|+|w^i|=(i+1)|w|\). Al tomar \(w=\lambda\) todas
+las potencias tienen longitud cero y son \(\lambda\).
+\end{proof}
+
+\subsubsection{Lenguajes, complemento y clases}
+
+\begin{definicion}[Lenguaje sobre un alfabeto]
+Un \emph{lenguaje} \(L\) sobre \(\Sigma\) es un subconjunto de
+\(\Sigma^*\). Para un alfabeto fijo, la familia de todos sus
+lenguajes es \(\mathcal L=\rho(\Sigma^*)\), donde \(\rho\) es
+el conjunto de partes. El complemento de \(L\) se toma
+respecto de ese alfabeto,
+\[
+  \overline L=\Sigma^*\setminus L.
+\]
+\end{definicion}
+
+\begin{ejemplo}[Lenguajes sobre el alfabeto binario]
+Para \(\Sigma=\{0,1\}\), \(\varnothing\) es el lenguaje sin
+palabras y \(\{\lambda\}\) contiene una palabra, la vacía.
+\(\Sigma^*\) contiene todas. Sus complementos respectivos son
+\(\Sigma^*\), el conjunto de palabras no vacías y
+\(\varnothing\). El lenguaje \(\{1w\mid w\in\Sigma^*\}\)
+contiene todas las palabras que empiezan con \(1\), incluida
+la palabra \(1=1\lambda\).
+\end{ejemplo}
+
+La \emph{sintaxis} estudia cómo se combinan los símbolos para
+formar palabras válidas. La \emph{semántica} asigna significado
+a esas palabras. Desde el punto de vista sintáctico, una
+gramática genera palabras y un autómata reconoce palabras de
+un lenguaje. La máquina de Turing es uno de los modelos de
+autómata que presenta el apunte.
+
+\subsubsection{Gramáticas y tipos de Chomsky}
+
+Las pp.~203--204 relacionan cada clase de lenguajes
+con una forma de generar palabras y un modelo de
+reconocimiento. Las definiciones y construcciones
+desarrollan ese esquema usando la bibliografía de
+la p.~2.
+\href{https://dialnet.unirioja.es/servlet/libro?codigo=401619}{Alfonseca
+Cubero, Alfonseca Moreno y Moriyón Salomón, §§~5.2--5.4,
+6.3, 7.1 y 8.1--8.3}.
+
+\begin{definicion}[Gramática y derivación]
+Una gramática es una tupla \(G=(V,\Sigma,\Pi,S)\),
+donde \(V\) es un conjunto finito de variables o
+\emph{no terminales}, disjunto del alfabeto de
+terminales \(\Sigma\), \(S\in V\) es la variable
+inicial y \(\Pi\) es un conjunto finito de
+producciones. Una producción \(\alpha\to\beta\)
+tiene \(\alpha,\beta\in(V\cup\Sigma)^*\), con
+al menos una variable en \(\alpha\).
+
+La relación de derivación de un paso se escribe
+\(u\alpha v\Rightarrow_G u\beta v\) al aplicar
+\(\alpha\to\beta\). La relación
+\(\Rightarrow_G^*\) permite cero o más pasos.
+El lenguaje generado es
+\[
+  L(G)=\{w\in\Sigma^*\mid S\Rightarrow_G^* w\}.
+\]
+\end{definicion}
+
+\begin{definicion}[Restricciones sobre las producciones]
+\leavevmode
+\begin{itemize}
+  \item En una gramática \emph{regular} o de
+    tipo \(3\), se pueden usar producciones
+    lineales por derecha \(A\to aB\),
+    \(A\to a\) y \(A\to\lambda\), con
+    \(A,B\in V\) y \(a\in\Sigma\).
+    La clase generada se denota \(\mathrm{REG}\).
+  \item En una gramática \emph{libre de contexto}
+    o de tipo \(2\), se exige que el lado
+    izquierdo sea una sola variable. Las
+    producciones son \(A\to\gamma\) con
+    \(\gamma\in(V\cup\Sigma)^*\).
+    La clase se denota \(\mathrm{CFL}\).
+  \item En la forma \emph{no contractiva} de
+    las gramáticas de tipo \(1\), cada
+    producción \(\alpha\to\beta\) cumple
+    \(|\alpha|\le|\beta|\). Se admite
+    \(S\to\lambda\) si \(S\) no aparece
+    en el lado derecho de ninguna producción.
+    La clase se denota \(\mathrm{CSL}\) y
+    se llama \emph{sensible al contexto}.
+\end{itemize}
+\end{definicion}
+
+\begin{nota}[La forma contextual y la palabra vacía]
+La forma contextual de una regla de tipo \(1\)
+es \(uAv\to u\gamma v\), con \(A\in V\),
+\(\gamma\ne\lambda\) y \(u,v\in(V\cup\Sigma)^*\).
+La variable se cambia en presencia de esos
+vecinos, que se conservan. La forma contextual
+y la no contractiva generan la misma clase de
+lenguajes bajo la convención indicada para
+\(\lambda\). La restricción sobre \(S\) permite
+generar la palabra vacía desde el inicio.
+\end{nota}
+
+\subsubsection{Lenguajes regulares y autómatas finitos}
+
+\begin{definicion}[Autómata finito determinista]
+Tiene un conjunto finito \(Q\) de estados, una
+transición \(\delta\colon Q\times\Sigma\to Q\),
+un estado inicial \(q_0\in Q\) y un conjunto
+\(F\subseteq Q\) de estados finales. Lee los
+símbolos de izquierda a derecha. La transición
+extendida se define por
+\[
+  \delta^*(q,\lambda)=q,\qquad
+  \delta^*(q,wa)=\delta(\delta^*(q,w),a)
+  \quad(w\in\Sigma^*,\ a\in\Sigma).
+\]
+Acepta \(w\) si \(\delta^*(q_0,w)\in F\).
+\end{definicion}
+
+\begin{teorema}[Caracterización de los lenguajes regulares]
+Un lenguaje pertenece a \(\mathrm{REG}\) si y
+solo si es reconocido por un autómata finito
+determinista.
+\end{teorema}
+
+\begin{proof}
+Dado un autómata, se usa una variable \(A_q\)
+por estado \(q\), con \(A_{q_0}\) inicial.
+Se agrega \(A_q\to a A_{\delta(q,a)}\) para
+cada transición y \(A_q\to\lambda\) para
+cada \(q\in F\). Tras derivar un prefijo
+\(w\), la variable que queda a la derecha
+es \(A_{\delta^*(q_0,w)}\). Solo se puede
+terminar la derivación si ese estado es final,
+así que se obtiene el mismo lenguaje.
+
+Dada una gramática regular, una producción
+\(A\to a\) se puede sustituir por \(A\to aT\),
+con \(T\) nuevo y \(T\to\lambda\). Tomamos
+como estados del autómata determinista los
+subconjuntos de las variables. El estado
+inicial es \(\{S\}\). Desde un subconjunto
+\(U\), al leer \(a\), se pasa a
+\[
+  \{B\in V\mid
+    \exists A\in U \ (A\to aB\text{ es una producción})\}.
+\]
+El subconjunto después de leer un prefijo reúne
+todas las variables que pueden quedar a su
+derecha en una derivación. Esto vale al inicio
+y se preserva con la transición. Es final si
+alguna de sus variables tiene una producción
+hacia \(\lambda\), exactamente la condición
+para terminar de generar la palabra. El
+subconjunto vacío se incluye entre los estados,
+así que la transición queda definida para toda
+pareja de estado y símbolo.
+\end{proof}
+
+\subsubsection{Lenguajes libres de contexto y autómatas a pila}
+
+\begin{definicion}[Autómata a pila no determinista]
+Además de un control finito, tiene una pila de
+símbolos de un alfabeto finito \(\Gamma_P\).
+La cima es el símbolo de la izquierda. Al
+estar en \(p\), con \(X\) en la cima, puede
+tomar una alternativa \((q,\gamma)\) de
+\(\Delta(p,a,X)\), donde
+\(a\in\Sigma\cup\{\lambda\}\) y
+\(\gamma\in\Gamma_P^*\). Cambia a \(q\) y
+reemplaza \(X\) por \(\gamma\).
+
+Si \(a\in\Sigma\), consume ese símbolo de
+la entrada. Si \(a=\lambda\), deja intacta
+la posición de lectura. La pila empieza
+con un símbolo \(Z_0\). En la convención
+por pila vacía, se acepta si alguna
+ejecución consume la entrada completa y
+vacía la pila.
+\end{definicion}
+
+\begin{teorema}[Caracterización de los lenguajes libres de contexto]
+Un lenguaje pertenece a \(\mathrm{CFL}\) si y
+solo si es reconocido por un autómata a pila
+no determinista.
+\end{teorema}
+
+\begin{proof}
+Para una gramática libre de contexto, se
+inicia la pila con \(S\). Si la cima es
+una variable \(A\), se puede reemplazarla
+por el lado derecho de cualquier
+producción de \(A\) sin leer la entrada.
+Si la cima es un terminal, se retira
+cuando coincide con el próximo símbolo
+leído. La pila representa la parte que
+falta generar o comprobar en una
+derivación por la izquierda.
+
+Toda derivación terminal de una gramática
+libre de contexto se puede recorrer
+por la izquierda, expandiendo en ese
+orden las ramas de su árbol de
+derivación. Así, se termina con
+entrada consumida y pila vacía
+exactamente para las palabras de \(L(G)\).
+
+Para el otro sentido, sea \(p_0\) el
+estado inicial del autómata. Se toma
+una variable \([pXq]\) para cada par
+de estados y símbolo de pila. Esta
+variable genera las cadenas que
+permiten pasar de \(p\) a \(q\)
+retirando \(X\) y todo lo que se
+apile sobre él, sin usar la pila que
+ya estaba por debajo.
+
+Si una transición desde \(p\) lee
+\(a\) y reemplaza \(X\) por
+\(Y_1\cdots Y_k\) en el estado \(r_0\),
+se agregan las reglas
+\[
+  [pXr_k]\to a[r_0Y_1r_1]\cdots[r_{k-1}Y_kr_k]
+\]
+para todas las elecciones de
+\(r_1,\ldots,r_k\). Para \(k=0\)
+se usa \([pXr_0]\to a\), y
+\(a=\lambda\) se interpreta como
+ausencia de terminal.
+La variable inicial puede derivar
+\([p_0 Z_0 q]\) para cualquier \(q\).
+
+Las reglas descomponen una ejecución
+que retira \(X\) en el primer paso y
+los tramos que retiran \(Y_1,\ldots,Y_k\)
+en orden. Una derivación combina
+tramos válidos y, recíprocamente,
+cada ejecución finita que retira \(X\)
+tiene esa descomposición. Por inducción
+sobre el número de pasos se obtiene
+la interpretación de \([pXq]\). La
+variable inicial genera así el lenguaje
+aceptado por pila vacía.
+\end{proof}
+
+\begin{nota}[Aceptación por estado final]
+La convención por estado final también exige
+consumir toda la entrada. Para convertirla
+a aceptación por pila vacía se agrega un
+marcador de fondo protegido de las
+transiciones originales. Desde un estado
+final se puede pasar a un estado que vacía
+la pila sin consumir entrada. Solo acepta
+si en ese momento ya se leyó toda la palabra.
+En el otro sentido, el marcador de fondo
+permite detectar que la pila original se
+vació y pasar a un estado final.
+\end{nota}
+
+\subsubsection{Lenguajes sensibles al contexto y cinta acotada}
+
+\begin{definicion}[Autómata linealmente acotado]
+Es una máquina de Turing no determinista
+cuya zona de cinta utilizable está
+acotada linealmente por la longitud
+de la entrada. En la forma que usamos,
+una palabra de longitud \(n\ge1\)
+ocupa las \(n\) celdas utilizables,
+y se distinguen la primera y la
+última.
+
+El símbolo de una celda
+puede incluir varias componentes
+de un alfabeto finito, de modo que
+la representación admite una
+cantidad fija de pistas por celda.
+Para \(n\ge1\), una cota \(kn+c\)
+se representa con a lo sumo \(k+c\)
+celdas virtuales por celda física,
+con \(k,c\) enteros fijos. El
+control guarda cuál de ellas está
+siendo leída.
+
+La palabra vacía se trata como
+un caso inicial separado. Se
+acepta si alguna ejecución alcanza
+el estado de aceptación.
+\end{definicion}
+
+\begin{teorema}[Caracterización de los lenguajes sensibles al contexto]
+Un lenguaje pertenece a \(\mathrm{CSL}\)
+si y solo si es reconocido por un
+autómata linealmente acotado no determinista.
+\end{teorema}
+
+\begin{proof}
+Sea \(G\) una gramática no contractiva.
+Si \(w\ne\lambda\), toda derivación
+que termina en \(w\) usa formas de
+longitud a lo sumo \(|w|\).
+El autómata conserva \(w\) en una
+pista de la cinta y la forma
+sentencial actual en otra. Empieza
+con \(S\), elige una producción y su
+posición de aplicación, y descarta
+elecciones que no corresponden a
+una regla o que exceden el espacio.
+Acepta al obtener \(w\). Cada rama
+aceptante es una derivación de \(G\),
+y toda derivación que termina en \(w\)
+puede ser seguida por una rama.
+Para \(\lambda\) se comprueba si
+existe \(S\to\lambda\).
+
+Para convertir un autómata en gramática,
+se representa cada celda por una
+variable \(C(a,x)\) si no tiene
+cabezal, o \(H_q(a,x)\) si lo tiene
+y el estado es \(q\). El componente
+\(a\in\Sigma\) conserva el símbolo
+original de entrada y \(x\) representa
+el contenido actual. Cada variable
+incluye una marca de posición
+interior, inicial, final o única,
+omitida aquí en la escritura.
+
+La gramática elige primero las
+letras de la entrada de derecha a
+izquierda. Para una palabra de al
+menos dos letras, emite \(U C(a,a)\)
+desde \(S\), marcando \(C(a,a)\) como
+celda final. La variable \(U\) se
+puede reemplazar por \(U C(b,b)\)
+para anteponer celdas interiores,
+o por \(H_{q_0}(b,b)\) marcado como
+primera celda. Para una palabra
+unitaria se genera directamente
+\(H_{q_0}(a,a)\) con la marca de
+celda única. La simulación empieza
+cuando aparece el cabezal inicial.
+
+Si una transición en \(q\) lee \(x\),
+escribe \(y\), pasa a \(q'\) y mueve
+a la derecha, se utiliza la regla
+\[
+  H_q(a,x)\,C(b,z)\ \to\
+  C(a,y)\,H_{q'}(b,z).
+\]
+Para un movimiento a la izquierda
+se intercambian los papeles de la
+celda actual y la vecina de la
+izquierda. Un movimiento quieto
+actualiza solo \(H_q(a,x)\) a
+\(H_{q'}(a,y)\). Se conservan
+las marcas de posición y se
+incluyen únicamente transiciones
+permitidas por el autómata.
+
+Para la salida se usan dos marcas
+nuevas, \(P(a)\) y \(E(a)\), que
+conservan el símbolo original \(a\)
+y la marca de posición. Al alcanzar
+\(q_A\) se aplica \(H_{q_A}(a,x)\to P(a)\).
+La regla \(C(b,z)P(a)\to P(b)C(a,B)\)
+lleva la marca a la izquierda,
+usando el blanco \(B\) en la celda
+que abandona. En la primera
+posición se permite \(P(a)\to E(a)\).
+Luego \(E(a)C(b,z)\to aE(b)\)
+emite el terminal y avanza hacia
+la derecha. En la última posición
+se aplica \(E(a)\to a\).
+
+La emisión solo se inicia después de
+alcanzar \(q_A\), y recupera la
+entrada original completa. Así se
+genera una palabra exactamente
+cuando el autómata la acepta.
+Las reglas preservan la longitud
+o la incrementan. Para \(\lambda\),
+se añade \(S\to\lambda\) si el
+autómata la acepta.
+\end{proof}
+
+Las construcciones por cinta acotada usan el
+modelo no determinista.
+\href{https://www.cs.mun.ca/courses/cs4741/hopcroft-book.pdf#page=128}{Hopcroft
+y Ullman, \emph{Formal Languages and Their Relation to Automata}, cap.~8}.
+
+\subsubsection{Demostraciones de las inclusiones}
+
+\begin{proposicion}[De gramáticas regulares a gramáticas no contractivas]
+\(\mathrm{REG}\subseteq\mathrm{CFL}\subseteq\mathrm{CSL}\).
+\end{proposicion}
+
+\begin{proof}
+Toda producción regular tiene una sola
+variable a la izquierda y, por tanto,
+es libre de contexto.
+
+Para la segunda inclusión, sea \(G\)
+una gramática libre de contexto.
+Calculamos qué variables son
+\emph{anulables}, es decir, cuáles
+derivan \(\lambda\). Se empieza con
+las que tienen regla hacia \(\lambda\)
+y se agregan las variables que tienen
+una producción formada solo por
+variables ya anulables, hasta que
+el conjunto quede fijo.
+
+Para cada producción \(A\to\gamma\)
+se añaden las reglas con lados
+derechos no vacíos que resultan
+de omitir ocurrencias anulables
+en \(\gamma\), y se eliminan las
+reglas hacia \(\lambda\). Una
+derivación de una palabra no vacía
+en \(G\) se puede transformar
+podando los subárboles que producen
+\(\lambda\). Recíprocamente, cada
+omisión se puede expandir usando
+la derivación vacía correspondiente.
+
+Se usa un nuevo inicio \(S_0\), con
+\(S_0\to S\) y además \(S_0\to\lambda\)
+si \(S\) era anulable. Ahora la única
+regla reductora posible parte del
+nuevo inicio, que no figura en ningún
+lado derecho. La gramática no contractiva
+genera el mismo lenguaje.
+\end{proof}
+
+\begin{proposicion}[La sensibilidad al contexto implica decidibilidad]
+\(\mathrm{CSL}\subseteq\claseR\).
+\end{proposicion}
+
+\begin{proof}
+Dadas una gramática no contractiva
+\(G\) y una palabra \(w\ne\lambda\),
+se exploran todas las formas de
+longitud a lo sumo \(|w|\) alcanzables
+desde \(S\). Se registra cada forma
+ya examinada para evitar ciclos.
+Como el alfabeto de la gramática
+es finito, hay finitas formas que
+respetan la cota. Se acepta al
+encontrar \(w\) y se rechaza al
+agotar la exploración. La
+monotonía de las longitudes
+garantiza que se consideran
+todas las derivaciones que podrían
+terminar en \(w\). La palabra
+vacía se decide por la regla
+especial del inicio.
+\end{proof}
+
+\subsubsection{Separación de las clases}
+
+\begin{ejemplo}[Un lenguaje libre de contexto no regular]
+El lenguaje \(L=\{a^n b^n\mid n\ge0\}\)
+se genera con \(S\to aSb\) y
+\(S\to\lambda\). Cada aplicación de
+la primera regla agrega un \(a\)
+y un \(b\) en los extremos.
+Si un autómata finito reconociera
+\(L\), dos prefijos distintos
+\(a^i,a^j\) con \(i<j\)
+llegarían al mismo estado.
+Al continuar con \(b^i\), ambos
+tendrían la misma respuesta,
+pero \(a^ib^i\in L\) y
+\(a^jb^i\notin L\). Por tanto
+\(L\notin\mathrm{REG}\).
+\end{ejemplo}
+
+\begin{propiedad}[Bombeo de los lenguajes libres de contexto]
+Para cada \(L\in\mathrm{CFL}\) existe
+\(p\ge1\) tal que toda palabra
+\(w\in L\) con \(|w|\ge p\) se
+puede escribir \(w=uvxyz\) con
+\[
+  |vxy|\le p,\qquad |vy|>0,\qquad
+  uv^i xy^i z\in L\quad\text{para todo }i\ge0.
+\]
+\end{propiedad}
+
+\begin{proof}
+Para las palabras no vacías se puede
+poner la gramática en forma normal
+de Chomsky, con reglas \(A\to BC\)
+o \(A\to a\). Se eliminan las
+producciones vacías como en la
+prueba anterior y se reemplazan
+las cadenas de reglas \(A\to B\)
+por las producciones no unitarias
+que alcanzan. Luego se usan
+variables para aislar los terminales
+de los lados derechos largos y se
+parten esos lados en reglas binarias.
+
+Sea \(m\) el número de variables de
+la gramática resultante y elijamos
+\(p=2^{m+1}\). Un árbol que produzca
+al menos \(p\) terminales tiene
+una rama con más de \(m\) variables,
+porque cada bifurcación produce a
+lo sumo dos ramas nuevas. En una
+rama de altura máxima se repite
+una variable entre las últimas
+\(m+1\) variables. El subárbol de
+la aparición superior produce
+\(vxy\) de longitud a lo sumo \(p\).
+Entre las dos apariciones existe
+al menos una bifurcación que
+produce terminales fuera de \(x\),
+por lo que \(vy\ne\lambda\).
+Repetir o suprimir el tramo entre
+las dos apariciones de esa variable
+produce \(uv^ixy^iz\).
+\end{proof}
+
+\begin{ejemplo}[Tres bloques de igual longitud]
+El lenguaje \(K=\{a^n b^n c^n\mid n\ge1\}\)
+lo reconoce un autómata linealmente
+acotado. Primero comprueba que hay
+tres bloques no vacíos en el orden
+indicado. Luego marca en cada
+vuelta una \(a\), una \(b\) y una
+\(c\) aún sin marcar. Acepta si
+los tres bloques se agotan juntos
+y rechaza si queda un bloque
+incompleto. Las marcas caben en
+las celdas de la entrada.
+
+Si \(K\) fuera libre de contexto,
+tomaríamos \(w=a^p b^p c^p\) en
+el lema de bombeo. Un segmento
+\(vxy\) de longitud a lo sumo
+\(p\) no alcanza simultáneamente
+el primer y el tercer bloque,
+porque tendría que atravesar
+las \(p\) letras del bloque
+central. Al tomar \(i=0\), algún
+bloque conserva \(p\) símbolos
+y otro pierde al menos uno,
+ya que \(|vy|>0\). La palabra
+resultante queda fuera de \(K\),
+contradiciendo el lema.
+\end{ejemplo}
+
+\begin{proposicion}[Un lenguaje decidible fuera de \(\mathrm{CSL}\)]
+Sobre \(\{0,1\}\), se fija una
+codificación efectiva de
+gramáticas no contractivas.
+Definimos
+\[
+  D_{\mathrm{cs}}=
+   \{x\mid x\text{ codifica una gramática }G_x
+        \text{ y }x\notin L(G_x)\}.
+\]
+Entonces \(D_{\mathrm{cs}}\) es
+decidible y queda fuera de
+\(\mathrm{CSL}\).
+\end{proposicion}
+
+\begin{proof}
+Una gramática se codifica con listas
+finitas de símbolos numerados y
+producciones. Se puede verificar
+el formato, la condición no
+contractiva y la excepción de
+\(\lambda\) con un número finito
+de comprobaciones.
+Para decidir \(D_{\mathrm{cs}}\),
+se rechazan los códigos inválidos.
+En los válidos se decide si
+\(x\in L(G_x)\) con la exploración
+finita anterior y se invierte
+esa respuesta.
+
+Si una gramática no contractiva
+\(G\) generara \(D_{\mathrm{cs}}\),
+tendría un código válido \(g\).
+Al evaluar \(g\) se obtendría
+\(g\in D_{\mathrm{cs}}\) si y
+solo si \(g\notin L(G)=D_{\mathrm{cs}}\),
+una contradicción. Por tanto
+ninguna gramática de esa clase
+genera \(D_{\mathrm{cs}}\).
+\end{proof}
+
+Consideradas las clases como familias de lenguajes sobre
+alfabetos finitos, las separaciones anteriores,
+junto con \(L_u\) en la Unidad 4, dan
+\[
+  \mathrm{REG}\subsetneq\mathrm{CFL}
+  \subsetneq\mathrm{CSL}\subsetneq\claseR\subsetneq\claseRE .
+\]
+\(\claseR\) reúne los lenguajes decidibles.
+\(\claseRE\) reúne los reconocibles por máquina
+de Turing y corresponde al tipo \(0\), el
+de las gramáticas irrestrictas de la
+jerarquía de Chomsky.
+\href{https://dialnet.unirioja.es/servlet/libro?codigo=401619}{Alfonseca
+Cubero, Alfonseca Moreno y Moriyón Salomón, §~6.1}.
+
+\subsection{Máquinas reconocedoras}
+
+Una reconocedora acepta al alcanzar \(q_A\). Una
+entrada puede quedar fuera del
+lenguaje por rechazo o por una ejecución infinita. El
+gráfico de una función permite expresar un problema de
+cómputo como una pregunta de pertenencia.
+
+\subsubsection{Modelo con aceptación y rechazo}
+
+\begin{definicion}[Máquina de Turing reconocedora]\label{def:u3-reconocedora}
+\(M=\langle Q,\Sigma,\Gamma,\delta,q_0,q_A,q_R\rangle\) tiene
+dos estados de parada distintos, \(q_A\) para aceptar y \(q_R\)
+para rechazar. Ambos están fuera de \(Q\). La transición del
+modelo de referencia es total sobre \(Q\times\Gamma\).
+\[
+  \delta\colon Q\times\Gamma
+    \longrightarrow (Q\cup\{q_A,q_R\})\times\Gamma
+    \times\{\derecha,\izquierda\}.
+\]
+La ejecución se detiene cuando entra en uno de esos dos
+estados. Cada estado de trabajo tiene una transición para
+cualquier símbolo de cinta.
+\end{definicion}
+
+\begin{definicion}[Lenguaje aceptado por una máquina]
+Para una reconocedora \(M\), el lenguaje \(L(M)\) contiene las
+entradas con una traza que termina en \(q_A\). Con la notación
+de descripciones instantáneas,
+\[
+  L(M)=\bigl\{w\in\Sigma^*\mid
+    \exists u,v\in\Gamma^*\ \exists a\in\Gamma\
+    \bigl(C_{\mathrm{ini}}(w)\vdash_M^* u\,q_A\,a v\bigr)\bigr\}.
+\]
+La presencia de \(q_A\) determina la aceptación. La palabra
+es miembro de \(L(M)\) por su entrada \(w\), cualquiera sea el
+contenido final de la cinta.
+\end{definicion}
+
+\begin{propiedad}[Resultados posibles de una ejecución]
+Para cada \(w\in\Sigma^*\) hay tres comportamientos.
+
+\begin{center}
+  \begin{tabular}{@{}ll@{}}
+    \toprule
+    Ejecución de \(M\) & Pertenencia de \(w\) \\
+    \midrule
+    Se detiene en \(q_A\) & \(w\in L(M)\) \\
+    Se detiene en \(q_R\) & \(w\in\overline{L(M)}\) \\
+    Continúa infinitamente & \(w\in\overline{L(M)}\) \\
+    \bottomrule
+  \end{tabular}
+\end{center}
+
+Por tanto, \(L(M)\) y \(\overline{L(M)}=\Sigma^*\setminus L(M)\)
+particionan \(\Sigma^*\). Si todas las entradas terminan, la
+máquina decide la pertenencia a \(L(M)\).
+\end{propiedad}
+
+\subsubsection{Dos reconocedoras binarias}
+
+\begin{ejemplo}[Palabras que terminan en \(1\), pp.~213--214 y 219--221]
+Con \(\Sigma=\{0,1\}\) y \(\Gamma=\{0,1,B\}\), se usa la
+siguiente tabla.
+
+\begin{center}
+  \begin{tabular}{@{}lccc@{}}
+    \toprule
+    \(\delta\) & \(0\) & \(1\) & \(B\) \\
+    \midrule
+    \(q_0\) & \((q_0,0,\derecha)\) & \((q_1,1,\derecha)\)
+            & \((q_R,B,\derecha)\) \\
+    \(q_1\) & \((q_0,0,\derecha)\) & \((q_1,1,\derecha)\)
+            & \((q_A,B,\derecha)\) \\
+    \bottomrule
+  \end{tabular}
+\end{center}
+
+Después de leer un bit, el estado indica cuál fue ese bit.
+Al llegar al primer \(B\), se acepta exactamente si se leyó
+un \(1\) como último símbolo. La máquina siempre termina y
+reconoce \(\{w1\mid w\in\Sigma^*\}\). Para \(\lambda\), se lee
+\(B\) en \(q_0\) y se alcanza \(q_R\).
+
+Para la entrada \(0101\), la traza de la p.~221 es
+\begin{align*}
+  q_0\,0101
+    &\vdash_M 0\,q_0\,101
+      \vdash_M 01\,q_1\,01
+      \vdash_M 010\,q_0\,1\\
+    &\vdash_M 0101\,q_1\,B
+      \vdash_M 0101B\,q_A\,B.
+\end{align*}
+El \(B\) que queda entre \(0101\) y \(q_A\) corresponde a la
+celda que se leyó al tomar la última transición a la derecha.
+\end{ejemplo}
+
+\begin{ejemplo}[Palabras formadas solo por unos, pp.~215--216]
+Con los mismos alfabetos, las reglas de la máquina del apunte son
+\begin{center}
+  \begin{tabular}{@{}lccc@{}}
+    \toprule
+    \(\delta\) & \(0\) & \(1\) & \(B\) \\
+    \midrule
+    \(q_0\) & \((q_1,0,\derecha)\) & \((q_0,1,\derecha)\)
+            & \((q_A,B,\derecha)\) \\
+    \(q_1\) & \((q_1,0,\derecha)\) & \((q_1,1,\derecha)\)
+            & \((q_1,B,\derecha)\) \\
+    \bottomrule
+  \end{tabular}
+\end{center}
+
+La máquina alcanza el blanco en \(q_0\) si la palabra se compone
+solo de unos. Por tanto, \(L(M)=\{1^n\mid n\ge 0\}\), con
+\(\lambda=1^0\) incluida. Si se lee un \(0\), la máquina entra en
+\(q_1\) y avanza indefinidamente, incluso al alcanzar un blanco.
+Así, las entradas fuera del lenguaje tienen una ejecución
+infinita. \(q_R\) es un estado de parada del modelo que en este
+ejemplo resulta inalcanzable.
+\end{ejemplo}
+
+\subsubsection{Reconocimiento del gráfico de una función}
+
+\begin{proposicion}[Relación entre cómputo y reconocimiento, p.~217]
+Para una función total \(f\colon\Sigma^*\to\Delta^*\), con
+\(\Delta\) un alfabeto de salida, tomamos un separador
+\(\#\notin\Sigma\cup\Delta\) y representamos su gráfico por
+\[
+  G_f=\{w\#f(w)\mid w\in\Sigma^*\}.
+\]
+Si \(f\) es computable, \(G_f\) es decidible. Si \(G_f\) es
+reconocible, \(f\) es computable.
+\end{proposicion}
+
+\begin{proof}[Desarrollo de las dos simulaciones de la p.~217]
+Supongamos que \(F\) computa \(f\). Desde la entrada se
+verifica que haya un único \(\#\), con una palabra de
+\(\Sigma^*\) a su izquierda y otra de \(\Delta^*\) a su
+derecha. La prueba de formato admite ambos componentes
+vacíos. Se copia \(w\) en la cinta de simulación y se
+conserva \(y\) en una cinta de trabajo. En los estados
+que simulan a \(F\), se ejecuta su transición sobre la
+primera cinta, con los demás cabezales quietos. Cuando
+\(F\) se detiene se compara la salida con \(y\) símbolo
+a símbolo, comprobando que ambos bloques se agoten juntos.
+Se acepta exactamente en caso de igualdad. El formato se
+verifica en tiempo finito y \(F\) termina para todo \(w\).
+
+Para la otra dirección, sea \(N\) una reconocedora de
+\(G_f\). A partir de \(w\) se hacen rondas \(t=0,1,2,\ldots\).
+En la ronda \(t\) se simula \(N\) durante a lo sumo \(t\)
+pasos sobre \(w\#y\), para cada \(y\in\Delta^*\) con
+\(|y|\le t\). Se usa el orden de longitud y, dentro de
+cada longitud, el lexicográfico. El candidato inicial
+es \(\lambda\). Los siguientes se generan recorriendo
+las palabras como un contador en el alfabeto ordenado
+y, al agotar una longitud, se pasa al primer candidato
+de la longitud siguiente.
+
+Se conservan \(w\), el candidato \(y\), la cinta de
+simulación y un contador unario \(1^t\) en cintas distintas.
+Para cada intento se reinicia la cinta de simulación
+con \(w\#y\) y el cabezal del contador con su primera marca
+o un blanco si \(t=0\). La cinta simulada se puede limpiar
+entre intentos recorriendo su región utilizada, que se
+delimita y amplía a medida que se necesitan celdas.
+
+Si \(N\) está en un estado de trabajo \(q\) y el contador
+lee \(1\), una regla \(\delta_N(q,a)=(p,b,m)\) escribe \(b\)
+y mueve en \(m\) el cabezal simulado, pasa al estado
+correspondiente a \(p\) y avanza una marca del contador.
+Los cabezales que conservan \(w\) e \(y\) permanecen quietos.
+Al llegar a un estado simulado \(q_A\) se devuelve la copia
+de \(y\). Si se llega a \(q_R\) o se agotan las marcas con
+\(N\) aún en un estado de trabajo, se pasa al siguiente
+candidato. Así se detecta también una aceptación que
+ocurre justo en el último paso permitido.
+
+Cada ronda es finita. Para \(y=f(w)\), si la aceptación
+se produce en \(s\) pasos, cualquier ronda con
+\(t\ge\max\{|y|,s\}\) permite detectarla. La unicidad del
+valor de \(f(w)\) impide devolver un candidato incorrecto.
+Esta construcción multicinta puede traducirse a una cinta
+mediante la simulación de la
+subsección~\ref{sec:u3-multicinta}.
+\end{proof}
+
+\begin{nota}[Caso de una función parcial]
+Si \(f\) es parcial, su gráfico contiene solo los pares
+\(w\#f(w)\) para los \(w\) donde el valor está definido.
+Para entradas donde \(f(w)\) carece de valor, el cómputo
+puede continuar indefinidamente. Así, de un cómputo
+parcial se obtiene una reconocedora del gráfico.
+Al recuperar \(f\) a partir de su gráfico, si ningún
+candidato se acepta, las rondas continúan para siempre.
+\end{nota}
+
+\subsubsection{Ejercicios de reconocimiento de una cinta}
+
+\begin{ejemplo}[Reconocedora de \(\{0^n1^n\mid n\ge 1\}\), p.~224]\label{ej:u3-una-cinta}
+\begin{samepage}
+Se usa \(\Sigma=\{0,1\}\) y \(\Gamma=\{0,1,B,X,Y\}\). \(X\)
+marca un \(0\) ya emparejado y \(Y\) un \(1\) ya emparejado.
+El programa de la tabla comienza en \(q_0\), busca un \(1\)
+en \(q_b\), vuelve al extremo izquierdo en \(q_v\), selecciona
+el próximo \(0\) en \(q_s\) y verifica la parte final en \(q_f\).
+
+\begin{center}
+  \begin{tabular}{@{}lll@{}}
+    \toprule
+    Estado & Símbolo leído & Valor de \(\delta\) \\
+    \midrule
+    \(q_0\) & \(0\) & \((q_b,X,\derecha)\) \\
+    \(q_b\) & \(x\in\{0,Y\}\) & \((q_b,x,\derecha)\) \\
+    \(q_b\) & \(1\) & \((q_v,Y,\izquierda)\) \\
+    \(q_v\) & \(x\in\{0,1,X,Y\}\) & \((q_v,x,\izquierda)\) \\
+    \(q_v\) & \(B\) & \((q_s,B,\derecha)\) \\
+    \(q_s\) & \(X\) & \((q_s,X,\derecha)\) \\
+    \(q_s\) & \(0\) & \((q_b,X,\derecha)\) \\
+    \(q_s\) & \(Y\) & \((q_f,Y,\derecha)\) \\
+    \(q_f\) & \(Y\) & \((q_f,Y,\derecha)\) \\
+    \(q_f\) & \(B\) & \((q_A,B,\derecha)\) \\
+    \bottomrule
+  \end{tabular}
+\end{center}
+Las demás parejas \((q,a)\in Q\times\Gamma\) se completan con
+\((q_R,a,\derecha)\).
+\end{samepage}
+
+Para una entrada \(0^n1^n\), tras \(j\) emparejamientos y el
+regreso al extremo izquierdo, el contenido es
+\(X^j0^{n-j}Y^j1^{n-j}\). Cada vuelta marca el primer \(0\)
+pendiente y el primer \(1\) disponible a su derecha. Con
+\(j=n\), la verificación final recorre solo marcas \(Y\) y
+alcanza \(q_A\).
+
+Si una entrada se acepta, empezó por \(0\). Solo se marcan
+ceros del prefijo inicial, porque \(q_s\) pasa a la
+verificación al hallar la primera \(Y\). En \(q_f\) toda
+celda hasta el blanco debe estar marcada con \(Y\). Como
+cada \(X\) se empareja con una \(Y\), la entrada aceptada
+es \(0^n1^n\) con \(n\ge 1\). La máquina decide este lenguaje:
+cada vuelta completa consume un \(0\) y cada barrido recorre
+un segmento finito delimitado por blancos.
+
+Para \(0011\) se obtiene la traza
+\begin{align*}
+  q_0\,0011
+    &\vdash_M X\,q_b\,011
+      \vdash_M X0\,q_b\,11
+      \vdash_M X\,q_v\,0Y1
+      \vdash_M q_v\,X0Y1\\
+    &\vdash_M q_v\,BX0Y1
+      \vdash_M q_s\,X0Y1
+      \vdash_M X\,q_s\,0Y1
+      \vdash_M XX\,q_b\,Y1\\
+    &\vdash_M XXY\,q_b\,1
+      \vdash_M XX\,q_v\,YY
+      \vdash_M X\,q_v\,XYY
+      \vdash_M q_v\,XXYY\\
+    &\vdash_M q_v\,BXXYY
+      \vdash_M q_s\,XXYY
+      \vdash_M X\,q_s\,XYY
+      \vdash_M XX\,q_s\,YY\\
+    &\vdash_M XXY\,q_f\,Y
+      \vdash_M XXYY\,q_f\,B
+      \vdash_M XXYYB\,q_A\,B.
+\end{align*}
+
+Para \(011\) queda un \(1\) sin pareja al verificar,
+\begin{align*}
+  q_0\,011
+    &\vdash_M X\,q_b\,11
+      \vdash_M q_v\,XY1
+      \vdash_M q_v\,BXY1
+      \vdash_M q_s\,XY1\\
+    &\vdash_M X\,q_s\,Y1
+      \vdash_M XY\,q_f\,1
+      \vdash_M XY1\,q_R\,B.
+\end{align*}
+\end{ejemplo}
+
+\begin{samepage}
+\begin{ejemplo}[Búsqueda del patrón \(abab\), p.~224]
+Sean \(\Sigma=\{a,b,c\}\) y \(\Gamma=\Sigma\cup\{B\}\).
+Mientras el patrón no aparece, \(q_i\) registra la longitud
+\(i\in\{0,1,2,3\}\) del mayor sufijo leído que coincide con un
+prefijo de \(abab\). Cada celda de la tabla indica el nuevo
+estado \(p\) de la regla
+\(\delta(q,x)=(p,x,\derecha)\).
+
+\begin{center}
+  \begin{tabular}{@{}lcccc@{}}
+    \toprule
+    Estado & \(a\) & \(b\) & \(c\) & \(B\) \\
+    \midrule
+    \(q_0\) & \(q_1\) & \(q_0\) & \(q_0\) & \(q_\infty\) \\
+    \(q_1\) & \(q_1\) & \(q_2\) & \(q_0\) & \(q_\infty\) \\
+    \(q_2\) & \(q_3\) & \(q_0\) & \(q_0\) & \(q_\infty\) \\
+    \(q_3\) & \(q_1\) & \(q_A\) & \(q_0\) & \(q_\infty\) \\
+    \(q_\infty\) & \(q_\infty\) & \(q_\infty\) & \(q_\infty\) & \(q_\infty\) \\
+    \bottomrule
+  \end{tabular}
+\end{center}
+
+El estado \(q_3\) representa el sufijo \(aba\), de modo que el
+siguiente \(b\) completa el patrón. Si en cambio se lee \(a\),
+el mayor sufijo que sigue siendo prefijo del patrón es \(a\),
+lo que justifica volver a \(q_1\) y conservar una posible
+aparición superpuesta. Si se alcanza \(B\) antes de aceptar,
+\(q_\infty\) avanza para siempre. Así la máquina se detiene
+exactamente cuando encuentra el patrón.
+\end{ejemplo}
+\end{samepage}
+
+\subsection{Equivalencia de modelos}
+
+Una simulación permite comparar variantes de la máquina de
+Turing con una misma noción de lenguaje aceptado. Para
+conservar esa noción se controlan la configuración inicial,
+la reproducción de los pasos y la llegada al resultado de
+parada correspondiente.
+
+\subsubsection{Equivalencia por lenguaje y posición inicial}
+
+\begin{definicion}[Equivalencia de máquinas y de modelos]
+Dos máquinas reconocedoras \(M_1,M_2\) sobre el mismo alfabeto
+de entrada son \emph{equivalentes} si \(L(M_1)=L(M_2)\).
+Dos modelos son equivalentes si para cada máquina de un modelo
+hay una máquina equivalente en el otro, en ambos sentidos.
+\end{definicion}
+
+\begin{samepage}
+\begin{teorema}[Inicio en el primer o en el último símbolo, pp.~226--234]
+El modelo \(q_A,q_R\) que empieza sobre el primer símbolo de la
+entrada y el que empieza sobre el último son equivalentes.
+Para \(w=\lambda\), ambos empiezan sobre un blanco.
+\end{teorema}
+
+\begin{proof}
+Sea \(M\) la máquina que se quiere simular, con estado inicial
+\(q_0\). La máquina nueva \(M'\) agrega un estado de
+preparación \(p\), que será el inicial, y conserva las
+transiciones de \(M\) en sus estados originales.
+
+Si \(M\) empieza en el primer símbolo y \(M'\) en el último,
+\(p\) recorre la entrada a la izquierda. Al llegar al blanco
+anterior a la palabra, se mueve a la derecha y entra en \(q_0\).
+Para \(x\in\Sigma\),
+\[
+  \delta'(p,x)=(p,x,\izquierda),\qquad
+  \delta'(p,B)=(q_0,B,\derecha).
+\]
+Si \(M\) empieza en el último símbolo y \(M'\) en el primero,
+\(p\) avanza hacia la derecha. Al alcanzar el blanco posterior
+a la palabra, vuelve una celda a la izquierda y entra en \(q_0\).
+Para \(x\in\Sigma\),
+\[
+  \delta'(p,x)=(p,x,\derecha),\qquad
+  \delta'(p,B)=(q_0,B,\izquierda).
+\]
+
+En ambos sentidos se exige una transición para cada
+\(x\in\Gamma\setminus(\Sigma\cup\{B\})\) en \(p\). Por ejemplo,
+se puede tomar \(\delta'(p,x)=(q_R,x,\derecha)\). Durante
+la preparación de una entrada válida solo se leen símbolos
+de \(\Sigma\) o el blanco, y el barrido conserva la cinta.
+
+Para una palabra no vacía, cada barrido termina en el extremo
+correspondiente y deja al cabezal sobre el símbolo requerido
+al pasar a \(q_0\). Para \(\lambda\), el barrido lee \(B\) en
+el primer paso y entra en \(q_0\) sobre otra celda blanca.
+Cualquier posición en una cinta completamente blanca
+representa la misma descripción \(q_0B\). Trasladar el
+origen de la cinta conserva los pasos, pues las reglas
+dependen del estado y del símbolo leído.
+
+Desde esa configuración, \(M'\) reproduce los pasos de \(M\).
+Si \(M\) acepta, \(M'\) acepta, por lo que \(L(M)\subseteq L(M')\).
+Si \(M\) rechaza o ejecuta infinitamente, \(M'\) reproduce ese
+comportamiento. Por contrarrecíproca,
+\(L(M')\subseteq L(M)\). Esto vale para las dos direcciones
+de la construcción.
+\end{proof}
+\end{samepage}
+
+\subsubsection{Modelos con y sin pausa del cabezal}
+
+\begin{definicion}[Modelos D-I y D-I-S]
+El modelo D-I es el de la Definición~\ref{def:u3-reconocedora},
+que permite mover el cabezal a derecha o izquierda. D-I-S
+añade la opción \(\quieto\), que significa permanecer
+sobre la celda actual. Se usa \(\quieto\) para el movimiento y
+\(\Sigma\) para el alfabeto de entrada. La transición total
+de D-I-S es
+\[
+  \delta\colon Q\times\Gamma
+    \longrightarrow (Q\cup\{q_A,q_R\})\times\Gamma
+    \times\{\derecha,\izquierda,\quieto\}.
+\]
+Si \(\delta(q,a)=(r,b,\quieto)\), entonces
+\(u\,q\,a v\vdash_M u\,r\,b v\).
+\end{definicion}
+
+\begin{ejemplo}[Posicionarse sobre el primer \(1\), p.~236]
+Para \(\Sigma=\{0,1\}\), desde \(q_0\) el prefijo de ceros se recorre con
+\(\delta(q_0,0)=(q_0,0,\derecha)\). Al leer el primer \(1\),
+\(\delta(q_0,1)=(q_1,1,\quieto)\) entra a la subrutina que
+comienza en \(q_1\) con el cabezal todavía sobre ese \(1\).
+Para una palabra sin unos, incluida \(\lambda\), se puede
+completar \(\delta(q_0,B)=(q_R,B,\quieto)\). La misma regla de
+rechazo se puede usar para los demás símbolos de \(\Gamma\setminus\Sigma\).
+\end{ejemplo}
+
+\begin{teorema}[Equivalencia de D-I y D-I-S, pp.~237--239]
+Los modelos D-I y D-I-S reconocen la misma familia de lenguajes.
+\end{teorema}
+
+\begin{proof}
+Toda máquina D-I es un caso de D-I-S que solo usa
+\(\derecha,\izquierda\). Para simular una máquina D-I-S en
+D-I se copian sus reglas de movimiento a izquierda y derecha.
+
+Para una regla \(\delta(q,a)=(r,b,\quieto)\) se usa un estado
+auxiliar \(p_r\) ajeno a la máquina original. Se reemplaza la
+regla por
+\[
+  \delta'(q,a)=(p_r,b,\derecha),\qquad
+  \delta'(p_r,x)=(r,x,\izquierda)
+  \quad(x\in\Gamma).
+\]
+El primer paso escribe \(b\) y mueve el cabezal a la celda
+vecina. El segundo deja intacto el símbolo vecino, incluso
+si es \(B\), y vuelve a la celda donde se escribió \(b\).
+La configuración resultante coincide con la de la regla
+original. Si \(r\) es un estado de parada, solo se lo alcanza
+después de volver.
+
+Hay una cantidad finita de estados auxiliares, uno por
+destino de una pausa. Una transición original se simula
+con uno o dos pasos y las reglas auxiliares están definidas
+para todos los símbolos de cinta. Por tanto, se preservan la
+aceptación, el rechazo y las ejecuciones infinitas.
+\end{proof}
+
+\begin{proposicion}[Separar la escritura y el desplazamiento, p.~239]
+Cada máquina D-I-S admite una simulación D-I-S en la que
+un paso que desplaza el cabezal conserva el símbolo leído,
+y un paso que cambia el símbolo deja fijo el cabezal.
+\end{proposicion}
+
+\begin{proof}
+Una regla \(\delta(q,a)=(r,b,m)\) que ya cumple la restricción
+se copia. Si \(a\ne b\) y \(m\in\{\derecha,\izquierda\}\), se
+agrega un estado auxiliar \(p_{r,m}\) y se definen
+\[
+  \delta'(q,a)=(p_{r,m},b,\quieto),\qquad
+  \delta'(p_{r,m},x)=(r,x,m)
+  \quad(x\in\Gamma).
+\]
+El primer paso escribe sin desplazar y el segundo se
+desplaza conservando el símbolo. Juntos dejan la misma
+cinta, el mismo estado y la misma posición del cabezal que
+el paso original. La simulación preserva el lenguaje.
+\end{proof}
+
+\subsubsection{Máquinas de varias cintas}\label{sec:u3-multicinta}
+
+\begin{definicion}[Máquina con \(k\) cintas]
+Para \(k\ge 1\), la máquina tiene \(k\) cintas y \(k\) cabezales,
+con un único control de estados. La entrada ocupa la primera
+cinta, y las otras empiezan completamente en blanco. Cada
+cabezal se mueve en forma independiente dentro del mismo paso.
+
+Con \(Q,\Sigma,\Gamma,q_0,q_A,q_R\) como en el modelo de una
+cinta, el tipo de la transición total es
+\[
+  \delta\colon Q\times\Gamma^k
+    \longrightarrow (Q\cup\{q_A,q_R\})\times
+    \bigl(\Gamma\times\{\derecha,\izquierda,\quieto\}\bigr)^k.
+\]
+El argumento \((x_1,\ldots,x_k)\in\Gamma^k\) contiene los
+símbolos leídos, en orden de cinta. Cada par \((y_i,m_i)\)
+de la salida indica qué se escribe y cómo se mueve el
+cabezal \(i\). El estado siguiente es común a todas las cintas.
+\end{definicion}
+
+\begin{ejemplo}[Un paso en dos cintas, p.~243]
+La regla
+\(\delta(q_i,(a_1,a_2))=(q_j,(a_3,\derecha),(a_4,\izquierda))\)
+lee \(a_1\) en la primera cinta y \(a_2\) en la segunda.
+Escribe \(a_3\) y \(a_4\), respectivamente. El cabezal de la
+primera va a la derecha, el de la segunda a la izquierda y
+el control queda en \(q_j\).
+\end{ejemplo}
+
+\begin{proposicion}[Simulación de una cinta en varias]
+Una máquina de una cinta D-I-S se simula en una máquina de
+\(k\) cintas aplicando su transición a la primera. Si la
+regla original es \(\delta(q,a_1)=(r,b,m)\), la regla con
+varias cintas es
+\[
+  \delta_k\bigl(q,(a_1,\ldots,a_k)\bigr)
+  =\bigl(r,(b,m),(a_2,\quieto),\ldots,(a_k,\quieto)\bigr).
+\]
+Las cintas auxiliares conservan sus símbolos y posiciones.
+La primera reproduce los pasos y los resultados de la máquina
+de una cinta. Para \(k=1\) se obtiene el modelo D-I-S.
+\end{proposicion}
+
+\begin{teorema}[Equivalencia multicinta, p.~244]
+Para cada máquina de \(k\) cintas existe una máquina de una
+cinta con el mismo lenguaje. La simulación conserva los tres
+resultados posibles sobre cada entrada.
+\end{teorema}
+
+\begin{proof}[Construcción de la simulación]
+Numeramos las celdas de cada cinta por enteros, con posición
+inicial del cabezal \(0\). Una sola cinta representa una
+ventana finita de esas posiciones entre delimitadores.
+Cada celda interior contiene una \(k\)-tupla de símbolos
+de \(\Gamma\) y dos vectores de \(k\) bits. El primer
+vector marca la posición actual de cada cabezal virtual y
+el segundo permite señalar su próxima posición.
+Como \(k\) es fijo, todas las tuplas con esas marcas caben
+en un alfabeto finito.
+
+Se inicia la ventana con la entrada en la primera
+componente de sus celdas y blancos en las demás. En la
+celda de posición \(0\) se marcan los \(k\) cabezales. Para
+\(\lambda\) se empieza con una celda interior en blanco en
+todas las componentes. Fuera de la ventana se interpreta
+que todas las cintas virtuales contienen \(B\).
+
+El control de la simuladora guarda el estado virtual. Para
+simular un paso se procede como sigue.
+
+\begin{enumerate}
+  \item Ampliar la ventana en una celda en cada extremo,
+    reemplazando el delimitador por una tupla sin marcas
+    y con todas sus componentes en blanco, y escribiendo
+    el delimitador una celda más afuera.
+    Así están representadas todas las posiciones a las
+    que podrían moverse los cabezales.
+  \item Recorrer la ventana y guardar en el control los
+    \(k\) símbolos bajo las marcas actuales. Consultar
+    \(\delta\) con esos símbolos y el estado virtual.
+  \item Por cada \(i=1,\ldots,k\), localizar la marca
+    actual del cabezal \(i\), escribir en su componente
+    el símbolo indicado por \(\delta\) y poner una marca
+    nueva para \(i\) en la celda de destino. El primer
+    vector se conserva mientras se completan estas
+    escrituras y movimientos.
+  \item Reemplazar en toda la ventana las marcas
+    actuales por las nuevas, limpiar el segundo vector
+    y actualizar el estado virtual.
+\end{enumerate}
+
+Al recuperar todas las lecturas antes de la escritura se
+reproduce la consulta simultánea de la máquina multicinta.
+Las marcas separadas permiten que dos cabezales se crucen
+o coincidan sin alterar la posición actual usada para
+localizar cada uno. El invariante es una marca por cabezal y
+una representación exacta de cada cinta dentro de la
+ventana, con blancos virtuales en el exterior. La
+inicialización y cada paso preservan ese invariante.
+
+Cada pasada recorre una región finita, y el estado virtual,
+el índice de la cinta examinada y los símbolos leídos
+requieren memoria finita. Una ejecución simulada que
+alcanza \(q_A\) o \(q_R\) produce la misma parada después
+de completar el paso. Una ejecución infinita produce
+infinitos pasos de simulación. La máquina construida usa
+el modelo D-I-S de una cinta, que ya se puede convertir a
+D-I. La simulación inversa aplica cada regla a la primera
+cinta y deja las demás disponibles.
+\end{proof}
+
+\begin{ejemplo}[Dos cabezales que intercambian posiciones]
+La marca \(\ast\) señala la posición del cabezal en cada fila.
+Consideremos la regla
+\(\delta(q,(a,b))=(p,(x,\derecha),(y,\izquierda))\)
+con los cabezales inicialmente en las posiciones \(0\) y
+\(1\), respectivamente.
+\begin{center}
+  \begin{tabular}{@{}llccc@{}}
+    \toprule
+    Momento & Cinta & \(-1\) & \(0\) & \(1\) \\
+    \midrule
+    Antes   & 1 & \(B\) & \(a^{\ast}\) & \(B\) \\
+    Antes   & 2 & \(B\) & \(B\) & \(b^{\ast}\) \\
+    Después & 1 & \(B\) & \(x\) & \(B^{\ast}\) \\
+    Después & 2 & \(B\) & \(B^{\ast}\) & \(y\) \\
+    \bottomrule
+  \end{tabular}
+\end{center}
+En la posición \(1\), la nueva marca de la primera cinta
+se puede escribir mientras aún se conserva la marca actual
+de la segunda. La escritura de \(y\) usa esa marca actual.
+\end{ejemplo}
+
+\begin{samepage}
+\subsubsection{Reconocimiento con dos cintas}
+
+\begin{ejemplo}[Una máquina para \(\{0^n1^n\mid n\ge 1\}\), p.~245]
+Para \(\Sigma=\{0,1\}\), \(\Gamma=\{0,1,B\}\) y \(Q=\{q_0,q_1\}\),
+la máquina de la p.~245 usa las transiciones
+\begin{align*}
+  \delta(q_0,(0,B))&=(q_0,(0,\derecha),(0,\derecha)),\\
+  \delta(q_0,(1,B))&=(q_1,(1,\quieto),(B,\izquierda)),\\
+  \delta(q_1,(1,0))&=(q_1,(1,\derecha),(0,\izquierda)),\\
+  \delta(q_1,(B,B))&=(q_A,(B,\quieto),(B,\quieto)).
+\end{align*}
+Para toda pareja de lectura \((x,y)\) sin regla en un estado
+de \(Q\), se usa la transición \((q_R,(x,\quieto),(y,\quieto))\).
+
+En \(q_0\) se copia en la segunda cinta el prefijo de ceros.
+Al llegar al primer \(1\), el cabezal de la primera cinta permanece
+sobre ese \(1\) y el de la segunda retrocede hasta el último cero
+copiado, si lo hay. En \(q_1\), cada \(1\) de la primera cinta se
+empareja con un \(0\) de la segunda. Los cabezales recorren sus
+bloques en direcciones opuestas.
+
+Se acepta si se agotan juntos los dos bloques, al leer
+\((B,B)\) en \(q_1\). Un \(1\) sin cero disponible
+produce \((1,B)\), y un cero sobrante produce \((B,0)\).
+Ambos casos van a \(q_R\), así como un \(0\) leído en la
+primera cinta durante la segunda fase. Si la entrada comienza
+con \(1\), en \(q_1\) se lee \((1,B)\). Si falta el primer
+\(1\), la máquina lee \((B,B)\) en \(q_0\), incluido el caso
+\(\lambda\). Así se exige \(n\ge1\) y se reconoce exactamente
+el mismo lenguaje que en el Ejemplo~\ref{ej:u3-una-cinta}.
+\end{ejemplo}
+\end{samepage}
+
+\finunidad

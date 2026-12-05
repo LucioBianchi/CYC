@@ -1,0 +1,1236 @@
+\ifdefined\resumenintegrado\else
+\documentclass[11pt,a4paper]{article}
+\input{preambulo.tex}
+
+\hypersetup{
+  pdftitle={Computabilidad y Complejidad. Unidad 7},
+  pdfsubject={Complejidad temporal},
+  pdflang={es},
+  bookmarksdepth=3
+}
+\setcounter{tocdepth}{2}
+\setcounter{section}{6}
+
+\begin{document}
+
+{\LARGE\bfseries Computabilidad y Complejidad\par}
+{\large Resumen teórico de la Unidad 7\par}
+\medskip
+
+\textit{Material de referencia. Teoría Merged.pdf, pp.~346--380.}
+
+\begingroup
+\setlength{\parskip}{0pt}
+\tableofcontents
+\endgroup
+\fi
+
+\section{Complejidad temporal}
+
+La unidad mide el tiempo de cómputo de las máquinas de
+Turing en función de la longitud de entrada. El modelo
+no determinista puede aceptar por alguna de sus ramas,
+y su tiempo acota todas las ramas. Esa diferencia permite
+formular las clases \(\mathrm P\) y \(\mathrm{NP}\).
+Las reducciones polinomiales transfieren resultados entre
+lenguajes y permiten demostrar completitud.
+
+\subsection{No determinismo y tiempo de cómputo}
+
+\subsubsection{Máquinas de Turing no determinísticas}
+
+\begin{definicion}[Máquina de Turing no determinística, p.~347]
+Una máquina de Turing no determinística (MTN) tiene
+un conjunto finito \(Q\) de estados de trabajo, un
+estado inicial \(q_0\in Q\) y dos estados de parada
+distintos \(q_A,q_R\notin Q\). Su alfabeto de entrada
+\(\Sigma\) es finito y no vacío. Su alfabeto de cinta
+\(\Gamma\) contiene a \(\Sigma\) y al blanco
+\(B\in\Gamma\setminus\Sigma\).
+
+Con \(k\ge1\) cintas, la función de transición es
+\[
+  \Delta\colon Q\times\Gamma^k
+    \longrightarrow
+    \rho\bigl((Q\cup\{q_A,q_R\})\times
+             (\Gamma\times\{\derecha,\izquierda,\quieto\})^k\bigr),
+\]
+donde \(\rho\) denota el conjunto de partes.
+Cada alternativa fija un estado siguiente y, para
+cada cinta, un símbolo por escribir y un movimiento.
+\(\derecha,\izquierda,\quieto\) indican derecha,
+izquierda y permanencia en la celda actual.
+Para \(k=1\) se obtiene la transición de la p.~347.
+\end{definicion}
+
+La entrada \(w\in\Sigma^*\) ocupa la primera cinta
+y los demás símbolos iniciales son blancos. Se
+empieza en \(q_0\), con los cabezales en sus
+posiciones iniciales. Para \(w=\lambda\), la palabra
+vacía, todas las cintas están en blanco.
+Una máquina de Turing determinística (MTD) se
+representa poniendo una sola alternativa en cada
+par de estado de trabajo y lectura.
+
+\begin{nota}[Parejas sin alternativas]
+El conjunto \(\Delta(q,\vec a)\) puede ser vacío.
+Una rama en esa configuración se detiene sin
+aceptar. Se puede normalizar el modelo agregando
+en cada caso vacío una única transición que
+conserve los símbolos y vaya a \(q_R\).
+Se preserva el lenguaje, y las ramas que se
+detenían allí suman un paso.
+\end{nota}
+
+\begin{samepage}
+\begin{definicion}[Árbol de cómputo y lenguaje aceptado, pp.~347--353]
+La raíz del árbol es la configuración inicial
+para \(w\). Cada alternativa de transición da
+una arista hacia una nueva configuración. La
+profundidad de un nodo es la cantidad de pasos
+desde la raíz. Dos caminos pueden llegar a la
+misma configuración mediante elecciones distintas.
+
+Una rama completa termina en una hoja o se extiende
+indefinidamente. El lenguaje de \(N\) se define por
+\[
+  L(N)=\{w\in\Sigma^*\mid
+     \text{alguna rama finita sobre \(w\) alcanza }q_A\}.
+\]
+Si hay una rama que acepta, la palabra pertenece
+a \(L(N)\) aunque otras ramas rechacen o sean
+infinitas. Si no hay una rama que alcance
+\(q_A\), \(w\in\overline{L(N)}=\Sigma^*\setminus L(N)\).
+\end{definicion}
+\end{samepage}
+
+\begin{nota}[No pertenencia y agotamiento del árbol]
+En la p.~353 se rotula como rechazo la ausencia
+de una rama aceptante, incluso si el árbol
+contiene ramas infinitas. Cuando todas las
+ramas terminan en \(q_R\) o por falta de
+alternativas, un recorrido exhaustivo puede
+establecer el rechazo después de explorar
+el árbol finito.
+\end{nota}
+
+\subsubsection{Trazas y construcción de reconocedoras}
+
+\begin{ejemplo}[Palabras que comienzan con \(00\) o \(01\), pp.~348--351]
+Sea \(\Sigma=\{0,1,2,3\}\) y
+\(\Gamma=\Sigma\cup\{B\}\).
+En \(q_0\), ante el primer \(0\), se ofrecen dos
+alternativas. El estado \(q_1\) comprueba que el
+segundo símbolo sea \(0\), y el estado \(q_2\)
+comprueba que sea \(1\).
+\begin{align*}
+  \Delta(q_0,0)
+    &=\{(q_1,0,\derecha),(q_2,0,\derecha)\},\\
+  \Delta(q_1,0)&=\{(q_A,0,\quieto)\},&
+  \Delta(q_2,1)&=\{(q_A,1,\quieto)\}.
+\end{align*}
+Para las demás parejas \((q,x)\) de trabajo se
+usa \(\{(q_R,x,\quieto)\}\).
+
+Si la palabra es \(\lambda\) o empieza con
+otro símbolo, se llega directamente a \(q_R\).
+Con la palabra \(0\), ambos estados de prueba
+leen \(B\) y rechazan. Con \(021\), ambos leen
+\(2\) y rechazan. Con \(0032\), \(q_1\) lee
+\(0\) y acepta y \(q_2\) rechaza.
+La p.~351 usa \(0054\) para esta última
+traza. Aquí se usa \(0032\) para respetar
+el alfabeto del ejemplo.
+\end{ejemplo}
+
+\begin{samepage}
+\begin{center}
+  \begin{tikzpicture}[>=stealth,font=\small]
+    \node at (0,0) (origen) {\(q_0\,0032\)};
+    \node at (3.1,.68) (prueba1) {\(0\,q_1\,032\)};
+    \node at (3.1,-.68) (prueba2) {\(0\,q_2\,032\)};
+    \node at (6.5,.68) (acepta) {\(0\,q_A\,032\)};
+    \node at (6.5,-.68) (rechaza) {\(0\,q_R\,032\)};
+    \draw[->] (origen) -- (prueba1);
+    \draw[->] (origen) -- (prueba2);
+    \draw[->] (prueba1) -- (acepta);
+    \draw[->] (prueba2) -- (rechaza);
+  \end{tikzpicture}
+
+  \small La rama superior basta para aceptar \(0032\).
+\end{center}
+\end{samepage}
+
+\begin{ejemplo}[Una rama infinita junto a una aceptación, p.~352]
+En el segundo ejemplo del apunte, \(q_0\) puede ir
+a \(q_R\) con cualquier lectura y puede ir también
+a \(q_1\) si lee \(0\). Ambas alternativas conservan
+el símbolo y mueven a la derecha. En \(q_1\),
+la máquina puede avanzar a la derecha sobre
+cualquier símbolo y, si lee \(0\), puede además
+llegar a \(q_A\) quedándose en la celda.
+El lenguaje es el de las palabras que empiezan con
+\(0\) y tienen otro \(0\) en una posición posterior.
+
+Sobre \(0010\), al leer el segundo símbolo se puede
+pasar de \(0\,q_1\,010\) a \(0\,q_A\,010\).
+También hay una rama que termina de inmediato
+en \(0\,q_R\,010\) y una que avanza por la palabra
+y continúa hacia la derecha sobre blancos.
+La existencia de la primera rama determina la
+pertenencia de \(0010\).
+\end{ejemplo}
+
+\begin{ejemplo}[Cantidad de unos divisible por \(2\) o por \(3\), p.~354]
+Sea \(\Sigma=\{0,1\}\) y \(s_{j,i}\) el estado
+que registra el residuo \(i\) módulo \(j\),
+con \(j\in\{2,3\}\) y \(0\le i<j\).
+Desde \(q_0\), con cualquier lectura \(x\),
+la máquina elige \(s_{2,0}\) o \(s_{3,0}\),
+conserva \(x\) y permanece en su celda.
+\begin{align*}
+  \Delta(s_{j,i},0) &= \{(s_{j,i},0,\derecha)\},\\
+  \Delta(s_{j,i},1) &= \{(s_{j,(i+1)\bmod j},1,\derecha)\},\\
+  \Delta(s_{j,i},B) &=
+    \begin{cases}
+      \{(q_A,B,\quieto)\}, & i=0,\\
+      \{(q_R,B,\quieto)\}, & i\ne0.
+    \end{cases}
+\end{align*}
+Después de leer cualquier prefijo, el estado
+registra su cantidad de unos módulo \(j\).
+Esto vale al inicio y se conserva al mantener
+el residuo con \(0\) o incrementarlo con \(1\).
+Al llegar a \(B\), la rama \(j\) acepta
+exactamente cuando \(j\) divide la cuenta total.
+
+Las dos ramas de \(\lambda\) aceptan, porque
+cero es múltiplo de \(2\) y de \(3\). Con \(11\),
+la rama de módulo \(2\) acepta y la de módulo \(3\)
+rechaza. Cada rama realiza \(n+2\) pasos sobre una
+entrada de longitud \(n\).
+\end{ejemplo}
+
+\subsubsection{Simulación determinista en anchura}
+
+\begin{teorema}[Equivalencia por lenguaje, pp.~355--358]\label{teo:u7-bfs}
+Por cada MTN \(N\) existe una MTD \(D\) tal que
+\(L(D)=L(N)\).
+\end{teorema}
+
+\begin{proof}
+Se fija un orden de las alternativas en cada
+entrada de la tabla de \(N\). Sea \(r\ge1\) un
+límite para su cantidad máxima. Un camino de
+longitud \(j\) se describe con \(j\) índices
+del conjunto \(\{1,\ldots,r\}\). Para seguir un
+índice \(i\), la simuladora intenta la alternativa
+\(i\) de la configuración actual. Si hay menos
+de \(i\) alternativas, descarta esa secuencia.
+
+La simuladora prueba las secuencias por longitud
+creciente y, dentro de una longitud, en orden
+lexicográfico. La secuencia vacía representa
+la raíz. Para \(r=3\), después de la secuencia
+vacía se visitan \(1,2,3,11,12,13,\ldots\).
+Cada prueba reinicia la configuración simulada
+y ejecuta a lo sumo la cantidad de pasos
+escrita en la secuencia. Si encuentra \(q_A\),
+acepta. Si encuentra \(q_R\) o no puede seguir
+la secuencia, pasa a la siguiente prueba.
+
+Para una \(N\) de una cinta, la construcción
+de la p.~357 conserva la entrada en la primera
+cinta, escribe la secuencia en la segunda
+y usa la tercera para simular. Si \(N\) tiene
+varias cintas se agregan las cintas de
+simulación correspondientes. La construcción
+multicinta se puede convertir a una sola cinta
+por la equivalencia de modelos de la Unidad 3.
+
+Si \(N\) acepta \(w\) por un camino finito de
+longitud \(j\), su secuencia se prueba después
+de una cantidad finita de intentos. La simuladora
+detecta \(q_A\). Si la simuladora acepta, encontró
+una sucesión de alternativas válidas que
+llega a \(q_A\) en \(N\). Se obtiene la
+igualdad de lenguajes.
+\end{proof}
+
+\begin{nota}[Exploración por niveles]
+Probar secuencias completas de una longitud antes
+de pasar a la siguiente realiza un recorrido en
+anchura, también llamado BFS. Cada nivel es finito.
+El recorrido puede descubrir una rama aceptante
+aunque existan ramas infinitas. Seguir una sola
+rama hasta terminar podría dejar sin explorar
+las que aceptan.
+\end{nota}
+
+\begin{proposicion}[Agotar el árbol cuando todas las ramas terminan]
+Si todas las ramas de \(N\) sobre \(w\) son finitas,
+el árbol de \(w\) tiene una profundidad máxima
+finita. En ese caso la simulación puede detenerse
+también en las entradas que quedan fuera del lenguaje.
+\end{proposicion}
+
+\begin{proof}
+Si hubiera nodos a profundidades arbitrarias, la
+raíz tendría un hijo con descendientes a
+profundidades arbitrarias, porque tiene finitos
+hijos. La misma elección se podría repetir en
+ese hijo y en los siguientes, dando una rama
+infinita. Por ello existe una profundidad máxima.
+
+Al terminar de examinar un nivel, la simuladora
+puede comprobar si alguna secuencia válida de
+esa longitud termina en una configuración que
+tiene alternativas. Si ninguna puede extenderse
+y no se observó \(q_A\), se agotó el árbol y
+la simuladora rechaza.
+\end{proof}
+
+\subsubsection{Cota sobre todas las entradas y todas las ramas}
+
+\begin{samepage}
+\begin{definicion}[Tiempo de ejecución, p.~359]\label{def:u7-tiempo}
+Para \(w\), sea \(\tau_N(w)\) el máximo número
+de pasos de una rama de \(N\) sobre \(w\),
+o \(+\infty\) si las longitudes son no acotadas.
+La cota para entradas de longitud \(n\) se
+expresa mediante
+\[
+  T_N(n)=\max\{\tau_N(w)\mid w\in\Sigma^*,\ |w|=n\}.
+\]
+Una transición de \(k\) cintas cuenta como un
+paso. Para una MTD se toma la longitud de su
+única ejecución. Una máquina trabaja en tiempo
+\(t(n)\) en el sentido de la p.~359 si
+\(T_N(n)\le t(n)\) para todo \(n\).
+\end{definicion}
+\end{samepage}
+
+Como \(\Sigma\) es finito, para cada \(n\) se
+comparan finitas entradas. En \(n=0\) se
+compara solo \(\lambda\). Una máquina acotada
+por una función \(t\) finita en todo \(n\)
+tiene todas sus ramas finitas sobre cada
+entrada. Una aceptación rápida en alguna
+rama no basta para probar esa cota.
+
+\begin{teorema}[Costo de la simulación determinista, p.~362]\label{teo:u7-sim-exponencial}
+Si \(N\) tiene tiempo finito acotado por \(t(n)\)
+en todas las ramas, hay una MTD que decide
+\(L(N)\) en tiempo \(O(d^{t(n)})\), para
+algún \(d>1\) dependiente de \(N\).
+Cuando \(t(n)\ge1\), se puede aumentar \(d\)
+para que \(d^{t(n)}\) sea una cota directa.
+\end{teorema}
+
+\begin{proof}
+Se recorren los niveles del
+Teorema~\ref{teo:u7-bfs}, con una prueba
+de agotamiento al final de cada nivel.
+La simuladora acepta si detecta \(q_A\) y
+rechaza si se agotan los caminos posibles.
+No necesita conocer el valor de \(t(n)\):
+el recorrido se agota a más tardar
+al examinar el nivel \(\lfloor t(n)\rfloor\).
+
+Para un intento de longitud \(j\), cada cabezal
+virtual permanece entre las posiciones \(-j\) y
+\(j\), tomando como origen su posición inicial.
+Se puede cargar y luego limpiar esa región
+acotada de cada cinta de simulación. Basta copiar
+los primeros \(j+1\) símbolos de \(w\), o todo
+\(w\) si es más corto. Esto permite acotar el
+costo en función de \(j\) incluso cuando \(t(n)<n\).
+Si el candidato llega a una configuración
+de trabajo al final, la ventana también
+contiene los símbolos que permiten comprobar
+si hay alternativas.
+
+La generación de una secuencia, la inicialización
+y su simulación acotada cuestan a lo sumo un
+polinomio en \(j+1\), con \(N\) y el número de
+cintas fijos. Por ejemplo, guardar las ventanas
+explícitas y recorrerlas para cada uno de los \(j\)
+pasos usa \(O((j+1)^2)\) operaciones.
+Con \(h=\lfloor t(n)\rfloor\), a lo sumo
+\(\sum_{j=0}^h r^j\) secuencias se prueban.
+Para constantes \(C>0\) y \(a\ge1\) se obtiene
+\[
+  C\sum_{j=0}^h r^j(j+1)^a
+    \le C(h+1)^{a+1}\max\{2,r\}^{h}.
+\]
+Para \(h\ge1\), \(h+1\le2^h\), y el factor
+polinómico se absorbe aumentando la base
+exponencial. En \(h=0\) el costo es constante.
+\end{proof}
+
+\subsection{Clases temporales y tratabilidad}
+
+\subsubsection{Tiempo determinista y no determinista}
+
+\begin{definicion}[Clases de tiempo, pp.~360--361]
+Para una función de comparación \(t\), \(L\) está
+en \(\mathrm{DTIME}(t)\) si existe una MTD con
+un número fijo de cintas que decide \(L\) y
+cuyo tiempo está en \(O(t)\).
+\(L\) está en \(\mathrm{NTIME}(t)\) si existe
+una MTN con un número fijo de cintas, todas sus
+ramas finitas, que acepta \(L\) y cuyo tiempo
+máximo sobre las ramas está en \(O(t)\).
+
+Las clases polinomiales son
+\[
+  \mathrm P=\bigcup_{i\ge0}\mathrm{DTIME}(n^i),
+  \qquad
+  \mathrm{NP}=\bigcup_{i\ge0}\mathrm{NTIME}(n^i).
+\]
+El exponente \(i=0\) usa la función constante \(1\).
+\end{definicion}
+
+La misma máquina determinista se puede considerar
+no determinista con conjuntos unitarios de
+alternativas. Así, para cada \(t\),
+\[
+  \mathrm{DTIME}(t)\subseteq\mathrm{NTIME}(t),
+  \qquad \mathrm P\subseteq\mathrm{NP}.
+\]
+En las pruebas polinomiales se puede usar una
+cota global \(C(n+1)^i\). Si la cota \(O(n^i)\)
+vale desde un umbral, se aumenta \(C\) para
+absorber los tiempos finitos del prefijo,
+como en la regla del umbral de la Unidad 6.
+
+\begin{proposicion}[Tiempo exponencial y decidibilidad, p.~362]\label{prop:u7-exp}
+Con \(\mathrm{EXP}=\bigcup_{i\ge1}
+\mathrm{DTIME}(2^{n^i})\), se cumple
+\[
+  \mathrm P\subseteq\mathrm{NP}
+    \subseteq\mathrm{EXP}\subsetneq\claseR.
+\]
+\end{proposicion}
+
+\begin{proof}
+Si un lenguaje está en \(\mathrm{NP}\), se toma
+una MTN con tiempo acotado por \(C(n+1)^k\).
+La simulación del
+Teorema~\ref{teo:u7-sim-exponencial} la decide
+en tiempo \(O(2^{C'(n+1)^k})\) para una
+constante \(C'\). Para \(n\) suficientemente
+grande, \(C'(n+1)^k\le n^{k+1}\). Por tanto,
+la máquina determinista certifica pertenencia
+a \(\mathrm{EXP}\).
+
+Toda máquina que certifica pertenencia a
+\(\mathrm{EXP}\) decide su lenguaje, así que
+\(\mathrm{EXP}\subseteq\claseR\). Para ver
+que la inclusión es estricta se puede usar
+la diagonalización de la Unidad 4 con un
+límite de pasos. La diagonal se plantea
+sobre \(\{0,1\}^*\). Se fija una codificación
+binaria de ternas \([M,a,k]\), con \(M\)
+una MTD de alfabeto de entrada binario
+y un número finito de cintas, y \(a,k\)
+enteros positivos. Las tablas finitas
+de \(M\) se pueden codificar como listas de
+transiciones numeradas y se pueden validar.
+Cada bloque binario \(u\) se puede preceder de
+\(1^{|u|}0\) para delimitarlo.
+
+Definimos \(D\) como el lenguaje de las
+palabras válidas \(x=[M,a,k]\) tales que
+\(M\) no acepta \(x\) en a lo sumo
+\(2^{a(|x|+1)^k}\) pasos. Una decisora
+valida \(x\), calcula ese entero y simula
+ese número de pasos o hasta que \(M\)
+se detenga. Acepta si no observó \(q_A\).
+Todas las comprobaciones terminan, por
+lo que \(D\in\claseR\).
+
+Si \(D\in\mathrm{EXP}\), alguna MTD \(M\)
+lo decidiría en tiempo \(O(2^{n^k})\). Se
+puede elegir un entero \(a\ge1\) con
+\(T_M(n)\le2^{a(n+1)^k}\) para todo \(n\),
+aumentándolo si hace falta para los tamaños
+pequeños. En la palabra \(x=[M,a,k]\),
+la simulación dispone de tiempo para
+observar toda la ejecución. Por definición
+de \(D\), \(x\in D\) si y solo si \(M\)
+no acepta \(x\), lo que contradice que
+\(M\) decida \(D\). Así
+\(D\in\claseR\setminus\mathrm{EXP}\).
+\end{proof}
+
+\begin{advertencia}[Contorno de clases de la p.~362]
+La figura rotula el contorno exterior
+\(\claseR=\mathrm{EXP}\). Con la definición
+de tiempo exponencial de la
+Proposición~\ref{prop:u7-exp}, corresponde
+\(\mathrm{EXP}\subsetneq\claseR\).
+El mismo argumento prueba la afirmación del
+texto de que \(\claseR\setminus\mathrm{NP}\)
+contiene lenguajes. La figura indica
+\(\mathrm P\subseteq\mathrm{NP}\) y deja
+abierta la igualdad.
+\end{advertencia}
+
+\subsubsection{Tratabilidad y problema del viajante}
+
+\begin{nota}[Interpretación práctica de \(\mathrm P\), pp.~363--364]
+El apunte usa el tiempo polinomial como una
+aproximación a la tratabilidad. El grado del
+polinomio y las constantes ocultas en \(O\)
+pueden ser grandes. Además, una prueba de
+pertenencia puede dejar pendiente una
+implementación concreta. El apunte menciona
+el máximo común divisor, la multiplicación
+de matrices y 2-SAT como ejemplos de cómputo
+polinomial. Los dos primeros son tareas de
+cómputo y 2-SAT es un problema de decisión.
+\end{nota}
+
+\begin{samepage}
+\begin{definicion}[Problema del viajante en versión de decisión, pp.~365--367]
+La entrada describe \(m\ge1\) ciudades, los
+caminos disponibles con sus longitudes y un
+límite \(d\). Se pregunta si existe una
+trayectoria que visite cada ciudad una vez
+y cuya longitud total sea a lo sumo \(d\).
+Una trayectoria candidata es una permutación
+de las ciudades con camino disponible entre
+cada par consecutivo. Denotamos por
+\(\mathrm{TSP}\) el lenguaje de las
+instancias afirmativas de esa versión.
+\end{definicion}
+\end{samepage}
+
+\begin{proposicion}[El viajante pertenece a \(\mathrm{NP}\)]
+\(\mathrm{TSP}\in\mathrm{NP}\).
+\end{proposicion}
+
+\begin{proof}
+Se considera una codificación explícita con
+listas delimitadas y longitudes y límite
+escritos como enteros no negativos en binario.
+Sea \(n\) la longitud de la entrada. La
+máquina valida las listas y conserva una
+lista de las \(m\) ciudades, con espacio
+para marcar las ya elegidas.
+
+En cada uno de \(m\) ciclos recorre la
+lista y elige una ciudad aún disponible.
+La elección se realiza ofreciendo las ramas
+de continuar el recorrido o seleccionar la
+ciudad actual. Si llega al final sin
+seleccionar, la rama rechaza. Luego marca
+la ciudad elegida y la copia al final de
+la trayectoria candidata. Cada permutación
+se obtiene en alguna rama.
+
+La máquina consulta la longitud de cada
+uno de los \(m-1\) tramos de la trayectoria,
+rechazando si alguno falta. Suma las
+longitudes y acepta si la suma es a lo
+sumo \(d\). Para \(m=1\) la suma vacía
+vale \(0\). Las palabras que fallan la
+validación se rechazan.
+
+El conteo de la p.~367 usa \(O(m)\)
+por elección y \(O(n)\) para consultar
+un tramo y operar con su longitud.
+Bajo esos costos, \(O(m^2+mn)\) es
+\(O(n^2)\) porque la entrada enumera
+las \(m\) ciudades.
+
+También se puede justificar una cota
+polinomial contando movimientos sobre
+la codificación binaria anterior.
+Barrer una lista de longitud \(O(n)\)
+y copiar una ciudad cuesta \(O(n)\).
+Cada búsqueda de un camino puede
+comparar los extremos con cada registro
+de la entrada en a lo sumo \(O(n^2)\)
+pasos. Una suma de a lo sumo \(n\)
+enteros de a lo sumo \(n\) bits tiene
+\(O(n)\) bits, y cada adición se puede
+realizar por un barrido desde el extremo
+menos significativo.
+
+La validación puede comprobar campos y
+comparar pares de registros en \(O(n^3)\)
+pasos. Con \(m\le n\), la generación y
+la comprobación tienen cota \(O(n^3)\)
+en esa implementación. El número total
+de permutaciones afecta la cantidad de
+ramas. Cada rama escribe y comprueba
+solo su propia trayectoria en tiempo
+polinomial.
+\end{proof}
+
+\subsubsection{Complementos y la clase co-NP}
+
+\begin{definicion}[Clase complementaria, p.~368]
+Fijado el universo \(\Sigma^*\),
+\[
+  \text{co-NP}=\{L\subseteq\Sigma^*\mid
+                       \overline L\in\mathrm{NP}\}.
+\]
+Análogamente,
+\(\text{co-P}=\{L\subseteq\Sigma^*\mid
+\overline L\in\mathrm P\}\).
+\end{definicion}
+
+\begin{teorema}[Cierre de \(\mathrm P\) por complemento, p.~368]\label{teo:u7-co}
+\(\mathrm P=\text{co-P}\) y
+\(\mathrm P\subseteq\mathrm{NP}\cap\text{co-NP}\).
+\end{teorema}
+
+\begin{proof}
+Si \(L\in\mathrm P\), se intercambian los destinos
+\(q_A\) y \(q_R\) de su decisora determinista.
+Cada ejecución termina con la respuesta opuesta
+y con el mismo número de pasos. Así
+\(\overline L\in\mathrm P\), lo que implica
+\(\mathrm P=\text{co-P}\) porque la
+complementación es una involución.
+
+Como \(\mathrm P\subseteq\mathrm{NP}\),
+tanto \(L\) como \(\overline L\) pertenecen
+a \(\mathrm{NP}\). Por definición,
+\(L\in\mathrm{NP}\cap\text{co-NP}\).
+\end{proof}
+
+\begin{advertencia}[Intercambio de estados en una MTN]
+En una MTN acotada, pertenecer a
+\(\overline{L(N)}\) exige que todas las ramas
+terminen sin aceptar. Intercambiar \(q_A\) y
+\(q_R\) hace que la nueva máquina acepte si
+alguna rama de la original llegaba a \(q_R\).
+Por ejemplo, \(11\) tiene una rama aceptante
+y una rechazante en la máquina del ejercicio
+de divisibilidad. Ambas máquinas, antes y
+después del intercambio, aceptan \(11\).
+\end{advertencia}
+
+\begin{corolario}[Relación entre las dos preguntas de igualdad, p.~369]
+\[
+  \mathrm P=\mathrm{NP}
+     \ \Rightarrow\ \mathrm{NP}=\text{co-NP}.
+\]
+Por contrarrecíproca,
+\(\mathrm{NP}\ne\text{co-NP}\Rightarrow
+\mathrm P\ne\mathrm{NP}\).
+\end{corolario}
+
+\begin{proof}
+Si \(\mathrm P=\mathrm{NP}\), entonces
+\(\text{co-NP}=\text{co-P}=\mathrm P=\mathrm{NP}\)
+por el Teorema~\ref{teo:u7-co}.
+\end{proof}
+
+Las pp.~368--369 presentan la igualdad
+\(\mathrm{NP}=\text{co-NP}\) como pregunta abierta.
+
+\subsection{Reducción polinomial y completitud}
+
+\subsubsection{Transformación de instancias y composición}
+
+\begin{definicion}[Reducción polinomial, p.~370]\label{def:u7-red-pol}
+Sean \(A,C\subseteq\Sigma^*\). Escribimos
+\(A\le_p C\) si hay una función total
+\(f\colon\Sigma^*\to\Sigma^*\) que una MTD
+computa en tiempo polinomial y que satisface
+\[
+  \forall w\in\Sigma^*\qquad
+  w\in A\ \Longleftrightarrow\ f(w)\in C.
+\]
+Se usa la reducción de la Unidad 5 con una
+cota temporal para la transformación.
+Los problemas de sintaxis diferente se
+representan mediante codificaciones sobre
+un alfabeto común.
+\end{definicion}
+
+\begin{nota}[Cómputo y longitud de la salida]
+La p.~370 escribe \(f\in\mathrm P\) como
+abreviatura de cómputo polinomial de \(f\).
+La clase \(\mathrm P\) contiene lenguajes
+y la condición para \(f\) se refiere al
+tiempo de su máquina de cómputo.
+
+Si se usa una cinta de salida inicialmente
+en blanco, escribir una palabra de longitud
+\(m\) requiere al menos \(m\) pasos, pues
+se escribe a lo sumo un símbolo por paso
+en esa cinta. Por tanto, si \(f\) tarda
+a lo sumo \(p(n)\) pasos sobre \(|w|=n\),
+entonces \(|f(w)|\le p(n)\).
+La longitud de una salida vacía es \(0\).
+\end{nota}
+
+\begin{propiedad}[Reflexividad, transitividad y complementos]\label{prop:u7-comp-pol}
+La relación \(\le_p\) es reflexiva y
+transitiva. Si \(f\) reduce \(A\) a \(C\)
+en tiempo polinomial, la misma función
+reduce \(\overline A\) a \(\overline C\).
+\end{propiedad}
+
+\begin{proof}
+La identidad copia la entrada en tiempo
+lineal. Si \(f\) reduce \(A\) a \(C\)
+y \(g\) reduce \(C\) a \(E\), entonces
+\[
+  w\in A \ \Leftrightarrow\ f(w)\in C
+    \ \Leftrightarrow\ g(f(w))\in E.
+\]
+Se eligen cotas polinomiales crecientes
+\(p(n)=a(n+1)^i\) y \(q(m)=b(m+1)^j\)
+para computar \(f\) y \(g\), respectivamente.
+La segunda etapa recibe \(m=|f(w)|\le p(n)\)
+símbolos. Copiar esa salida y preparar la
+configuración inicial cuesta \(O(p(n)+1)\).
+Así, la composición toma a lo sumo
+\[
+  p(n)+q(p(n))+O(p(n)+1),
+\]
+que sigue siendo polinomial en \(n\).
+Esto desarrolla el ejercicio de la p.~376.
+Negar ambos lados de la bicondicional
+prueba la propiedad para complementos.
+\end{proof}
+
+\subsubsection{Transferencia y destinos no triviales}
+
+\begin{teorema}[Transferencia de tiempo polinomial, p.~371]\label{teo:u7-transferencia}
+Si \(A\le_p C\) y \(C\in\mathrm P\),
+entonces \(A\in\mathrm P\).
+También se conserva la pertenencia al
+pasar del destino al origen para
+\(\mathrm{NP}\) y \(\text{co-NP}\).
+\end{teorema}
+
+\begin{proof}
+La máquina para \(A\) computa \(f(w)\)
+y luego ejecuta la máquina para \(C\)
+sobre esa salida. Acepta exactamente
+si \(f(w)\in C\), que equivale a \(w\in A\).
+La primera etapa termina en tiempo
+polinomial y la segunda recibe una entrada
+de longitud polinomial en \(|w|\).
+La suma de los tiempos es polinomial,
+por el mismo cálculo que en la
+Propiedad~\ref{prop:u7-comp-pol}.
+
+Si \(C\in\mathrm P\), las dos etapas son
+deterministas. Si \(C\in\mathrm{NP}\),
+solo la segunda etapa tiene alternativas
+y su cota vale en todas las ramas.
+Para \(\text{co-NP}\) se aplica
+la segunda afirmación a
+\(\overline A\le_p\overline C\).
+\end{proof}
+
+\begin{proposicion}[Reducción a un destino no trivial, p.~372]
+Si \(\varnothing\subsetneq C\subsetneq\Sigma^*\),
+para todo \(A\in\mathrm P\) se cumple
+\(A\le_p C\).
+\end{proposicion}
+
+\begin{proof}
+Se fija \(u\in C\) y \(v\in\Sigma^*\setminus C\).
+Sobre \(w\), una decisora polinomial de \(A\)
+determina si se devuelve \(u\) o \(v\).
+La salida es de longitud fija, el algoritmo
+se detiene en toda entrada y
+\(w\in A\Leftrightarrow f(w)\in C\).
+\end{proof}
+
+\begin{nota}[Destinos triviales]
+Para \(C=\varnothing\), la bicondicional
+requiere \(A=\varnothing\). Para \(C=\Sigma^*\),
+requiere \(A=\Sigma^*\). En cada caso
+la identidad es una reducción polinomial
+cuando la igualdad de lenguajes se cumple.
+\end{nota}
+
+\subsubsection{Dureza y completitud para NP}
+
+\begin{definicion}[NP-dureza y NP-completitud, pp.~373--374]
+Un lenguaje \(C\) es \emph{NP-duro},
+o pertenece a \(\mathrm{NPH}\), si
+\[
+  \forall A\in\mathrm{NP}\qquad A\le_p C.
+\]
+Es \emph{NP-completo}, o pertenece a
+\(\mathrm{NPC}\), si \(C\in\mathrm{NPH}\)
+y \(C\in\mathrm{NP}\). La dureza se prueba
+mediante reducciones hacia \(C\), y la
+pertenencia a \(\mathrm{NP}\) se verifica
+mediante una MTN de tiempo polinomial.
+\end{definicion}
+
+\begin{teorema}[Decidir un completo en tiempo polinomial, p.~375]\label{teo:u7-npc-p}
+Si \(C\in\mathrm{NPC}\cap\mathrm P\),
+entonces \(\mathrm P=\mathrm{NP}\).
+\end{teorema}
+
+\begin{proof}
+Sea \(A\in\mathrm{NP}\) arbitrario.
+Por la dureza de \(C\), \(A\le_p C\).
+Como \(C\in\mathrm P\),
+el Teorema~\ref{teo:u7-transferencia}
+da \(A\in\mathrm P\).
+Por tanto \(\mathrm{NP}\subseteq\mathrm P\),
+y ya se tiene la inclusión recíproca.
+\end{proof}
+
+\begin{teorema}[Transferencia de dureza y completitud, p.~376]\label{teo:u7-npc-trans}
+Si \(A\) es NP-duro y \(A\le_p C\),
+entonces \(C\) es NP-duro. En particular,
+si \(A\in\mathrm{NPC}\), \(A\le_p C\) y
+\(C\in\mathrm{NP}\), entonces \(C\in\mathrm{NPC}\).
+\end{teorema}
+
+\begin{proof}
+Para cualquier \(E\in\mathrm{NP}\),
+la dureza de \(A\) da \(E\le_p A\).
+Al componer con \(A\le_p C\) se obtiene
+\(E\le_p C\). Esto cumple la definición
+de dureza de \(C\). Si \(C\in\mathrm{NP}\),
+también cumple la definición de completitud.
+\end{proof}
+
+\subsubsection{Satisfacibilidad en forma normal conjuntiva}
+
+\begin{definicion}[Literal, cláusula y FNC, p.~377]
+Un \emph{literal} es una variable
+proposicional \(x\) o su negación \(\neg x\).
+Una \emph{cláusula} es una disyunción de
+literales. Una fórmula está en
+\emph{forma normal conjuntiva} (FNC) si
+es una conjunción de cláusulas.
+
+Una asignación da a cada variable un
+valor de verdad. Satisface la fórmula
+cuando hace verdadera cada cláusula,
+lo que requiere un literal verdadero
+en cada una. Por convención, una cláusula
+vacía es falsa y una conjunción sin
+cláusulas es verdadera.
+\end{definicion}
+
+\begin{definicion}[Lenguaje SAT, p.~377]
+\(\mathrm{SAT}\) contiene los códigos de
+fórmulas bien formadas en FNC para las
+que existe una asignación satisfactoria.
+Los códigos inválidos quedan fuera del
+lenguaje.
+\end{definicion}
+
+\begin{ejemplo}[Asignación satisfactoria y contradicción]
+La fórmula del apunte
+\[
+  (\neg x_1\lor x_2\lor\neg x_3\lor x_4)
+       \land(x_1\lor\neg x_2\lor\neg x_4)
+\]
+es satisfactible. Si todas las variables
+valen falso, la primera cláusula se
+satisface por \(\neg x_1\) y la segunda
+por \(\neg x_2\). La fórmula
+\((x)\land(\neg x)\) tiene dos cláusulas
+unitarias que exigen valores opuestos
+y es insatisfactible.
+\end{ejemplo}
+
+\begin{proposicion}[Reconocimiento polinomial no determinista de SAT]\label{prop:u7-sat-np}
+\(\mathrm{SAT}\in\mathrm{NP}\).
+\end{proposicion}
+
+\begin{proof}
+La máquina valida la sintaxis de la fórmula
+y construye una lista de las variables que
+aparecen. Puede hacerlo comparando y
+copiando los identificadores a partir de la
+entrada finita. Sobre una entrada de longitud
+\(n\) hay a lo sumo \(n\) variables distintas.
+
+La máquina elige un valor de verdad por
+variable, con dos alternativas. Después,
+consulta esos valores para evaluar los
+literales y acepta si cada cláusula
+tiene alguno verdadero. Se detiene en
+todas las ramas en tiempo polinomial:
+hay a lo sumo \(n\) ocurrencias y cada
+consulta se puede hacer mediante
+recorridos sobre una lista de tamaño
+polinomial. Cada asignación tiene una
+rama y una rama acepta exactamente
+cuando su asignación satisface la fórmula.
+\end{proof}
+
+\subsubsection{Teorema de Cook--Levin}
+
+\begin{teorema}[Completitud de SAT, p.~378]\label{teo:u7-cook}
+\(\mathrm{SAT}\in\mathrm{NPC}\).
+\end{teorema}
+
+\begin{proof}[Desarrollo de la construcción esbozada en la p.~378]
+Sea \(L\in\mathrm{NP}\), con una MTN
+fija \(N\) de \(k\) cintas que acepta \(L\).
+Sobre \(w\) de longitud \(n\), todas sus
+ramas duran a lo sumo \(T=T(n)\).
+Se elige \(T(n)\) entero y polinomial
+de modo que \(T\ge n+1\).
+La reducción producirá una fórmula
+\(\varphi_{N,w}\) que describe una
+rama de \(N\) que acepta \(w\).
+
+\textbf{Ventana de cómputo.}
+Se consideran los tiempos \(0,\ldots,T\)
+y las celdas de
+\(J=\{-T,-T+1,\ldots,T\}\) en cada cinta.
+Los cabezales empiezan en \(0\), así
+que ninguna rama de hasta \(T\) pasos
+puede usar celdas fuera de \(J\).
+Se agrega una regla ficticia por cada
+tupla de lecturas en \(q_A\) y en \(q_R\):
+la regla conserva el estado, los
+símbolos y las posiciones. Esto permite
+completar hasta \(T\) una ejecución
+que ya se detuvo.
+
+\textbf{Variables y unicidad.}
+Sea \(\mathcal E\) la lista finita
+de las alternativas de transición
+de \(N\), incluidas las reglas ficticias.
+Se introducen las siguientes familias,
+con \(\ell\in\{1,\ldots,k\}\), \(i\in J\)
+y \(a\in\Gamma\).
+\begin{center}
+  \begin{tabular}{@{}lp{.70\linewidth}@{}}
+    \toprule
+    Variable verdadera & Afirmación que representa \\
+    \midrule
+    \(S_{t,q}\) & En el tiempo \(t\), el control está en \(q\). \\
+    \(H_{t,\ell,i}\) & En el tiempo \(t\), el cabezal \(\ell\) está en \(i\). \\
+    \(X_{t,\ell,i,a}\) & En el tiempo \(t\), esa celda contiene \(a\). \\
+    \(Z_{t,e}\) & Del tiempo \(t\) a \(t+1\) se aplica \(e\in\mathcal E\). \\
+    \bottomrule
+  \end{tabular}
+\end{center}
+En cada tiempo se exige un único estado,
+un símbolo por celda y una posición por
+cabezal. Las variables \(Z\), con \(0\le t<T\),
+eligen una única regla por paso.
+Para exigir exactamente una variable verdadera
+en una lista \(Y_1,\ldots,Y_s\), se pone la cláusula
+\(Y_1\lor\cdots\lor Y_s\) y las cláusulas
+\(\neg Y_i\lor\neg Y_j\) para \(1\le i<j\le s\).
+La primera exige al menos una y las restantes
+prohíben cualquier par verdadero.
+
+\textbf{Condiciones inicial y final.}
+Las cláusulas unitarias iniciales fijan
+\(S_{0,q_0}\), \(H_{0,\ell,0}\) para cada
+\(\ell\), y todos los contenidos al inicio.
+En la cinta \(1\) se pone \(w\) en las
+posiciones \(0,\ldots,n-1\). Las demás
+celdas de \(J\) quedan en blanco. Si
+\(w=\lambda\), todas quedan en blanco.
+La cláusula final \(S_{T,q_A}\) exige
+aceptación.
+
+\textbf{Restricciones de una transición.}
+Sea \(e\) una alternativa que sale de \(q\),
+lee \(a_\ell\) en cada cinta, escribe
+\(b_\ell\) en ella, desplaza el cabezal
+en \(\mu_\ell\in\{-1,0,1\}\) y pasa a \(q'\).
+Las cláusulas
+\[
+  \neg Z_{t,e}\lor S_{t,q},
+  \qquad
+  \neg Z_{t,e}\lor S_{t+1,q'}
+\]
+vinculan la regla elegida con los estados.
+Si además \(H_{t,\ell,i}\) es verdadera,
+la lectura, la escritura y el movimiento
+se imponen con
+\begin{align*}
+  &\neg Z_{t,e}\lor\neg H_{t,\ell,i}\lor X_{t,\ell,i,a_\ell},\\
+  &\neg Z_{t,e}\lor\neg H_{t,\ell,i}\lor X_{t+1,\ell,i,b_\ell},\\
+  &\neg Z_{t,e}\lor\neg H_{t,\ell,i}\lor H_{t+1,\ell,i+\mu_\ell}.
+\end{align*}
+Si \(i+\mu_\ell\notin J\), se prohíbe la
+combinación con
+\(\neg Z_{t,e}\lor\neg H_{t,\ell,i}\).
+Para cada celda que no está bajo su
+cabezal, se preserva el contenido con
+\[
+  H_{t,\ell,i}\lor\neg X_{t,\ell,i,a}\lor X_{t+1,\ell,i,a},
+  \qquad a\in\Gamma.
+\]
+Estas cláusulas describen todos los cambios
+y las celdas que conservan su símbolo.
+
+\textbf{Equivalencia.}
+Si \(N\) acepta \(w\), se toma una rama
+aceptante y se la completa con reglas
+ficticias hasta el tiempo \(T\). Sus
+configuraciones y alternativas fijan
+una asignación que cumple las cláusulas.
+
+Si la fórmula se satisface, la unicidad
+permite leer una configuración por
+tiempo y una regla entre configuraciones.
+Las cláusulas iniciales dan el cómputo
+sobre \(w\). Por las de transición, cada
+paso obedece una regla y solo se escriben
+las celdas alcanzadas por los cabezales.
+En \(q_R\), las reglas ficticias nunca
+permiten pasar a \(q_A\). La condición
+final prueba que una rama verdadera de
+\(N\) alcanzó \(q_A\).
+
+\textbf{Tamaño y tiempo de la reducción.}
+Los estados, símbolos, cintas y reglas de
+\(N\) son cantidades fijas. Hay
+\(O((T+1)^2)\) variables y
+\(O((T+1)^3)\) ocurrencias de literales.
+El costo cúbico permite incluir las
+comparaciones de a pares de posiciones
+en la condición de unicidad de los
+cabezales. Los índices de una variable
+se pueden escribir con \(O(\log(T+2))\)
+bits. Los bucles sobre tiempos, celdas
+y pares de índices generan la fórmula
+en tiempo polinomial. La máquina \(N\)
+queda fija para el lenguaje \(L\).
+
+Se obtiene así \(L\le_p\mathrm{SAT}\)
+para todo \(L\in\mathrm{NP}\).
+La Proposición~\ref{prop:u7-sat-np}
+completa la prueba de \(\mathrm{SAT}\in\mathrm{NPC}\).
+\end{proof}
+
+\subsubsection{Cadena de reducciones a partir de SAT}
+
+La p.~379 presenta la cadena
+\[
+  \mathrm{SAT}\ \le_p\ \text{3-SAT}\
+   \le_p\ \mathrm{VC}\ \le_p\ \mathrm{CLIQUE}.
+\]
+Aquí \(\mathrm{VC}\) denota cubrimiento de
+vértices y \(\mathrm{CLIQUE}\) denota el
+problema de \(k\)-clique del apunte.
+Se desarrollan las reducciones a partir
+de las definiciones de los tres lenguajes.
+
+\begin{proposicion}[De SAT a 3-SAT]\label{prop:u7-3sat}
+Sea 3-SAT el lenguaje de las FNC satisfactibles
+con a lo sumo tres literales por cláusula.
+Entonces \(\mathrm{SAT}\le_p\text{3-SAT}\).
+\end{proposicion}
+
+\begin{proof}
+Se conservan las cláusulas de longitud a lo
+sumo tres. Para una cláusula con literales
+\(\ell_1,\ldots,\ell_s\), con \(s\ge4\),
+se introducen \(s-3\) variables nuevas
+\(y_1,\ldots,y_{s-3}\) y se la sustituye
+por la conjunción de
+\begin{align*}
+  &(\ell_1\lor\ell_2\lor y_1),\\
+  &(\neg y_{i-1}\lor\ell_{i+1}\lor y_i),
+       &&2\le i\le s-3,\\
+  &(\neg y_{s-3}\lor\ell_{s-1}\lor\ell_s).
+\end{align*}
+Para \(s=4\) se usan solo la primera y
+la última cláusula.
+
+Si todos los literales originales son
+falsos, la primera cláusula exige \(y_1\)
+y las siguientes exigen todos los demás
+\(y_i\). La última cláusula queda falsa.
+Si algún literal original es verdadero,
+se puede hacer \(y_i\) verdadero
+exactamente cuando \(\ell_1,\ldots,\ell_{i+1}\)
+son todos falsos. En la primera cláusula
+esto da \(y_1\) si hace falta. En las
+intermedias, si \(y_{i-1}\) es verdadero
+y \(\ell_{i+1}\) es falso, se tiene \(y_i\).
+En la última, \(y_{s-3}\) verdadero implica
+que los primeros \(s-2\) literales son
+falsos y uno de los dos últimos es verdadero.
+
+Las variables nuevas de cláusulas distintas
+se mantienen separadas. El número de
+cláusulas resultante es lineal en el
+número de ocurrencias iniciales. Renombrar
+variables, validar la entrada y escribir
+la fórmula toma tiempo polinomial.
+Un código inválido o una cláusula vacía
+se puede enviar a la fórmula fija
+\((x)\land(\neg x)\).
+\end{proof}
+
+\begin{nota}[Cláusulas de longitud exactamente tres]
+Si el formato exige tres posiciones por
+cláusula y admite literales repetidos,
+una cláusula no vacía de longitud uno o
+dos se completa repitiendo un literal.
+La disyunción conserva su valor.
+\end{nota}
+
+\begin{definicion}[Cubrimiento de vértices y clique, p.~379]
+Sea \(G=(V,E)\) un grafo simple no dirigido
+con lista explícita de vértices. Un
+cubrimiento de vértices es un subconjunto
+\(C\subseteq V\) tal que toda arista tiene
+al menos un extremo en \(C\).
+Un clique es un subconjunto \(K\subseteq V\)
+en el que toda pareja de vértices distintos
+está unida por una arista.
+
+\(\mathrm{VC}\) contiene los pares
+\((G,k)\) con un cubrimiento de tamaño \(k\).
+\(\mathrm{CLIQUE}\) contiene los pares
+\((G,k)\) con un clique de tamaño \(k\).
+Los tamaños válidos satisfacen
+\(0\le k\le |V|\). En ese rango, para
+cubrimiento, pedir tamaño a lo sumo \(k\)
+es equivalente a pedir tamaño \(k\):
+se pueden agregar vértices a un cubrimiento.
+\end{definicion}
+
+\begin{proposicion}[De 3-SAT a cubrimiento de vértices]\label{prop:u7-vc}
+\(\text{3-SAT}\le_p\mathrm{VC}\).
+\end{proposicion}
+
+\begin{proof}
+Sea \(\varphi\) una FNC con \(v\) variables
+y cláusulas no vacías de tamaños
+\(s_1,\ldots,s_m\). Por cada variable \(x\)
+se crean dos vértices \(x,\neg x\) unidos
+por una arista. Por cada cláusula \(j\),
+se crea un clique separado de \(s_j\)
+vértices, uno por ocurrencia de literal.
+Cada vértice de ocurrencia se une al
+vértice del par de variable que tiene
+el mismo literal como rótulo.
+Se pide un cubrimiento de tamaño
+\[
+  k=v+\sum_{j=1}^m(s_j-1).
+\]
+
+Si \(\varphi\) se satisface, se elige en
+cada par el vértice del literal verdadero.
+En cada clique de cláusula se eligen
+todos los vértices salvo una ocurrencia
+verdadera. Las aristas internas quedan
+cubiertas. La arista de cada ocurrencia
+omitida queda cubierta por el vértice
+de variable que se eligió.
+
+Recíprocamente, un cubrimiento necesita
+al menos un vértice de cada par, y al menos
+\(s_j-1\) de cada clique, porque dejar dos
+vértices de un clique afuera dejaría
+una arista sin cubrir. Como esos grupos
+son disjuntos, con tamaño \(k\) se elige
+exactamente el mínimo en cada uno.
+Se asigna a cada variable el valor que
+hace verdadero su literal elegido.
+La ocurrencia omitida en cada clique
+debe tener su arista cubierta por
+el vértice de variable, por lo que
+ese literal es verdadero.
+Todas las cláusulas quedan satisfechas.
+
+La construcción usa un número polinomial
+de vértices y aristas. Una cláusula
+unitaria crea un clique de un vértice.
+Una conjunción sin cláusulas se cubre
+eligiendo solo en los pares de variable.
+Para un código inválido o con cláusula
+vacía se devuelve una arista con
+tamaño pedido \(0\), una instancia negativa.
+\end{proof}
+
+\begin{proposicion}[De cubrimiento de vértices a clique]\label{prop:u7-clique}
+\(\mathrm{VC}\le_p\mathrm{CLIQUE}\).
+\end{proposicion}
+
+\begin{proof}
+Para \(G=(V,E)\), se construye el grafo
+\(\overline G\) sobre los mismos vértices,
+que tiene una arista entre dos vértices
+distintos si esa arista falta en \(G\).
+La función envía \((G,k)\) a
+\((\overline G,|V|-k)\).
+
+Si \(C\) es un cubrimiento de \(G\), ninguna
+arista de \(G\) tiene ambos extremos en
+\(V\setminus C\). Esto dice que
+\(V\setminus C\) es un clique de
+\(\overline G\). Si \(K\) es un clique de
+\(\overline G\), toda arista de \(G\) tiene
+al menos un extremo fuera de \(K\).
+Así, \(V\setminus K\) es un cubrimiento
+de \(G\). Los dos tamaños se complementan
+hasta \(|V|\).
+
+La construcción examina a lo sumo
+\(\binom{|V|}{2}\) pares de vértices.
+Leer cada consulta a partir de un
+registro de aristas sigue dando
+tiempo polinomial en una codificación
+explícita. Si \(k=|V|\), el clique de
+tamaño \(0\) es el conjunto vacío.
+Los códigos inválidos se envían a
+un grafo de dos vértices sin arista,
+con tamaño de clique pedido \(2\).
+\end{proof}
+
+\begin{corolario}[Completitud de los tres destinos de la cadena]
+3-SAT, \(\mathrm{VC}\) y \(\mathrm{CLIQUE}\)
+pertenecen a \(\mathrm{NPC}\).
+\end{corolario}
+
+\begin{proof}
+Para 3-SAT se comprueba primero la
+restricción sobre el tamaño de las
+cláusulas y se usa el procedimiento de
+\(\mathrm{SAT}\in\mathrm{NP}\).
+Para \(\mathrm{VC}\) o \(\mathrm{CLIQUE}\),
+se valida el grafo y el tamaño pedido.
+Luego se elige un bit por vértice para
+describir un subconjunto, se comprueba
+su tamaño y se verifica cada arista
+o cada pareja del subconjunto,
+respectivamente. Cada rama termina
+en tiempo polinomial.
+
+Partiendo de la completitud de SAT
+del Teorema~\ref{teo:u7-cook}, se
+aplica el Teorema~\ref{teo:u7-npc-trans}
+a las tres reducciones en orden.
+\end{proof}
+
+\begin{nota}[La pregunta \(\mathrm P=\mathrm{NP}\), p.~380]
+La existencia de un algoritmo polinomial
+para SAT, o para cualquiera de los
+lenguajes completos, implica
+\(\mathrm P=\mathrm{NP}\).
+Si se prueba que SAT queda fuera de
+\(\mathrm P\), su pertenencia a
+\(\mathrm{NP}\) implica
+\(\mathrm P\ne\mathrm{NP}\).
+El apunte presenta la igualdad como
+pregunta abierta y la separación como
+conjetura.
+\end{nota}
+
+\finunidad

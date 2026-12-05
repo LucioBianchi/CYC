@@ -1,0 +1,807 @@
+\ifdefined\resumenintegrado\else
+\documentclass[11pt,a4paper]{article}
+\input{preambulo.tex}
+
+\hypersetup{
+  pdftitle={Computabilidad y Complejidad. Unidad 2},
+  pdfsubject={Cardinalidad y límites de la computabilidad},
+  pdflang={es},
+  bookmarksdepth=3
+}
+\setcounter{tocdepth}{2}
+\setcounter{section}{1}
+
+\begin{document}
+
+{\LARGE\bfseries Computabilidad y Complejidad\par}
+{\large Resumen teórico de la Unidad 2\par}
+\medskip
+
+\textit{Material de referencia. Teoría Merged.pdf, pp.~100--164.}
+
+\begingroup
+\setlength{\parskip}{0pt}
+\tableofcontents
+\endgroup
+\fi
+
+\section{Cardinalidad y límites de la computabilidad}
+
+La cardinalidad permite comparar conjuntos finitos e infinitos
+mediante correspondencias entre sus elementos. La enumeración de
+pares muestra cómo un conjunto de pares de naturales puede tener el
+mismo tamaño que los naturales. La diagonalización permite distinguir
+tamaños infinitos y demostrar que hay funciones que ningún programa
+computa.
+
+\subsection{Cardinalidad finita y comparación de cardinales}
+
+Para un conjunto finito, contar sus elementos también permite
+contar sus posibles subconjuntos. Para comparar tamaños sin
+suponer finitud, se usan funciones inyectivas. El teorema de
+Cantor--Schröder--Bernstein convierte dos comparaciones en
+sentidos opuestos en una correspondencia uno a uno.
+
+\subsubsection{Cardinalidad finita y conjunto de partes}
+
+\begin{definicion}[Cardinalidad finita]
+Si \(A\) es finito, su \emph{cardinalidad}, denotada \(|A|\), es el
+número de elementos distintos de \(A\). En particular,
+\(|\varnothing|=0\). Usamos \(\mathbb N=\{0,1,2,\ldots\}\) para los
+naturales, como en la p.~156.
+\end{definicion}
+
+El conjunto de partes \(\rho(A)=\{B\mid B\subseteq A\}\) reúne todos los
+subconjuntos de \(A\). El vacío pertenece a \(\rho(A)\) para cualquier
+\(A\), y \(\rho(\varnothing)=\{\varnothing\}\).
+
+\begin{teorema}[Cardinalidad del conjunto de partes finito]
+Si \(|A|=n\) con \(n\in\mathbb N\), entonces \(|\rho(A)|=2^n\).
+\end{teorema}
+
+\begin{proof}
+Se procede por inducción sobre \(n\). Para \(n=0\) se tiene
+\(A=\varnothing\), y la única parte es \(\varnothing\). Por tanto,
+\(|\rho(A)|=1=2^0\).
+
+Como hipótesis inductiva, supongamos que todo conjunto de \(n\)
+elementos tiene \(2^n\) partes. Sea \(A'\) un conjunto de \(n+1\)
+elementos, elijamos \(a\in A'\) y pongamos \(A=A'\setminus\{a\}\).
+Entonces \(|A|=n\) y las partes de \(A'\) se agrupan en dos familias
+disjuntas.
+
+\begin{itemize}
+  \item Las que no contienen \(a\) son precisamente las partes de
+    \(A\). Hay \(2^n\) por hipótesis inductiva.
+  \item Las que contienen \(a\) tienen la forma \(B\cup\{a\}\)
+    con \(B\in\rho(A)\). Quitar \(a\) recupera exactamente \(B\),
+    de modo que cada parte de \(A\) da una parte diferente de
+    esta segunda familia y todas se obtienen así.
+\end{itemize}
+
+Por lo tanto, \(|\rho(A')|=2^n+2^n=2^{n+1}\), lo que cierra el
+paso inductivo.
+\end{proof}
+
+\begin{ejemplo}[Partes con y sin el elemento nuevo]
+Al pasar de \(A=\{a\}\) a \(A'=\{a,b\}\), con \(a\ne b\), la primera
+familia es \(\{\varnothing,\{a\}\}\) y la segunda
+\(\{\{b\},\{a,b\}\}\). Juntas tienen \(4=2^2\) elementos.
+\end{ejemplo}
+
+\begin{corolario}[Crecimiento estricto en el caso finito]
+Si \(A\) es finito, se cumple \(|A|<|\rho(A)|\). Las partes
+\(\{a\}\), una por cada \(a\in A\), son distintas y se suma al
+menos la parte \(\varnothing\).
+\end{corolario}
+
+\subsubsection{Inyecciones y principio del palomar}
+
+\begin{definicion}[Función inyectiva]
+Una función \(f\colon A\to B\) es \emph{inyectiva} si asigna imágenes
+distintas a elementos distintos. Para cualesquiera \(x,y\in A\),
+\begin{align*}
+  x\ne y &\Rightarrow f(x)\ne f(y),\\
+  f(x)=f(y) &\Rightarrow x=y.
+\end{align*}
+Las dos formulaciones son contrarrecíprocas. Cada elemento de \(B\)
+tiene a lo sumo una \emph{preimagen}, es decir, un elemento de \(A\)
+al que \(f\) asigna ese valor.
+\end{definicion}
+
+\begin{proposicion}[Principio del palomar]
+Si cada uno de \(m\) objetos se asigna a uno de \(n\) casilleros y
+\(m>n\), algún casillero recibe dos objetos distintos.
+\end{proposicion}
+
+\begin{proof}
+Si cada casillero recibiera a lo sumo un objeto, habría a lo sumo
+\(n\) objetos asignados. Esto contradice \(m>n\). Así, toda función
+entre conjuntos finitos de esas cardinalidades tiene dos entradas
+distintas con la misma imagen.
+\end{proof}
+
+\subsubsection{Comparación y orden de cardinalidades}
+
+\begin{definicion}[Comparación por inyecciones]\label{def:u2-comparacion}
+Para cualesquiera conjuntos \(A,B\), la comparación de cardinalidades
+se establece por
+\[
+  |A|\le |B|
+  \quad\Leftrightarrow\quad
+  \text{existe una función inyectiva \(f\colon A\to B\)}.
+\]
+Esta formulación extiende la comparación a los conjuntos infinitos.
+En ese caso, el \emph{número cardinal} permite comparar tamaños más
+allá de los valores naturales.
+\end{definicion}
+
+\begin{definicion}[Igualdad y desigualdad estricta]
+La igualdad de cardinales se expresa mediante inyecciones en ambos
+sentidos. La desigualdad estricta exige que una de esas inyecciones
+exista y que la otra sea imposible.
+\begin{align*}
+  |A|=|B|
+    &\Leftrightarrow (|A|\le|B|)\land(|B|\le|A|),\\
+  |A|<|B|
+    &\Leftrightarrow (|A|\le|B|)\land(|A|\ne|B|)\\
+    &\Leftrightarrow (|A|\le|B|)\land(|B|\nleq|A|).
+\end{align*}
+\end{definicion}
+
+\begin{ejemplo}[Comparación finita, p.~110]
+Para \(A=\{a,b\}\) y \(B=\{3,7,x\}\), con los elementos de cada
+conjunto distintos, \(a\mapsto3\) y \(b\mapsto7\) definen una
+inyección \(A\to B\). El principio del palomar excluye una
+inyección \(B\to A\), por lo que \(|A|<|B|\). En general, si dos
+conjuntos finitos tienen \(m\le n\) elementos, se enumeran y se
+asocia el elemento \(i\)-ésimo de uno al \(i\)-ésimo del otro,
+para \(1\le i\le m\).
+\end{ejemplo}
+
+\begin{samepage}
+\begin{propiedad}[Orden entre cardinales]\label{prop:u2-orden}
+La relación \(\le\) entre cardinales es reflexiva, antisimétrica
+y transitiva.
+\end{propiedad}
+
+\begin{proof}
+La identidad \(a\mapsto a\) establece \(|A|\le|A|\). Si
+\(|A|\le|B|\) y \(|B|\le|A|\), la definición de igualdad da
+\(|A|=|B|\), que es la antisimetría entre cardinales.
+
+Para la transitividad, sean \(f\colon A\to B\) y
+\(g\colon B\to C\) inyectivas. Si \(g(f(x))=g(f(y))\), la
+inyectividad de \(g\) da \(f(x)=f(y)\), y la de \(f\) da \(x=y\).
+La composición \(x\mapsto g(f(x))\) prueba \(|A|\le|C|\).
+\end{proof}
+\end{samepage}
+
+\begin{propiedad}[Encadenamiento de comparaciones]
+Si \(|A|<|B|\le|C|\) o \(|A|\le|B|<|C|\), entonces \(|A|<|C|\).
+\end{propiedad}
+
+\begin{proof}
+En ambos casos, la transitividad de la Propiedad~\ref{prop:u2-orden}
+da \(|A|\le|C|\). Si \(|C|\le|A|\), se obtendría
+\(|B|\le|A|\) en el primer caso y \(|C|\le|B|\) en el segundo.
+Cada conclusión contradice la desigualdad estricta de la hipótesis
+respectiva.
+\end{proof}
+
+\begin{nota}[Inclusión de conjuntos y comparación de tamaños]
+Si \(A\subseteq B\), la función de inclusión \(a\mapsto a\) de \(A\)
+en \(B\) es inyectiva. En particular, \(|\varnothing|\le|B|\)
+para todo \(B\). Una función total \(B\to\varnothing\) existe
+solamente si \(B=\varnothing\), por lo que
+\(|\varnothing|<|B|\) si \(B\ne\varnothing\).
+\end{nota}
+
+\subsubsection{Biyecciones e igualdad de cardinalidades}
+
+\begin{definicion}[Sobreyectividad y biyección]
+Una función \(f\colon A\to B\) es \emph{sobreyectiva} si para todo
+\(b\in B\) existe \(a\in A\) con \(f(a)=b\). Es \emph{biyectiva} si
+es inyectiva y sobreyectiva. Por tanto, cada \(b\in B\) tiene una
+preimagen única, que se denota \(f^{-1}(b)\). La p.~162 también
+llama \emph{coordinación} a esta correspondencia.
+\end{definicion}
+
+\begin{teorema}[Cantor--Schröder--Bernstein, p.~164]\label{teo:u2-csb}
+Si existen inyecciones \(f\colon A\to B\) y \(g\colon B\to A\),
+existe una biyección \(h\colon A\to B\).
+\end{teorema}
+
+\begin{proof}[Demostración del enunciado de la p.~164]
+Se comienza por los elementos de \(A\) que carecen de
+preimagen por \(g\). Se definen estos elementos y sus sucesivas
+imágenes por \(g\circ f\) mediante
+\[
+  A_0=A\setminus g(B),\qquad A_{n+1}=g(f(A_n)),\qquad
+  C=\bigcup_{n\ge0} A_n.
+\]
+Para un subconjunto \(S\subseteq A\), \(f(S)\) denota la imagen
+\(\{f(a)\mid a\in S\}\), y se usa la misma convención para \(g\).
+Se construye la aplicación \(h\colon A\to B\) dada por
+\[
+  h(a)=
+  \begin{cases}
+    f(a), & a\in C,\\
+    g^{-1}(a), & a\in A\setminus C .
+  \end{cases}
+\]
+La segunda rama está definida, ya que \(A_0\subseteq C\)
+implica \(A\setminus C\subseteq g(B)\), y la inyectividad de
+\(g\) hace única la preimagen.
+
+Para ver que las dos ramas cubren partes disjuntas de \(B\),
+se prueba que \(g(b)\in C\) equivale a \(b\in f(C)\).
+Si \(g(b)\in C\), se tiene \(g(b)\notin A_0\), por lo que
+\(g(b)\in A_{n+1}=g(f(A_n))\) para algún \(n\ge0\). La
+inyectividad de \(g\) da \(b\in f(A_n)\subseteq f(C)\).
+Si \(b=f(a)\) con \(a\in A_n\), entonces
+\(g(b)\in A_{n+1}\subseteq C\).
+
+Ahora \(f\) restringida a \(C\) es una biyección sobre \(f(C)\).
+La equivalencia probada hace que \(g\) restrinja a una
+biyección de \(B\setminus f(C)\) sobre \(A\setminus C\).
+La segunda rama de \(h\) es su inversa. Ambas ramas, juntas,
+son una biyección de \(A\) sobre \(B\).
+\end{proof}
+
+\begin{ejemplo}[Desplazamiento de los naturales]
+Tomemos \(A=\mathbb N\), \(B=\mathbb N\setminus\{0\}\),
+\(f(n)=n+1\) y \(g(b)=b\). Se obtiene \(A_0=\{0\}\) y
+\(A_n=\{n\}\) para cada \(n\). Entonces \(C=A\), por lo que
+la construcción usa \(f\) en todos los elementos. Si \(g\)
+es sobreyectiva, \(A_0=\varnothing\), también
+\(C=\varnothing\), y la construcción usa siempre \(g^{-1}\).
+\end{ejemplo}
+
+\begin{corolario}[Igualdad por biyección]
+\(|A|=|B|\) si y solo si existe una biyección \(A\to B\).
+\end{corolario}
+
+\begin{proof}
+Por la Definición~\ref{def:u2-comparacion}, la igualdad da las
+dos inyecciones que requiere el Teorema~\ref{teo:u2-csb}. Si ya se
+dispone de una biyección \(h\colon A\to B\), tanto \(h\) como su
+inversa \(h^{-1}\colon B\to A\) son inyectivas. La inyectividad de
+la inversa sigue de que \(h^{-1}(b)=h^{-1}(b')=a\) implica
+\(b=h(a)=b'\).
+\end{proof}
+
+\subsection{Conjuntos contables y diagonalización}
+
+Una enumeración asigna un índice distinto a cada elemento.
+El recorrido por diagonales enumera parejas porque en cada
+diagonal hay un número finito de puntos. En cambio, para
+descartar una pretendida enumeración de subconjuntos se elige
+un elemento que discrepe de cada fila en su propio índice.
+
+\subsubsection{Contabilidad y subconjuntos de los naturales}
+
+\begin{definicion}[Conjunto contable o numerable]
+En la terminología de la p.~141, un conjunto infinito \(A\) es
+\emph{contable} o \emph{numerable} si \(|A|=|\mathbb N|\).
+El cardinal de los naturales se denota \(\aleph_0=|\mathbb N|\)
+y se lee «álef cero».
+
+La expresión \emph{a lo sumo contable} indica
+\(|A|\le|\mathbb N|\). Todo conjunto finito de \(n\) elementos
+cumple esta condición, pues puede asignarles índices distintos de
+\(0\) a \(n-1\). Si \(n=0\), se usa la función vacía.
+\end{definicion}
+
+\begin{samepage}
+\begin{propiedad}[Criterio para conjuntos infinitos]\label{prop:u2-criterio}
+Si \(A\) es infinito y \(|A|\le|\mathbb N|\), entonces
+\(|A|=|\mathbb N|\).
+\end{propiedad}
+
+\begin{proof}
+Sea \(u\colon A\to\mathbb N\) inyectiva y sea
+\(S=\{u(a)\mid a\in A\}\) su imagen. \(S\) es infinito porque
+cada elemento de \(S\) tiene una única preimagen y \(A\) es infinito.
+
+Sea \(s_0\) el menor elemento de \(S\). Elegido \(s_n\), se toma como
+\(s_{n+1}\) el menor elemento de \(S\) que es mayor que \(s_n\).
+En cada paso existe un siguiente elemento, pues si todos fueran
+menores o iguales que \(s_n\), \(S\) estaría contenido en el conjunto
+finito \(\{0,\ldots,s_n\}\).
+
+A cada \(n\) se asigna la única preimagen de \(s_n\) por \(u\).
+Como los \(s_n\) son distintos, esa asignación es una inyección
+\(\mathbb N\to A\). Con la inyección inicial queda demostrada la
+igualdad de cardinalidades.
+\end{proof}
+\end{samepage}
+
+\begin{advertencia}[Hipótesis de infinitud, p.~141]
+La Propiedad~\ref{prop:u2-criterio} requiere que \(A\) sea
+infinito. Por ejemplo, \(|\varnothing|\le|\mathbb N|\) y
+\(|\varnothing|=0<|\mathbb N|\).
+\end{advertencia}
+
+\begin{ejemplo}[Naturales positivos, pares e impares]
+\(\mathbb N^{+}=\mathbb N\setminus\{0\}\) es el conjunto de los
+naturales positivos. Sean \(P=\{2n\mid n\in\mathbb N\}\) los pares e
+\(I=\{2n+1\mid n\in\mathbb N\}\) los impares. En particular, \(0\in P\).
+La división entera por \(2\) da \(\mathbb N=P\cup I\) y
+\(P\cap I=\varnothing\).
+
+\begin{samepage}
+Para \(B\) igual a cualquiera de estos tres conjuntos, la inclusión
+\(b\mapsto b\) prueba \(|B|\le|\mathbb N|\). La columna central da
+una aplicación en el sentido inverso. La última muestra cómo
+recuperar la preimagen única de cada \(b\in B\).
+
+\begin{center}
+  \begin{tabular}{@{}lll@{}}
+    \toprule
+    Conjunto \(B\) & Asignación de \(n\in\mathbb N\) & Preimagen de \(b\in B\) \\
+    \midrule
+    \(\mathbb N^+\) & \(n\mapsto n+1\) & \(n=b-1\) \\
+    Pares \(P\) & \(n\mapsto 2n\) & \(n=b/2\) \\
+    Impares \(I\) & \(n\mapsto 2n+1\) & \(n=(b-1)/2\) \\
+    \bottomrule
+  \end{tabular}
+\end{center}
+\end{samepage}
+
+Las tres funciones son biyecciones y
+\(|\mathbb N^+|=|P|=|I|=|\mathbb N|\). Cada uno de esos conjuntos
+está incluido propiamente en \(\mathbb N\). Quitar el cero o
+quedarse solamente con los pares conserva, en estos ejemplos, el
+cardinal \(\aleph_0\).
+\end{ejemplo}
+
+\subsubsection{Enumeración de pares de naturales}
+
+\begin{teorema}[Cardinalidad del producto cartesiano, pp.~125--140]\label{teo:u2-pares}
+Para \(\mathbb N^2=\mathbb N\times\mathbb N\), se cumple
+\(|\mathbb N^2|=|\mathbb N|\).
+\end{teorema}
+
+\begin{proof}
+La función \(n\mapsto(n,n)\) es inyectiva y prueba
+\(|\mathbb N|\le|\mathbb N^2|\). Para la otra inyección,
+ordenamos los pares \((i,j)\) por suma \(s=i+j\) creciente y,
+para cada \(s\), por primera componente \(i\) creciente.
+
+El grupo de suma \(s\) consta de los \(s+1\) pares
+\((0,s),(1,s-1),\ldots,(s,0)\). Los grupos con sumas
+\(0,1,\ldots,s-1\) contienen, respectivamente, \(1,2,\ldots,s\)
+pares. El total anterior al grupo de suma \(s\) es
+\[
+  T_s=\sum_{k=1}^{s} k=\frac{s(s+1)}{2}.
+\]
+Para obtener la fórmula se suma la serie \(1+\cdots+s\) con la
+misma serie en orden inverso, lo que da \(2T_s=s(s+1)\). En
+el caso \(s=0\) la suma está vacía y vale \(0\).
+
+Dentro del grupo de suma \(s\), el par \((i,j)\) tiene
+\(i\) pares anteriores. Con índices desde \(0\) se obtiene la
+función \(\pi\colon\mathbb N^2\to\mathbb N\) dada por
+\[
+  \pi(i,j)=T_{i+j}+i=\frac{(i+j)(i+j+1)}{2}+i.
+\]
+Todo par de suma \(s\) recibe un índice \(t\) con
+\(T_s\le t<T_{s+1}\), pues \(T_{s+1}=T_s+s+1\).
+Estos grupos de índices son disjuntos. Si dos pares tienen el
+mismo índice, primero coinciden sus sumas \(s\), luego sus
+primeras componentes \(i=t-T_s\) y finalmente sus segundas
+componentes \(j=s-i\). Así, \(\pi\) es inyectiva y prueba
+\(|\mathbb N^2|\le|\mathbb N|\).
+\end{proof}
+
+\begin{propiedad}[Recuperación del par a partir de su índice]
+\(\pi\) es sobreyectiva. Para cada \(t\in\mathbb N\) hay un único
+\(s\in\mathbb N\) tal que \(T_s\le t<T_{s+1}\), porque \(T_s\)
+crece estrictamente, empieza en \(0\) y supera cualquier cota.
+Entonces \(i=t-T_s\) satisface \(0\le i\le s\). El par
+\((i,s-i)\) tiene índice \(t\).
+\end{propiedad}
+
+\begin{samepage}
+\begin{ejemplo}[Primeros grupos de pares]
+Por ejemplo, \(T_3=6\) y \(\pi(2,1)=6+2=8\).
+
+\begin{center}
+  \begin{tabular}{@{}cll@{}}
+    \toprule
+    Suma \(s\) & Pares en orden & Índices \\
+    \midrule
+    \(0\) & \((0,0)\) & \(0\) \\
+    \(1\) & \((0,1),(1,0)\) & \(1,2\) \\
+    \(2\) & \((0,2),(1,1),(2,0)\) & \(3,4,5\) \\
+    \(3\) & \((0,3),(1,2),(2,1),(3,0)\) & \(6,7,8,9\) \\
+    \bottomrule
+  \end{tabular}
+\end{center}
+\end{ejemplo}
+\end{samepage}
+
+\subsubsection{Enteros y racionales positivos}
+
+\begin{ejemplo}[Los enteros, ejercicio de la p.~112]
+Sea \(\mathbb Z\) el conjunto de los enteros. La función
+\(v\colon\mathbb Z\to\mathbb N\) dada por
+\[
+  v(z)=
+  \begin{cases}
+    2z, & z\ge 0,\\
+    -2z-1, & z<0
+  \end{cases}
+\]
+asigna pares a los enteros no negativos e impares a los negativos.
+Dentro de cada caso, la igualdad de imágenes implica la igualdad de
+entradas. Entre casos, las imágenes tienen distinta paridad. Por
+tanto \(v\) es inyectiva y \(|\mathbb Z|\le|\mathbb N|\).
+
+La inclusión \(\mathbb N\subseteq\mathbb Z\) prueba la desigualdad
+inversa. La función \(v\) enumera los enteros en el orden
+\(0,-1,1,-2,2,\ldots\), pues la preimagen de \(2k\) es \(k\)
+y la de \(2k+1\) es \(-k-1\) para \(k\in\mathbb N\).
+\end{ejemplo}
+
+\begin{ejemplo}[Los racionales positivos, ejercicio de la p.~112]
+Sea \(\mathbb Q\) el conjunto de los racionales y
+\(\mathbb Q^+=\{x\in\mathbb Q\mid x>0\}\). Para cada
+\(r\in\mathbb Q^+\), se toma el menor \(d(r)\in\mathbb N^+\)
+tal que \(p(r)=r\,d(r)\) es un natural positivo. Ese denominador
+existe porque \(r\) admite alguna representación como cociente de
+naturales positivos. Una vez fijado \(d(r)\), \(p(r)\) queda
+determinado.
+
+Usamos la función \(\pi\) del Teorema~\ref{teo:u2-pares}. Si dos
+racionales tienen el mismo índice \(\pi(p(r),d(r))\), la
+inyectividad de \(\pi\) iguala los pares de numerador y
+denominador. Por lo tanto, los dos cocientes coinciden y
+\(|\mathbb Q^+|\le|\mathbb N|\).
+
+Por ejemplo, \(1/2=2/4\) queda asociado al par \((1,2)\).
+La inyección \(n\mapsto n+1\) de \(\mathbb N\) en \(\mathbb Q^+\)
+completa la igualdad \(|\mathbb Q^+|=|\mathbb N|\).
+\end{ejemplo}
+
+\begin{samepage}
+\subsubsection{Diagonalización del conjunto de partes}
+\begin{teorema}[Conjunto de partes de los naturales, pp.~142--147]\label{teo:u2-cantor-n}
+\[
+  |\mathbb N|<|\rho(\mathbb N)|.
+\]
+En particular, el conjunto de todos los subconjuntos de \(\mathbb N\)
+es no contable.
+\end{teorema}
+
+\begin{proof}
+La aplicación \(n\mapsto\{n\}\) es inyectiva, pues
+\(\{n\}=\{m\}\) implica \(n=m\). Así, \(|\mathbb N|\le|\rho(\mathbb N)|\).
+
+Supongamos por absurdo que existe una inyección
+\(h\colon\rho(\mathbb N)\to\mathbb N\). Para cada \(n\in\mathbb N\),
+sea \(S_n\) la única preimagen de \(n\) por \(h\) si existe,
+y \(S_n=\varnothing\) si \(n\) queda fuera de la imagen de \(h\).
+Cada \(B\subseteq\mathbb N\) aparece en esta lista como \(S_{h(B)}\).
+
+Formamos el \emph{conjunto diagonal}
+\[
+  D=\{n\in\mathbb N\mid n\notin S_n\}.
+\]
+Como \(D\subseteq\mathbb N\), la lista debería contenerlo.
+Si \(k=h(D)\), entonces \(D=S_k\). Los dos valores posibles
+de la pertenencia de \(k\) dan contradicciones.
+\begin{align*}
+  k\in D &\Rightarrow k\notin S_k\Rightarrow k\notin D,\\
+  k\notin D &\Rightarrow k\in S_k\Rightarrow k\in D.
+\end{align*}
+Por tanto, no existe una inyección de \(\rho(\mathbb N)\) en
+\(\mathbb N\). Junto con la inyección \(n\mapsto\{n\}\), esto
+prueba \(|\mathbb N|<|\rho(\mathbb N)|\).
+\end{proof}
+\end{samepage}
+
+\begin{samepage}
+\begin{ejemplo}[Lectura de la diagonal]
+En una lista de subconjuntos \(S_i\), sea \(m_{ij}=1\) si
+\(j\in S_i\) y \(m_{ij}=0\) si \(j\notin S_i\). La fila de \(D\)
+se obtiene invirtiendo los valores de la diagonal. En la columna
+\(i\), la fila de \(D\) difiere de la fila de \(S_i\).
+
+\begin{center}
+  \begin{tabular}{@{}lcccc@{}}
+    \toprule
+    Subconjunto & \(j=0\) & \(j=1\) & \(j=2\) & \(\cdots\) \\
+    \midrule
+    \(S_0\) & \(\boldsymbol{m_{00}}\) & \(m_{01}\) & \(m_{02}\) & \(\cdots\) \\
+    \(S_1\) & \(m_{10}\) & \(\boldsymbol{m_{11}}\) & \(m_{12}\) & \(\cdots\) \\
+    \(S_2\) & \(m_{20}\) & \(m_{21}\) & \(\boldsymbol{m_{22}}\) & \(\cdots\) \\
+    \(\vdots\) & \(\vdots\) & \(\vdots\) & \(\vdots\) & \(\ddots\) \\
+    \midrule
+    \(D\) & \(1-m_{00}\) & \(1-m_{11}\) & \(1-m_{22}\) & \(\cdots\) \\
+    \bottomrule
+  \end{tabular}
+\end{center}
+\end{ejemplo}
+\end{samepage}
+
+\begin{teorema}[Generalización del argumento diagonal, p.~149]
+Para todo conjunto \(A\), se cumple \(|A|<|\rho(A)|\).
+\end{teorema}
+
+\begin{proof}
+La asignación \(a\mapsto\{a\}\) prueba \(|A|\le|\rho(A)|\).
+Si hubiera una inyección \(h\colon\rho(A)\to A\), la versión
+indexada por \(A\) del argumento tomaría
+\[
+  D=\{h(B)\mid B\in\rho(A)\ \text{y}\ h(B)\notin B\}.
+\]
+Se tiene \(D\subseteq A\), así que \(h(D)\in A\). Puesto que
+\(h(B)=h(D)\) solo si \(B=D\), obtenemos
+\begin{align*}
+  h(D)\in D
+    &\Leftrightarrow
+      \exists B\in\rho(A)\,\bigl(h(B)=h(D)\land h(B)\notin B\bigr)\\
+    &\Leftrightarrow h(D)\notin D.
+\end{align*}
+La contradicción descarta \(h\) y prueba la desigualdad estricta.
+\end{proof}
+
+\subsubsection{Cardinalidad de los reales}
+\begin{propiedad}[Comparación con los naturales, pp.~157--158]
+Si \(\mathbb R\) denota el conjunto de los reales, se cumple
+\(|\mathbb N|<|\mathbb R|\). Se escribe \(c=|\mathbb R|\)
+para el \emph{cardinal del continuo}.
+\end{propiedad}
+
+\begin{proof}[Desarrollo del argumento diagonal indicado en la p.~157]
+La inclusión \(n\mapsto n\) da \(|\mathbb N|\le|\mathbb R|\).
+Supongamos que existe una inyección \(j\colon(0,1)\to\mathbb N\).
+Formamos una lista \(r_0,r_1,\ldots\) poniendo en la posición
+\(i\) el único número con \(j(r_i)=i\) si \(i\) está en la
+imagen de \(j\), y \(1/2\) en caso contrario. La lista contiene
+todo \((0,1)\), aunque puede repetir elementos.
+
+Sea \(d_{ij}\) el dígito en la posición \(j+1\) de la expansión
+decimal de \(r_i\). Se elige la expansión que no termina en
+una cola infinita de nueves. Cuando dos expansiones difieren
+por primera vez en la posición \(k\), su diferencia en ese
+dígito es al menos \(10^{-k}\). Los dígitos posteriores
+pueden compensarla solo si uno de los decimales tiene desde
+entonces todos nueves y el otro todos ceros, pues
+\(\sum_{j>k}9\cdot10^{-j}=10^{-k}\).
+
+Se define el número que contradice la enumeración por
+\[
+  e_i=
+  \begin{cases}
+    2, & d_{ii}=1,\\
+    1, & d_{ii}\ne1 ,
+  \end{cases}
+  \qquad
+  r=\sum_{i\ge0}e_i\,10^{-(i+1)}.
+\]
+Los dígitos \(e_i\) garantizan \(1/9\le r\le 2/9\), de modo
+que \(r\in(0,1)\), y esa expansión tampoco tiene cola de
+nueves. El dígito \(e_i\) difiere de \(d_{ii}\), así que
+\(r\ne r_i\) para cada \(i\). La contradicción descarta \(j\).
+Toda inyección \(\mathbb R\to\mathbb N\) se restringiría a
+una inyección \((0,1)\to\mathbb N\). Por tanto,
+\(|\mathbb N|<|\mathbb R|\).
+\end{proof}
+
+\begin{proposicion}[El continuo y los subconjuntos de los naturales]
+Se escribe \(2^{\aleph_0}=|\rho(\mathbb N)|\). El cardinal
+del continuo satisface \(c=2^{\aleph_0}\).
+\end{proposicion}
+
+\begin{proof}
+Para cada \(A\subseteq\mathbb N\) se forma un real en
+\((0,1)\) cuya expansión decimal tiene en la posición
+\(i+1\) un \(2\) cuando \(i\in A\) y un \(1\) cuando
+\(i\notin A\). Si dos subconjuntos difieren en \(i\),
+sus expansiones difieren en ese dígito. Las dos
+expansiones carecen de colas de nueves, de modo que
+representan números distintos. Esto da una inyección
+de \(\rho(\mathbb N)\) en \(\mathbb R\).
+
+En el otro sentido, enumeramos los racionales como
+\(q_0,q_1,\ldots\). Podemos obtener esta lista a partir
+de una enumeración de los racionales positivos,
+intercalando sus opuestos y agregando \(0\).
+A cada \(x\in\mathbb R\) se le asigna
+\[
+  D_x=\{i\in\mathbb N\mid q_i<x\}.
+\]
+Si \(x<y\), existe un racional entre ambos. En efecto,
+se elige un entero positivo \(m\) con \(m(y-x)>1\)
+y se toma \(k=\lfloor mx\rfloor+1\). Se cumple
+\(mx<k\le mx+1<my\), así que \(x<k/m<y\).
+Un índice de \(k/m\) pertenece a \(D_y\) y
+queda fuera de \(D_x\). Así, \(x\mapsto D_x\)
+es inyectiva. El Teorema~\ref{teo:u2-csb} da
+la igualdad de cardinalidades.
+\end{proof}
+
+\begin{definicion}[Hipótesis del continuo, p.~158]
+En \(\mathrm{ZFC}\), la teoría de conjuntos de
+Zermelo--Fraenkel con el axioma de elección,
+\(\aleph_1\) es el menor cardinal estrictamente
+mayor que \(\aleph_0\). Como \(\aleph_0<c\),
+se tiene \(\aleph_1\le c\). La \emph{hipótesis
+del continuo} (\(\mathrm{HC}\)) afirma que
+\[
+  c=\aleph_1,\qquad\text{equivalentemente}\qquad
+  2^{\aleph_0}=\aleph_1.
+\]
+Si la igualdad se cumple, no hay un cardinal
+estrictamente entre \(\aleph_0\) y \(c\), por
+minimalidad de \(\aleph_1\). Si la igualdad falla,
+\(\aleph_1\) es un cardinal intermedio.
+\end{definicion}
+
+\begin{teorema}[Independencia de la hipótesis del continuo]
+Si \(\mathrm{ZFC}\) es consistente, tanto
+\(\mathrm{ZFC}+\mathrm{HC}\) como
+\(\mathrm{ZFC}+\neg\mathrm{HC}\) son consistentes.
+Por tanto, bajo esa hipótesis, en \(\mathrm{ZFC}\)
+la igualdad \(c=\aleph_1\) es independiente.
+\end{teorema}
+
+El resultado de Gödel da la consistencia relativa de
+\(\mathrm{ZFC}+\mathrm{HC}\), y el de Cohen da la de
+\(\mathrm{ZFC}+\neg\mathrm{HC}\). Si \(\mathrm{ZFC}\)
+probara \(\mathrm{HC}\), al agregar \(\neg\mathrm{HC}\)
+se obtendría una contradicción. Si probara su negación,
+la contradicción aparecería al agregar \(\mathrm{HC}\).
+Así se responde la pregunta de la p.~158 dentro de la
+axiomática indicada.
+\href{https://plato.stanford.edu/entries/continuum-hypothesis/}{Koellner,
+\emph{The Continuum Hypothesis}, §~1}.
+
+\subsection{Aplicación a programas y funciones}
+
+Las funciones binarias bastan para comparar el conjunto de
+todas las funciones con los programas que pueden computarlas.
+Cada subconjunto de \(\mathbb N\) determina una función
+binaria distinta, mientras que los programas admiten
+descripciones finitas.
+
+\subsubsection{Funciones características}
+
+El apunte representa entradas y salidas mediante códigos binarios
+que se pueden leer como naturales. Un programa computa una
+función total \(f\colon\mathbb N\to\mathbb N\) si para cada
+entrada \(n\) termina y devuelve \(f(n)\).
+
+\begin{definicion}[Conjuntos de funciones y función característica]
+Sea \(\mathcal F\) el conjunto de todas las funciones totales
+\(\mathbb N\to\mathbb N\). Sea \(\mathcal F_{01}\subseteq\mathcal F\)
+el conjunto de aquellas que solo toman valores en \(\{0,1\}\).
+
+Para cada \(A\subseteq\mathbb N\), la \emph{función característica}
+\(\chi_A\) pertenece a \(\mathcal F_{01}\) y se define por
+\[
+  \chi_A(n)=
+  \begin{cases}
+    1, & n\in A,\\
+    0, & n\notin A.
+  \end{cases}
+\]
+\end{definicion}
+
+\begin{proposicion}[Correspondencia entre subconjuntos y funciones binarias]
+La aplicación \(A\mapsto\chi_A\) es una biyección de
+\(\rho(\mathbb N)\) en \(\mathcal F_{01}\). Por tanto,
+\[
+  |\mathbb N|<|\rho(\mathbb N)|=|\mathcal F_{01}|\le|\mathcal F|.
+\]
+\end{proposicion}
+
+\begin{proof}
+Si \(\chi_A=\chi_B\), entonces para cada \(n\) se cumple
+\[
+  n\in A\ \Leftrightarrow\ \chi_A(n)=1\
+    \Leftrightarrow\ \chi_B(n)=1\ \Leftrightarrow\ n\in B.
+\]
+La igualdad por pertenencia da \(A=B\), lo que prueba
+la inyectividad. Dada \(f\in\mathcal F_{01}\), el subconjunto
+\(A_f=\{n\in\mathbb N\mid f(n)=1\}\) satisface \(\chi_{A_f}=f\),
+pues \(f\) solo puede tomar los dos valores indicados. Esto
+prueba la sobreyectividad.
+
+La desigualdad estricta proviene del
+Teorema~\ref{teo:u2-cantor-n}, y la última comparación se debe
+a la inclusión \(\mathcal F_{01}\subseteq\mathcal F\).
+\end{proof}
+
+\begin{ejemplo}[Casos de funciones características]
+\(\chi_{\varnothing}\) vale \(0\) en todas las entradas,
+\(\chi_{\mathbb N}\) vale \(1\) en todas, y \(\chi_P\) vale \(1\)
+exactamente en los naturales pares.
+\end{ejemplo}
+
+\begin{samepage}
+\subsubsection{Codificación de programas}
+\begin{proposicion}[A lo sumo tantos programas como naturales]\label{prop:u2-prog}
+Sea \(\mathrm{PROG}\) el conjunto de los programas escritos como
+textos finitos en una representación fija. Entonces
+\(|\mathrm{PROG}|\le|\mathbb N|\).
+\end{proposicion}
+
+\begin{proof}
+Fijamos un alfabeto finito, es decir, un conjunto finito de
+símbolos para esos textos. Asignamos a cada símbolo un bloque
+binario distinto de la misma longitud. Un texto queda identificado
+por la cadena \(w=b_1\ldots b_k\) que resulta de concatenar sus
+bloques, con cada \(b_i\in\{0,1\}\). La longitud fija permite
+recuperar los símbolos a partir de \(w\).
+
+Para obtener un natural que preserve los ceros iniciales,
+anteponemos un \(1\) a la cadena \(w\). El código es el valor
+en base dos de \(1b_1\ldots b_k\),
+\[
+  \operatorname{cod}(w)=2^k+\sum_{i=1}^k b_i\,2^{k-i}.
+\]
+El código conserva la longitud y los bits del texto. Dado su
+valor, se recupera la escritura binaria y se quita el primer \(1\).
+Así se construye una inyección de \(\mathrm{PROG}\) en \(\mathbb N\).
+\end{proof}
+\end{samepage}
+
+\begin{ejemplo}[Ceros iniciales]
+Las cadenas \(01\) y \(1\) tienen el mismo valor si se leen
+directamente como números en base dos. Con la codificación anterior
+les corresponden \(5\) y \(3\), obtenidos al leer \(101\) y \(11\)
+en base dos. Si un texto vacío se admite, recibe el código \(1\).
+\end{ejemplo}
+
+\subsubsection{Existencia de funciones no computables}
+
+Como en la Unidad 1, \(\mathrm{PC}\) es el conjunto de todos
+los problemas computacionales y \(\mathrm{PCC}\) el de los que
+admiten un algoritmo que los resuelve.
+
+\begin{teorema}[Límite de la computabilidad por cardinalidad]
+Existen funciones totales \(\mathbb N\to\mathbb N\) que ningún
+programa computa. Esto ocurre incluso entre las funciones con
+valores en \(\{0,1\}\). En particular,
+\(\mathrm{PCC}\subsetneq\mathrm{PC}\).
+\end{teorema}
+
+\begin{proof}
+Sea \(\mathcal F_{\mathrm{comp}}\subseteq\mathcal F\) el conjunto
+de funciones totales computadas por algún programa. Para cada
+\(f\in\mathcal F_{\mathrm{comp}}\) elegimos el programa de menor
+código natural que la computa. El mínimo existe porque ese
+conjunto de códigos es un subconjunto no vacío de \(\mathbb N\).
+
+Un programa que computa una función total fija una única salida
+para cada entrada. Por ello, dos funciones distintas reciben
+programas distintos en la elección anterior y
+\(|\mathcal F_{\mathrm{comp}}|\le|\mathrm{PROG}|\).
+
+La Proposición~\ref{prop:u2-prog} y la correspondencia entre
+subconjuntos y funciones características dan
+\[
+  |\mathcal F_{\mathrm{comp}}|
+  \le|\mathrm{PROG}|
+  \le|\mathbb N|
+  <|\rho(\mathbb N)|
+  =|\mathcal F_{01}|
+  \le|\mathcal F|.
+\]
+Si todas las funciones de \(\mathcal F_{01}\) fueran computables,
+la inclusión en \(\mathcal F_{\mathrm{comp}}\) daría
+\(|\mathcal F_{01}|\le|\mathbb N|\), en contradicción con la
+cadena de comparaciones.
+
+Para una de esas funciones \(f\) no computables, el problema que
+pide la salida \(f(n)\) en cada entrada \(n\) pertenece a
+\(\mathrm{PC}\). Un algoritmo que lo resolviera computaría \(f\)
+en todas las entradas. Esto excluye ese problema de \(\mathrm{PCC}\)
+y prueba la inclusión propia.
+\end{proof}
+
+\finunidad

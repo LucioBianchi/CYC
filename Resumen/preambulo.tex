@@ -1,0 +1,50 @@
+\usepackage{iftex}
+\ifPDFTeX
+  \usepackage{lmodern}
+  \usepackage[T1]{fontenc}
+\else
+  \usepackage{fontspec}
+  \setmainfont{Latin Modern Roman}
+\fi
+
+\usepackage{babel}
+\babelprovide[main,import]{spanish}
+
+\usepackage{amsmath,amssymb}
+\IfFileExists{amsthm.sty}{%
+  \usepackage{amsthm}%
+}{%
+  \usepackage[amsmath,amsthm,thmmarks]{ntheorem}%
+}
+
+\usepackage[a4paper,margin=27mm]{geometry}
+\usepackage{enumitem,booktabs}
+\usepackage{tikz}
+\usepackage[hidelinks]{hyperref}
+
+\newcommand{\derecha}{\mathsf{D}}
+\newcommand{\izquierda}{\mathsf{I}}
+\newcommand{\quieto}{\mathsf{S}}
+\newcommand{\claseR}{\mathrm{R}}
+\newcommand{\claseRE}{\mathrm{RE}}
+\newcommand{\claseCoR}{\text{co-R}}
+\newcommand{\claseCoRE}{\text{co-RE}}
+\newcommand{\finunidad}{\end{document}}
+
+\raggedright
+\setlength{\parskip}{.4\baselineskip plus 1pt}
+\setlist{topsep=4pt,itemsep=2pt,parsep=0pt}
+
+\theoremstyle{plain}
+\newtheorem{teorema}{Teorema}[section]
+\newtheorem{proposicion}[teorema]{Proposición}
+\newtheorem{propiedad}[teorema]{Propiedad}
+\newtheorem{corolario}[teorema]{Corolario}
+
+\theoremstyle{definition}
+\newtheorem{definicion}[teorema]{Definición}
+\newtheorem{ejemplo}[teorema]{Ejemplo conceptual}
+
+\theoremstyle{remark}
+\newtheorem*{nota}{Nota}
+\newtheorem*{advertencia}{Advertencia}

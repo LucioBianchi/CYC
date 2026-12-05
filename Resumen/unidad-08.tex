@@ -1,0 +1,1033 @@
+\ifdefined\resumenintegrado\else
+\documentclass[11pt,a4paper]{article}
+\input{preambulo.tex}
+
+\hypersetup{
+  pdftitle={Computabilidad y Complejidad. Unidad 8},
+  pdfsubject={Análisis de algoritmos por conteo y por casos},
+  pdflang={es},
+  bookmarksdepth=3
+}
+\setcounter{tocdepth}{2}
+\setcounter{section}{7}
+
+\begin{document}
+
+{\LARGE\bfseries Computabilidad y Complejidad\par}
+{\large Resumen teórico de la Unidad 8\par}
+\medskip
+
+\textit{Material de referencia. Teoría Merged.pdf, pp.~381--431.}
+
+\begingroup
+\setlength{\parskip}{0pt}
+\tableofcontents
+\endgroup
+\fi
+
+\section{Análisis de algoritmos por conteo y por casos}
+
+La unidad parte de un algoritmo concreto y estima cuántas
+operaciones y cuánta memoria requiere. El conteo de las
+estructuras de control permite hallar el costo de una
+ejecución. Si el costo depende de los datos, se elige
+qué instancias comparar. En una secuencia que modifica
+un estado, también interesa cuánto cuestan en conjunto
+las llamadas.
+
+\subsection{Tiempo, espacio y operación elemental}
+
+\subsubsection{Instancias, tamaño y recursos}
+
+Las pp.~382--390 relacionan una instancia con la entrada
+de una máquina de Turing determinista (MTD). Un problema
+de decisión decidible puede admitir muchos algoritmos.
+La computabilidad garantiza que existe una decisora.
+El análisis de un algoritmo dado establece con qué
+recursos resuelve el problema. La comparación de costos
+permite estimar cómo cambia la exigencia de recursos
+al crecer el tamaño de la entrada.
+
+\begin{definicion}[Costos de una ejecución, pp.~393--395]
+Sea \(A\) un algoritmo y sea \(x\) una instancia.
+Fijamos una medida \(n=|x|\) y una unidad de conteo.
+El \emph{tiempo} \(t_A(x)\) es la cantidad de
+operaciones elementales efectuadas sobre \(x\).
+El \emph{espacio auxiliar} \(e_A(x)\) es la mayor
+cantidad de datos elementales que se mantienen a
+la vez durante la ejecución, excluida la
+representación de la entrada.
+\end{definicion}
+
+Las cotas asintóticas sobre \(t_A(x)\) o \(e_A(x)\)
+usan constantes uniformes para todas las instancias
+analizadas a partir de un umbral en \(|x|\).
+En una MTD se puede medir el tamaño por la longitud
+de la palabra y el tiempo por la cantidad de
+transiciones. Para un arreglo de claves, en los
+ejemplos siguientes \(n\) es la cantidad de elementos.
+Cada acceso por índice y cada comparación de claves
+se tratan como operaciones elementales en ese modelo.
+
+\begin{definicion}[Operación elemental, p.~395]
+Una operación elemental tiene un costo acotado
+por una constante independiente del tamaño de
+la entrada. La constante puede depender de la
+implementación. Comparar, sumar, multiplicar o
+asignar datos de tamaño fijo son ejemplos bajo
+el modelo de costo unitario.
+\end{definicion}
+
+\begin{advertencia}[Tamaño del dato operado]
+Una copia de un arreglo de \(n\) elementos requiere
+copiar sus elementos. En un modelo que mide bits,
+las operaciones sobre enteros de longitud variable
+se analizan en función de esa longitud. La elección
+de la unidad de costo es parte de la especificación
+del análisis.
+\end{advertencia}
+
+\begin{proposicion}[Principio de invarianza, pp.~392 y 398]
+Si dos implementaciones ejecutan las mismas operaciones
+elementales de un algoritmo y el costo de cada operación
+se mantiene entre constantes positivas, sus tiempos
+son del mismo orden asintótico. Se admite también un
+costo fijo de preparación por ejecución.
+\end{proposicion}
+
+\begin{proof}
+Para una implementación \(I\), sea \(a_I>0\) una
+cota inferior por operación y \(b_I>0\) una cota
+superior. Como hay \(t_A(x)\) operaciones, su
+tiempo \(T_I(x)\), incluida una preparación de
+costo acotado por \(d_I\), cumple
+\[
+  a_I t_A(x)\le T_I(x)\le b_I t_A(x)+d_I.
+\]
+Si \(t_A(x)\ge1\), el sumando \(d_I\) se puede
+absorber en una constante multiplicativa.
+En el caso que admite ejecuciones de cero
+operaciones, la afirmación se expresa como
+\(1+T_I(x)\in\Theta(1+t_A(x))\).
+Así, bajo las hipótesis, las constantes de
+implementación no alteran el orden.
+\end{proof}
+
+\subsubsection{Peor caso, mejor caso y caso promedio}
+
+\begin{definicion}[Elección de instancias, pp.~394--397 y 426]
+Sea \(\mathcal I_n\) el conjunto no vacío de
+instancias válidas de tamaño \(n\). Cuando se
+alcanzan los extremos, los tiempos de mejor y
+peor caso son
+\[
+  T_A^{\mathrm{mejor}}(n)=\min_{x\in\mathcal I_n}t_A(x),
+  \qquad
+  T_A^{\mathrm{peor}}(n)=\max_{x\in\mathcal I_n}t_A(x).
+\]
+Si \(p_n\) es una distribución discreta sobre
+\(\mathcal I_n\), se define el tiempo de caso promedio por
+\[
+  T_A^{\mathrm{prom}}(n)=
+     \sum_{x\in\mathcal I_n}p_n(x)t_A(x),
+  \qquad
+  \sum_{x\in\mathcal I_n}p_n(x)=1,\quad p_n(x)\ge0 .
+\]
+Se pueden definir las tres cantidades para espacio
+usando \(e_A(x)\) en las mismas expresiones.
+\end{definicion}
+
+\begin{proof}[Comparación de los casos]
+Para toda instancia \(x\) de tamaño \(n\),
+\(T_A^{\mathrm{mejor}}(n)\le t_A(x)\le
+T_A^{\mathrm{peor}}(n)\).
+Multiplicar por \(p_n(x)\) y sumar da
+\[
+  T_A^{\mathrm{mejor}}(n)\le
+  T_A^{\mathrm{prom}}(n)\le T_A^{\mathrm{peor}}(n).
+\]
+Cuando \(\mathcal I_n\) es finito, los extremos se
+alcanzan. En un dominio más general se pueden
+formular las cotas mediante ínfimo y supremo.
+\end{proof}
+
+\begin{nota}[Cota uniforme y origen de la aleatoriedad]
+Una cota que vale para toda entrada de longitud
+\(n\), como la de la Unidad 7 para una MTD,
+es una cota de peor caso. El caso promedio
+depende de la distribución de las instancias.
+Si el algoritmo usa elecciones internas aleatorias,
+puede haber costos distintos aun fijando \(x\).
+En ese caso se puede estudiar la esperanza
+respecto de esas elecciones con la entrada fija.
+\end{nota}
+
+\subsection{Estructuras de control}
+
+\subsubsection{Secuencias y condicionales}
+
+\begin{proposicion}[Secuencia de dos bloques, p.~402]
+Supongamos que \(P_1\) termina y luego se ejecuta
+\(P_2\). Si sus costos sobre una misma ejecución
+son \(t_1,t_2\), el costo conjunto es \(t_1+t_2\).
+En particular, cuando los dos costos están
+expresados en función del tamaño inicial \(n\),
+\[
+  t_1(n)+t_2(n)\in
+  \Theta\bigl(\max\{t_1(n),t_2(n)\}\bigr).
+\]
+\end{proposicion}
+
+\begin{proof}
+Se suman las operaciones efectivamente realizadas.
+Para costos no negativos, la suma queda entre
+\(\max\{t_1,t_2\}\) y \(2\max\{t_1,t_2\}\).
+Es la regla del máximo de la Unidad 6.
+\end{proof}
+
+\begin{nota}[Estado que recibe el segundo bloque]
+Si \(P_1\) transforma los datos, el costo \(t_2\)
+se calcula sobre el estado que deja \(P_1\).
+Para una cota en función del tamaño original,
+se expresa primero el costo del segundo
+bloque en términos de ese tamaño.
+\end{nota}
+
+\begin{proposicion}[Condicional, p.~403]
+Sea \(c(x)\) el costo de evaluar la condición
+y \(b(x)\) el costo de la rama ejecutada.
+Para esa instancia, el costo del condicional
+es \(c(x)+b(x)\). Si los costos de evaluar
+la condición, ejecutar la rama afirmativa y
+ejecutar la negativa valen \(t_1(n),t_2(n),t_3(n)\),
+respectivamente, se obtiene la cota
+\[
+  t_1(n)+\max\{t_2(n),t_3(n)\}
+  \in\Theta\bigl(\max\{t_1(n),t_2(n),t_3(n)\}\bigr).
+\]
+\end{proposicion}
+
+\begin{proof}
+Solo se suma la rama elegida a la evaluación de
+la condición. Si ambos resultados de la condición
+son realizables y los costos indicados son
+exactos, la expresión con el máximo es el
+peor costo exacto. En general, sean \(C\) y
+\(B\) los máximos de \(c(x)\) y \(b(x)\) sobre
+las instancias válidas de tamaño \(n\). Entonces
+\[
+  \max\{C,B\}\le\max_x(c(x)+b(x))\le C+B.
+\]
+La desigualdad de la izquierda se obtiene
+considerando una instancia que alcanza cada
+máximo por separado. Para estimar \(B\) se
+incluyen las ramas que se pueden ejecutar.
+\end{proof}
+
+\subsubsection{Iteraciones uniformes y sumas de costos}
+
+\begin{definicion}[Rango de un ciclo uniforme, pp.~404--407]
+Sea un ciclo \textbf{para} que recorre los
+enteros desde \(a\) hasta \(b\), ambos
+incluidos, con un incremento de una unidad.
+Si el cuerpo se ejecuta para cada índice del
+rango, el número de iteraciones es
+\[
+  r=\max\{0,b-a+1\}.
+\]
+Si \(a>b\), el rango es vacío y \(r=0\).
+\end{definicion}
+
+\begin{proposicion}[Costo del cuerpo y costo del control]
+Si \(P(i)\) cuesta \(t(i,n)\) en la iteración
+\(i\), el costo de los cuerpos es
+\(\sum_{i=a}^{b}t(i,n)\). Si el costo vale
+el mismo \(t(n)\) en todo el rango, esa
+suma se convierte en \(r\,t(n)\).
+Al contar una prueba final y el control
+elemental por vuelta, el costo total se
+expresa como
+\[
+  \sum_{i=a}^{b}t(i,n)+\Theta(1+r).
+\]
+\end{proposicion}
+
+\begin{proof}
+El cuerpo se ejecuta una vez por cada índice
+del rango. Una implementación usual inicializa
+el índice, realiza sus \(r\) actualizaciones y
+evalúa la condición \(r+1\) veces. Cada una
+de esas operaciones cuesta una cantidad
+acotada y positiva, por lo que el control
+tiene orden \(1+r\), incluso para un rango vacío.
+\end{proof}
+
+\begin{propiedad}[Sumas útiles, p.~405]
+Para \(m\in\mathbb N\), con suma vacía de valor \(0\),
+\[
+  \sum_{i=1}^{m}i=\frac{m(m+1)}2,
+  \qquad
+  \sum_{i=1}^{m}i^2=\frac{m(m+1)(2m+1)}6.
+\]
+\end{propiedad}
+
+\begin{proof}
+Las dos fórmulas dan \(0\) en \(m=0\).
+Al pasar de \(m\) a \(m+1\), los
+respectivos miembros derechos aumentan en
+\[
+  \frac{(m+1)((m+2)-m)}2=m+1
+\]
+y
+\[
+  \frac{(m+1)((m+2)(2m+3)-m(2m+1))}{6}=(m+1)^2.
+\]
+Esas diferencias incorporan exactamente
+el nuevo sumando de cada suma.
+\end{proof}
+
+\begin{ejemplo}[Límites que dependen de un índice exterior, p.~406]
+Si \(i\) recorre \(1,\ldots,m\), un ciclo
+interior de \(j=i\) a \(m\) ejecuta
+\(m-i+1\) iteraciones, y uno de \(j=1\)
+a \(i\) ejecuta \(i\). En ambos casos
+el cuerpo interior se ejecuta
+\(m(m+1)/2\) veces en total. Los límites
+interiores son funciones del índice
+exterior, cuyo rango entero se recorre.
+\end{ejemplo}
+
+\subsubsection{Iteraciones no uniformes y terminación}
+
+En un ciclo \textbf{mientras}, la condición
+se comprueba antes de la vuelta. En un
+\textbf{repetir hasta}, la primera vuelta se
+ejecuta antes de comprobar la condición.
+La cantidad de vueltas depende del estado
+alcanzado. Las pp.~408--417 estudian este
+caso mediante una función decreciente y
+mediante una recurrencia.
+
+\begin{propiedad}[Función decreciente sobre el estado]
+Si un ciclo tiene una función \(d\) del
+estado con valores en \(\mathbb N\), y cada
+vuelta completada reduce estrictamente \(d\),
+el ciclo termina después de a lo sumo \(d_0\)
+vueltas, donde \(d_0\) es su valor inicial.
+\end{propiedad}
+
+\begin{proof}
+Una disminución estricta entre naturales
+implica \(d_{r+1}\le d_r-1\). Por inducción,
+tras \(r\) vueltas vale \(d_r\le d_0-r\).
+Como \(d_r\ge0\), realizar más de \(d_0\)
+vueltas contradice esa desigualdad.
+Para afinar la cota se analiza cuánto
+disminuye \(d\) en cada vuelta.
+\end{proof}
+
+\subsubsection{Búsqueda binaria con pertenencia garantizada}
+
+\begin{ejemplo}[Algoritmo de las pp.~409--411]\label{ej:u8-binaria}
+Sea \(T[1..n]\) un arreglo ordenado de forma
+no decreciente. Se supone \(n\ge1\) y que
+la clave \(x\) aparece en \(T\). El
+intervalo candidato es \([i,j]\), con
+extremos incluidos.
+\begin{tabbing}
+\qquad\=\qquad\=\qquad\=\kill
+\textsc{BúsquedaBinaria} \((T[1..n],x)\)\\
+\> \(i\gets 1,\quad j\gets n\)\\
+\> \textbf{mientras} \(i<j\)\\
+\>\> \(k\gets i+\lfloor(j-i)/2\rfloor\)\\
+\>\> \textbf{si} \(x<T[k]\)\quad \(j\gets k-1\)\\
+\>\> \textbf{si} \(x=T[k]\)\quad \(i\gets k,\quad j\gets k\)\\
+\>\> \textbf{si} \(x>T[k]\)\quad \(i\gets k+1\)\\
+\> \textbf{devolver} \(i\)
+\end{tabbing}
+Los tres casos son mutuamente excluyentes.
+El punto medio es \(\lfloor(i+j)/2\rfloor\).
+En la p.~409 se imprime \texttt{\%} donde
+corresponde el cociente entero que usan
+las pp.~412--413.
+\end{ejemplo}
+
+\begin{proof}[Invariante del intervalo]
+Al comenzar cada vuelta, alguna aparición
+de \(x\) está en \([i,j]\), que tiene
+límites válidos. Al inicio lo garantiza
+la precondición. Si \(x<T[k]\), todas
+las claves de \(k\) a \(j\) son mayores
+que \(x\). Si \(x>T[k]\), todas las
+claves de \(i\) a \(k\) son menores
+que \(x\). Por eso la actualización
+correspondiente conserva una aparición.
+Si \(x=T[k]\), se conserva directamente
+el índice \(k\).
+
+Cuando el ciclo termina con \(i=j\),
+la aparición garantizada está en esa
+única posición. Si hay claves repetidas,
+se obtiene una aparición, que puede
+ser cualquiera de las que tienen ese valor.
+\end{proof}
+
+\begin{teorema}[Disminución del intervalo, pp.~411--415]\label{teo:u8-binaria}
+Sea \(d=j-i+1\). Después de una vuelta
+del ciclo con \(d\ge2\), el nuevo tamaño
+satisface \(1\le d'\le\lfloor d/2\rfloor\).
+El máximo número de vueltas sobre un
+arreglo de longitud \(n\ge1\) es
+\(\lfloor\log_2 n\rfloor\).
+\end{teorema}
+
+\begin{proof}
+Como \(k-i=\lfloor(d-1)/2\rfloor\), las
+tres actualizaciones producen los tamaños
+\[
+  d'=
+  \begin{cases}
+    k-i=\lfloor(d-1)/2\rfloor, & x<T[k],\\
+    1,                         & x=T[k],\\
+    j-k=\lfloor d/2\rfloor,    & x>T[k].
+  \end{cases}
+\]
+En la última línea se usa
+\(j-k=d-1-\lfloor(d-1)/2\rfloor\).
+La cota inferior viene del invariante.
+Estas igualdades tratan también los
+tamaños impares. Para \(d\ge2\),
+\(\lfloor d/2\rfloor<d\), así que el
+ciclo termina.
+
+Si \(d_r\) es el tamaño tras \(r\)
+vueltas, \(d_0=n\) y
+\(d_r\le\lfloor n/2^r\rfloor\).
+En \(r=\lfloor\log_2 n\rfloor\), ese
+lado derecho vale \(1\). Para alcanzar
+la cota, se puede tomar un arreglo de
+claves distintas y buscar \(x=T[n]\).
+Mientras \(i<j\), se obtiene \(k<j=n\)
+y siempre se toma la rama derecha.
+En esa ejecución
+\(d_r=\lfloor n/2^r\rfloor\), que es mayor
+que \(1\) para cada \(r<\lfloor\log_2 n\rfloor\).
+\end{proof}
+
+El techo del logaritmo de la p.~415 es
+una cota superior. El máximo exacto para
+\(n=7\) es de dos vueltas porque
+\(\lfloor\log_2 7\rfloor=2\).
+
+\begin{samepage}
+\begin{center}
+  \begin{tikzpicture}[x=.96cm,y=.66cm,font=\small]
+    \foreach \x/\valor in {1/2,2/4,3/5,4/7,5/9,6/13,7/16} {
+      \draw (\x-.5,0) rectangle (\x+.5,.72);
+      \node at (\x,.36) {\(\valor\)};
+      \node at (\x,1.02) {\(\x\)};
+    }
+    \draw[thick] (.5,-.4) -- (7.5,-.4) node[right] {\(d_0=7\)};
+    \draw[thick] (4.5,-1) -- (7.5,-1) node[right] {\(d_1=3\)};
+    \draw[thick] (6.5,-1.6) -- (7.5,-1.6) node[right] {\(d_2=1\)};
+    \fill (4,-.4) circle[radius=1.65pt];
+    \fill (6,-1) circle[radius=1.65pt];
+  \end{tikzpicture}
+
+  \small Búsqueda de \(16\). Los puntos señalan las dos
+  posiciones consultadas antes de llegar a \([7,7]\).
+\end{center}
+\end{samepage}
+
+\begin{corolario}[Recurrencia y costo temporal, p.~417]
+El número máximo \(R(n)\) de vueltas cumple
+\[
+  R(1)=0,\qquad
+  R(n)=1+R(\lfloor n/2\rfloor)\quad(n\ge2).
+\]
+Con acceso por índice y comparación de costo
+constante, el peor tiempo es
+\(\Theta(1+\log_2 n)\) para \(n\ge1\).
+El mejor tiempo es \(\Theta(1)\).
+\end{corolario}
+
+\begin{proof}
+La ejecución que alcanza el máximo toma
+siempre el subintervalo de tamaño
+\(\lfloor n/2\rfloor\). La primera vuelta
+cuesta una unidad de conteo y deja el
+mismo problema sobre ese tamaño.
+Con costo \(a>0\) de preparación y cierre
+y \(c>0\) por vuelta, la recurrencia
+temporal de la p.~417 se escribe
+\(t(1)=a\) y \(t(n)=t(\lfloor n/2\rfloor)+c\)
+para \(n\ge2\). Entonces \(t(n)=a+cR(n)\).
+
+Con \(n\ge2\), elegir la clave del primer
+punto medio da una vuelta en el mejor
+caso. Con \(n=1\), el ciclo realiza cero
+vueltas y se devuelve la única posición.
+El algoritmo mantiene una cantidad fija
+de índices, por lo que usa espacio
+auxiliar constante en el modelo indicado.
+\end{proof}
+
+\begin{nota}[Variante para búsquedas sin garantía de éxito]
+Para admitir \(n=0\) o una clave ausente,
+se puede usar la condición \(i\le j\),
+devolver \(k\) al encontrar una
+igualdad y devolver un indicador de
+ausencia al quedar \(i>j\).
+El invariante conserva toda posibilidad
+de encontrar la clave en el intervalo.
+Al quedar vacío, la clave está ausente.
+En esta variante se inspecciona incluso
+el último intervalo unitario, por lo que
+para \(n\ge1\) el peor número de vueltas
+es \(1+\lfloor\log_2 n\rfloor\).
+\end{nota}
+
+\subsection{Instrucción barómetro, promedio y amortización}
+
+\subsubsection{Criterio de la instrucción barómetro}
+
+\begin{definicion}[Instrucción barómetro, pp.~421--422]
+Para cada sitio \(j\) de una instrucción
+elemental del algoritmo, sea \(F_j(x)\)
+la cantidad de veces que se ejecuta
+sobre \(x\). Un sitio \(b\) es
+\emph{barómetro} si, para cada sitio
+\(j\), existe una constante \(K_j\) tal que
+\[
+  F_j(x)\le F_b(x)+K_j
+\]
+en las ejecuciones que se analizan.
+Las constantes son independientes del
+tamaño de la entrada.
+\end{definicion}
+
+\begin{teorema}[Tiempo a partir del barómetro, pp.~421 y 425]
+Si \(f(x)=F_b(x)\), el tiempo satisface
+\(1+t_A(x)\in\Theta(1+f(x))\) para
+un programa con un número fijo de sitios
+y costo elemental unitario. Cuando
+\(f(x)\ge1\) en el régimen asintótico
+analizado, se obtiene \(t_A(x)\in\Theta(f(x))\).
+\end{teorema}
+
+\begin{proof}
+Si hay \(s\) sitios, el total de operaciones
+es \(\sum_{j=1}^s F_j(x)\). Al incluir el
+barómetro entre los sumandos y aplicar
+las cotas de la definición a cada sumando,
+\[
+  f(x)\le\sum_{j=1}^s F_j(x)
+       \le s f(x)+\sum_{j=1}^s K_j .
+\]
+El número \(s\) y la suma de constantes
+son fijos. Agregar \(1\) a cada función
+da la primera afirmación. Cuando \(f\ge1\),
+los términos constantes se absorben en
+los factores de la cota ajustada.
+\end{proof}
+
+\begin{nota}[Qué determina el método]
+El barómetro permite obtener el orden
+del tiempo a partir de su conteo.
+La suma exacta de todos los sitios
+requeriría además las frecuencias
+de las otras instrucciones y el
+costo que se asigna a cada una.
+\end{nota}
+
+\subsubsection{Ordenación por selección}
+
+\begin{ejemplo}[Instrucción dominante en selección, pp.~423--425]\label{ej:u8-seleccion}
+En cada pasada \(i\), se busca un mínimo
+de \(T[i..n]\) y se lo coloca en \(T[i]\).
+Se escribe \(p\) para el índice del
+mínimo y \(v\) para su valor.
+\begin{tabbing}
+\qquad\=\qquad\=\qquad\=\qquad\=\kill
+\textsc{OrdenarPorSelección} \((T[1..n])\)\\
+\> \textbf{para} \(i\gets1,\ldots,n-1\)\\
+\>\> \(p\gets i,\quad v\gets T[i]\)\\
+\>\> \textbf{para} \(j\gets i+1,\ldots,n\)\\
+\>\>\> \textbf{si} \(T[j]<v\)\\
+\>\>\>\> \(p\gets j,\quad v\gets T[j]\)\\
+\>\> \(T[p]\gets T[i],\quad T[i]\gets v\)
+\end{tabbing}
+Hay \(\max\{0,n-1\}\) pasadas. Para \(n=0\)
+o \(n=1\), el arreglo queda como está.
+\end{ejemplo}
+
+\begin{proof}[Correctitud y número de comparaciones]
+Al inicio de la pasada \(i\), el prefijo
+\(T[1..i-1]\) ya contiene las claves
+mínimas que corresponden a esas posiciones,
+en orden no decreciente. Durante la
+búsqueda interior, \(v\) es un mínimo
+de la parte recorrida de \(T[i..n]\).
+Cuando se observa una clave menor, se
+actualizan a la vez el índice y el valor.
+Al terminar, \(p\) señala una posición
+del mínimo del sufijo completo.
+El intercambio conserva las claves del
+arreglo y extiende el prefijo ordenado.
+
+Para cada \(i\), la comparación
+\(T[j]<v\) se ejecuta \(n-i\) veces.
+Si \(n\ge1\), su cuenta total es
+\[
+  B(n)=\sum_{i=1}^{n-1}(n-i)=\frac{n(n-1)}2.
+\]
+En \(n=0\) la cuenta es \(0\). La
+fórmula es independiente del orden de
+las claves. Cada actualización dentro
+del condicional ocurre a lo sumo
+una vez por comparación.
+
+La p.~424 señala el ciclo interior.
+Si se cuentan las operaciones explícitas
+del cuerpo, la comparación sirve de
+barómetro. Si también se cuenta la
+prueba del propio ciclo, esa prueba
+tiene \(B(n)+\max\{0,n-1\}\) ejecuciones,
+porque cada pasada interior realiza
+una prueba final. Este sitio domina
+el conteo con el control incluido.
+A partir de cualquiera de las dos
+cuentas se obtiene \(\Theta(n^2)\)
+para mejor caso, peor caso y promedio
+cuando \(n\) crece.
+\end{proof}
+
+\begin{nota}[Datos iguales y espacio]
+La comparación estricta conserva la
+primera aparición del mínimo durante
+la pasada. El intercambio posterior
+puede alterar el orden relativo de
+claves iguales. Por ejemplo,
+\((2_a,2_b,1)\) se convierte en
+\((1,2_b,2_a)\) en la primera pasada.
+La rutina usa \(\Theta(1)\) datos
+auxiliares aparte del arreglo.
+\end{nota}
+
+\subsubsection{Caso promedio de ordenación por inserción}
+
+Las pp.~426--427 proponen considerar
+permutaciones equiprobables y estudiar
+la distribución de la clave en prefijos
+de distintos tamaños. Para desarrollar
+ese análisis, se usa inserción directa
+por desplazamiento.
+
+\begin{ejemplo}[Inserción directa]\label{ej:u8-insercion}
+En la pasada \(i\), se guarda \(u=T[i]\)
+y se busca su posición dentro de
+\(T[1..i-1]\), que está ordenado.
+Se desplaza una celda a la derecha
+cada clave mayor que \(u\) que se
+encuentra al recorrer hacia la izquierda.
+\begin{tabbing}
+\qquad\=\qquad\=\qquad\=\kill
+\textsc{OrdenarPorInserción} \((T[1..n])\)\\
+\> \textbf{para} \(i\gets2,\ldots,n\)\\
+\>\> \(u\gets T[i],\quad j\gets i-1\)\\
+\>\> \textbf{mientras} \(j\ge1\) \textbf{y} \(T[j]>u\)\\
+\>\>\> \(T[j+1]\gets T[j]\)\\
+\>\>\> \(j\gets j-1\)\\
+\>\> \(T[j+1]\gets u\)
+\end{tabbing}
+La prueba \(T[j]>u\) se evalúa solo
+cuando \(j\ge1\). Al encontrar una
+clave menor o igual, o al llegar a
+\(j=0\), se coloca \(u\) entre las
+claves que quedaron a la izquierda
+y las mayores que se desplazaron.
+Los desplazamientos conservan el
+orden de las claves movidas y el
+sufijo a partir de \(i+1\). El
+prefijo extendido contiene las
+mismas claves en orden.
+\end{ejemplo}
+
+\begin{proposicion}[Desplazamientos e inversiones]\label{prop:u8-inv}
+Sea \(\pi=(a_1,\ldots,a_n)\) la secuencia
+inicial. Una \emph{inversión} es una
+pareja de posiciones \(j<i\) con
+\(a_j>a_i\). Si \(\operatorname{Inv}(\pi)\)
+es el número de inversiones, el número
+total de desplazamientos de la rutina
+es \(\operatorname{Inv}(\pi)\). Su tiempo
+es \(\Theta(1+n+\operatorname{Inv}(\pi))\)
+con costo unitario.
+\end{proposicion}
+
+\begin{proof}
+Antes de la pasada \(i\), el prefijo
+ordenado contiene las claves iniciales
+\(a_1,\ldots,a_{i-1}\) y la posición \(i\)
+todavía contiene \(a_i\). La pasada
+desplaza exactamente
+\[
+  K_i=\#\{j<i\mid a_j>a_i\}
+\]
+claves, una vez por cada una.
+Al sumar \(K_i\) se cuentan las
+inversiones, agrupadas por su segunda
+posición. El control y las asignaciones
+fuera del ciclo interior cuestan
+\(\Theta(1+n)\) en total. El costo
+adicional de desplazamiento y su
+control es proporcional a
+\(\operatorname{Inv}(\pi)\).
+\end{proof}
+
+\begin{teorema}[Promedio con permutaciones uniformes, pp.~426--427]
+Supongamos \(n\) claves distintas y que
+cada permutación tiene probabilidad
+\(1/n!\). El número esperado de
+desplazamientos es \(n(n-1)/4\).
+El tiempo promedio de la inserción
+directa es \(\Theta(n^2)\).
+\end{teorema}
+
+\begin{proof}
+En la pasada \(i\), el rango \(R_i\) de
+\(a_i\) dentro de
+\(\{a_1,\ldots,a_i\}\) va de \(1\) para
+la clave menor a \(i\) para la mayor.
+Condicionado al conjunto de esas \(i\)
+claves, cada una tiene probabilidad
+\(1/i\) de ocupar la última posición
+del prefijo. Por tanto, \(R_i\) es
+uniforme en \(\{1,\ldots,i\}\), y
+\(K_i=i-R_i\) es uniforme en
+\(\{0,\ldots,i-1\}\).
+
+La esperanza de \(K_i\) es
+\(\frac1i\sum_{k=0}^{i-1} k=(i-1)/2\).
+Por linealidad de la esperanza, se
+pueden sumar los costos sin suponer
+independencia entre las pasadas.
+Se obtiene
+\[
+  \mathbb E\!\left[\sum_{i=2}^nK_i\right]
+    =\sum_{i=2}^n\frac{i-1}{2}
+    =\frac{n(n-1)}4.
+\]
+La cota de la Proposición~\ref{prop:u8-inv}
+da el orden del tiempo promedio.
+\end{proof}
+
+\begin{propiedad}[Comparaciones entre claves]
+Para \(n\ge1\), bajo la misma distribución,
+la cantidad esperada de comparaciones
+entre claves es
+\[
+  \frac{n(n-1)}4+n-H_n,
+  \qquad H_n=\sum_{i=1}^n\frac1i .
+\]
+\end{propiedad}
+
+\begin{proof}
+Cada desplazamiento se precede de una
+comparación verdadera con \(u\).
+Si se desplazan las \(i-1\) claves del
+prefijo, se llega a \(j=0\) y no se
+evalúa otra comparación de claves.
+Si queda alguna clave a la izquierda,
+se evalúa una comparación adicional
+que resulta falsa.
+
+En la pasada \(i\), la comparación
+adicional ocurre cuando \(K_i<i-1\),
+con probabilidad \(1-1/i\).
+Sumar esos términos desde \(i=2\)
+hasta \(n\) da \(n-H_n\).
+En \(n=1\), la fórmula da \(0\).
+\end{proof}
+
+\begin{nota}[Extremos y empates]
+Un arreglo ya ordenado tiene cero
+inversiones y cuesta \(\Theta(n)\)
+para \(n\) creciente. Un arreglo de
+claves distintas en orden decreciente
+tiene \(n(n-1)/2\) inversiones y
+alcanza el peor orden \(\Theta(n^2)\).
+En \(n=0\) o \(n=1\) se realizan cero
+pasadas. El espacio auxiliar es
+constante.
+
+Con claves iguales, el criterio
+estricto de desplazamiento preserva
+el orden relativo de las que empatan.
+Si se permutan equiprobablemente
+elementos etiquetados cuyas claves
+tienen multiplicidades \(m_v\), el
+número esperado de desplazamientos es
+\[
+  \frac12\left(\binom n2-\sum_v\binom{m_v}{2}\right).
+\]
+Cada pareja de claves distintas tiene
+probabilidad \(1/2\) de estar invertida.
+Las parejas de la misma clave aportan
+cero.
+\end{nota}
+
+\subsubsection{Análisis amortizado y contador binario}
+
+\begin{definicion}[Costo sobre una secuencia, pp.~428--431]
+Sea una secuencia válida de \(N\)
+llamadas desde un estado inicial \(s_0\).
+Si \(c_i\) es el costo real de la
+llamada \(i\), su costo total es
+\(\sum_{i=1}^{N}c_i\).
+Una cota \(G(N)\) que vale para el
+total de toda secuencia de longitud
+\(N\) da una cota amortizada
+\(G(N)/N\) por llamada, para \(N\ge1\).
+En \(N=0\) el costo total de las llamadas
+es \(0\).
+\end{definicion}
+
+El estado que deja una llamada afecta
+el costo de la siguiente, como en
+las inserciones sucesivas en un grafo
+de la p.~428. El análisis amortizado
+acota el total de forma uniforme
+sobre las secuencias admitidas. El análisis de
+caso promedio de las pp.~426--427
+calcula una esperanza bajo una
+distribución de entradas.
+
+\begin{ejemplo}[Incremento del contador binario, pp.~429--430]\label{ej:u8-incbin}
+Sea \(C[1..m]\) un contador de \(m\ge1\)
+bits, con el más significativo en
+\(C[1]\) y el menos significativo en
+\(C[m]\). Su valor es
+\[
+  V(C)=\sum_{j=1}^{m}C[j]\,2^{m-j}.
+\]
+La operación incrementa el valor
+módulo \(2^m\).
+\begin{tabbing}
+\qquad\=\qquad\=\qquad\=\kill
+\textsc{IncBin} \((C[1..m])\)\\
+\> \(j\gets m+1\)\\
+\> \textbf{repetir}\\
+\>\> \(j\gets j-1\)\\
+\>\> \(C[j]\gets 1-C[j]\)\\
+\> \textbf{hasta que} \(C[j]=1\) \textbf{o} \(j=1\)
+\end{tabbing}
+Como precisa la p.~430, se invierten los
+bits de derecha a izquierda, de menor
+a mayor peso.
+\end{ejemplo}
+
+\begin{proof}[Efecto de una llamada]
+Sea \(s\) la longitud del sufijo de unos
+antes del incremento. Cada uno de esos
+unos se convierte en cero. Si \(s<m\),
+la siguiente posición contiene cero y
+pasa a uno. La contribución de los
+unos eliminados era \(2^s-1\), y el
+nuevo uno agrega \(2^s\). Por tanto,
+el valor aumenta en uno, con \(s+1\)
+inversiones de bit.
+
+Si \(s=m\), todos los bits pasan a
+cero y el ciclo termina en \(j=1\).
+El valor \(2^m-1\) pasa a \(0\),
+con \(m\) inversiones. Para \(m=1\),
+cada llamada invierte el único bit.
+La precondición \(m\ge1\) permite
+acceder a \(C[m]\) en la primera vuelta.
+\end{proof}
+
+\begin{ejemplo}[Acarreo sobre los bits menos significativos]
+Para \(m=4\), el incremento de \(0011\)
+da \(0100\). La siguiente tabla recorre
+los estados intermedios de una llamada.
+\begin{center}
+  \begin{tabular}{@{}cll@{}}
+    \toprule
+    Celda invertida & Contador antes & Contador después \\
+    \midrule
+    \(C[4]\) & \texttt{0011} & \texttt{0010} \\
+    \(C[3]\) & \texttt{0010} & \texttt{0000} \\
+    \(C[2]\) & \texttt{0000} & \texttt{0100} \\
+    \bottomrule
+  \end{tabular}
+\end{center}
+La tercera inversión produce un uno
+y concluye la llamada.
+\end{ejemplo}
+
+\subsubsection{Método agregado}
+
+\begin{proposicion}[Conteo por posición del contador]\label{prop:u8-agregado}
+Medimos el costo en inversiones de bits.
+Desde el contador en cero, el total
+de inversiones de \(N\) llamadas es
+\[
+  F(N,m)=\sum_{h=0}^{m-1}
+                 \left\lfloor\frac{N}{2^h}\right\rfloor .
+\]
+Para \(N\ge1\), \(N\le F(N,m)<2N\).
+El costo total es \(\Theta(N)\), con
+constantes independientes de \(m\).
+\end{proposicion}
+
+\begin{proof}
+El bit de peso \(2^h\) se invierte cuando
+los \(h\) bits menos significativos
+eran todos unos antes del incremento.
+Desde cero, eso ocurre exactamente
+en las llamadas cuyo número es múltiplo
+de \(2^h\). Esta frecuencia continúa al
+desbordar el contador, porque \(2^m\)
+es múltiplo de \(2^h\). El bit de peso
+\(1\) se invierte en cada llamada.
+
+Al sumar las frecuencias se obtiene
+la fórmula. Para \(N\ge1\), el primer
+sumando da la cota inferior y
+\[
+  F(N,m)\le N\sum_{h=0}^{m-1}2^{-h}
+         =N(2-2^{1-m})<2N.
+\]
+Para \(N=0\), la suma vale \(0\).
+El costo real de la rutina agrega una
+cantidad constante por llamada y
+una cantidad constante por inversión
+de bit. Por ello también es
+\(\Theta(N)\) en \(N\) llamadas.
+\end{proof}
+
+\begin{corolario}[Frecuencia del peor costo de una llamada]
+Desde cero, se invierten los \(m\)
+bits en toda llamada cuyo número
+sea múltiplo de \(2^{m-1}\).
+El desborde ocurre en los múltiplos
+de \(2^m\).
+\end{corolario}
+
+\begin{proof}
+Se invierten todos los bits exactamente
+cuando se invierte el de peso
+\(2^{m-1}\), porque para alcanzarlo
+el bucle ya invirtió los anteriores.
+La frecuencia de la proposición da
+el múltiplo requerido. El desborde
+exige que los \(m\) bits anteriores
+fueran unos, lo cual se cumple cada
+\(2^m\) llamadas desde el estado cero.
+\end{proof}
+
+\begin{nota}[Peor caso individual y costo de inicializar]
+Una llamada puede costar \(\Theta(m)\)
+y aun así el costo amortizado ser
+\(\Theta(1)\). La cota de la
+Proposición~\ref{prop:u8-agregado}
+empieza con un contador en cero.
+Si se incluye la inicialización
+de sus \(m\) celdas, el costo
+conjunto pasa a \(\Theta(m+N)\).
+El contador almacena \(m\) bits y
+la rutina usa un índice adicional.
+\end{nota}
+
+\begin{samepage}
+\subsubsection{Método contable y método del potencial}
+
+La p.~431 enumera los métodos agregado,
+contable y del potencial. Para el
+contador, los dos últimos se desarrollan
+siguiendo el costo de las inversiones
+y la cantidad de unos almacenados.
+
+\begin{definicion}[Método contable]
+A la llamada \(i\) se le asigna un cargo
+\(\widehat c_i\). Si el saldo después
+de pagar el costo real es
+\[
+  B_i=B_{i-1}+\widehat c_i-c_i\ge0,
+\]
+el cargo total más el crédito inicial
+acotan el costo verdadero:
+\(\sum_{i=1}^N c_i\le
+B_0+\sum_{i=1}^N\widehat c_i\).
+La desigualdad resulta de sumar las
+variaciones del saldo.
+\end{definicion}
+
+\begin{ejemplo}[Un crédito por cada bit en uno]
+Se conserva un crédito junto a cada
+bit en uno. Pasar de cero a uno
+recibe dos unidades: una paga la
+inversión y la otra queda como
+crédito ligado a ese bit. Al pasar
+de uno a cero, se usa el crédito
+que ya estaba reservado.
+
+Cada llamada de \textsc{IncBin}
+tiene a lo sumo un cambio de cero a
+uno, y en un desborde se pagan
+todas las inversiones con créditos
+ya disponibles. Desde cero, el
+saldo inicial es \(0\). Como el
+cargo por llamada queda acotado
+por dos y el saldo es siempre no
+negativo, el total es a lo sumo
+\(2N\).
+\end{ejemplo}
+\end{samepage}
+
+\begin{samepage}
+\begin{definicion}[Método del potencial]
+Se asigna un potencial \(\Phi(s)\ge0\)
+a cada estado. Si \(s_i\) es el
+estado después de la llamada \(i\),
+se define su costo amortizado por
+\[
+  \widehat c_i
+   =c_i+\Phi(s_i)-\Phi(s_{i-1}).
+\]
+La suma telescópica da
+\[
+  \sum_{i=1}^N c_i
+  =\sum_{i=1}^N\widehat c_i
+     +\Phi(s_0)-\Phi(s_N).
+\]
+Si \(\Phi(s_0)=0\), la suma de
+los costos amortizados acota
+el costo real total.
+\end{definicion}
+
+\begin{ejemplo}[Potencial igual a la cantidad de unos]
+Tomamos \(\Phi(C)=\#\{j\mid C[j]=1\}\).
+Si había \(s<m\) unos al final,
+\(c_i=s+1\) y el cambio de potencial
+vale \(1-s\). Por tanto,
+\(\widehat c_i=(s+1)+(1-s)=2\).
+Si todos los bits eran unos,
+\(c_i=m\) y el potencial disminuye
+en \(m\), de modo que
+\(\widehat c_i=0\).
+
+Al partir de un contador en cero
+se obtiene \(\sum_i c_i\le2N\).
+Para un estado inicial arbitrario
+\(C_0\), la misma prueba da
+\(\sum_i c_i\le 2N+\Phi(C_0)\).
+Ese término inicial importa: si
+\(C_0\) tiene todos sus bits en uno,
+la primera llamada cuesta \(m\)
+inversiones.
+\end{ejemplo}
+\end{samepage}
+
+\finunidad
