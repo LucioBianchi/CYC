@@ -35,22 +35,21 @@ La numeración de cada examen coincide con \emph{Finales Merged}. En los diagram
 
 \finalde{Septiembre de 2014}{}
 \ej{1}{¿Cómo se demuestra que un problema no es computable?}
-Para un problema de decisión, demostrar que es incomputable significa demostrar que \emph{ningún} algoritmo devuelve la respuesta correcta y termina en todas las instancias. Conviene distinguir dos objetivos.
+\textbf{Sin usar MT: por cardinalidad.} Fijemos un alfabeto finito para escribir programas. Para cada longitud hay solo una cantidad finita de textos posibles. Podemos listarlos por longitud y, dentro de cada longitud, en orden lexicográfico. Todo programa aparece en esa lista. Los programas que deciden lenguajes forman un subconjunto a lo sumo contable; para esta cota alcanza con que cada uno tenga un índice, aunque no sepamos reconocer cuáles terminan siempre.
 
-\textbf{Probar existencia sin exhibir una MT.} Las descripciones finitas de algoritmos sobre un alfabeto finito se pueden ordenar por longitud y, dentro de cada longitud, lexicográficamente. Hay a lo sumo una cantidad numerable de algoritmos y cada decisor decide un solo lenguaje. En cambio, sobre \(\Sigma=\{0,1\}\), las palabras son numerables y los lenguajes son todos sus subconjuntos. Por el teorema de Cantor,
+Ahora fijemos el alfabeto de entrada \(\Sigma=\{0,1\}\). Sus \emph{palabras} se pueden enumerar: \(\lambda,0,1,00,01,10,11,\ldots\). Un \emph{lenguaje} es una elección de cuáles de esas palabras incluir. Por eso la colección de todos los lenguajes es \(\mathcal P(\Sigma^*)\), que por el teorema de Cantor tiene cardinal estrictamente mayor que \(\aleph_0\).
+
+Cada decisor determina un único lenguaje, el conjunto de palabras que acepta. Incluso si varios programas deciden el mismo lenguaje, el número de lenguajes decidibles sigue siendo a lo sumo contable. Como hay incontables lenguajes binarios, \textbf{existen lenguajes que ningún programa decide}. Esta es una prueba de existencia. Para establecer la indecidibilidad de un lenguaje concreto \(B\), necesitamos una propiedad o construcción que involucre a \(B\).
+
+\textbf{Con MT: por reducción desde un problema indecidible.} Tomemos como resultado conocido la indecidibilidad de \(HP=\{\code{M,w}\mid M\text{ se detiene con }w\}\). Para probar que \(B\) es indecidible, buscamos una reducción \(HP\,\alpha\,B\), también escrita \(HP\le_m B\). Debemos construir una función \(f\) computable por una MT que termine en toda entrada y probar las dos direcciones de
 \[
-  |\mathcal P(\Sigma^*)|>|\Sigma^*|=\aleph_0.
+                     x\in HP\quad\Longleftrightarrow\quad f(x)\in B.
 \]
-Por lo tanto hay problemas de decisión sin algoritmo. El argumento de cardinalidad por sí solo no identifica cuál es indecidible.
+Supongamos que existe una decisora \(D_B\). Sobre una entrada \(x\), una nueva MT calcula \(f(x)\), ejecuta \(D_B\) sobre ese resultado y devuelve su respuesta. Ambas etapas terminan. Por la equivalencia, la nueva MT acepta exactamente las entradas de \(HP\). Así habríamos decidido \(HP\), una contradicción. Luego \(B\) es indecidible. \textbf{La dirección importa}: si probáramos \(B\le_m HP\), la composición requeriría una decisora de \(HP\), precisamente la que sabemos que no existe.
 
-\textbf{Probarlo para un problema concreto.} Consideremos la detención. Supongamos que existe un procedimiento total \(H(P,x)\) que responde si el programa \(P\) termina con la entrada \(x\). Construimos el programa \(D\) que consulta \(H(P,P)\), entra en un ciclo si la respuesta es sí y termina si es no. Aquí \(P\) usado como dato representa el texto del programa. Al ejecutar \(D(D)\) se obtiene
-\[
- D(D)\text{ termina}\quad\Longleftrightarrow\quad D(D)\text{ no termina}.
-\]
-Esto prueba la indecidibilidad sin diseñar máquinas de Turing, en un lenguaje de programación efectivo que permita estas operaciones y describir sus propios programas como datos.
+\textbf{Ejemplo concreto.} Para \(B=L_u\), el lenguaje universal de aceptación, dado un par válido \(x=\code{M,w}\) construimos una máquina \(N\) que ignora su entrada, simula \(M(w)\) y acepta en cuanto la simulación se detiene, tanto si acepta como si rechaza. Tomamos \(f(x)=\code{N,\lambda}\). Construir el código de \(N\) solo requiere copiar \(M,w\) en una rutina fija. Así \(f\) termina incluso si \(M(w)\) diverge. Para códigos inválidos fijamos \(f(x)=\lambda\), que tampoco codifica un par válido. Entonces \(M(w)\) se detiene exactamente cuando \(N\) acepta \(\lambda\), y las entradas inválidas quedan fuera de ambos lenguajes en la correspondencia. Esto prueba \(HP\,\alpha\,L_u\) y permite concluir que \(L_u\) es indecidible.
 
-\textbf{Versión con MT.} Sea \(K=\{\code{M,w}\mid M\text{ se detiene con }w\}\), donde los corchetes angulares denotan la codificación del par. Si una MT decidiera \(K\), otra MT podría formar \(\code{M,\code M}\), ejecutar la decisora y hacer lo contrario respecto de la parada. Al aplicar esta nueva máquina a su propio código se repite la contradicción. Para otro problema \(C\), también basta construir una reducción computable total \(K\le_m C\): una decisora de \(C\) compuesta con la reducción decidiría \(K\).
-
+\clearpage
 \ej{2}{Reducir la palabra vacía a un lenguaje de bloques}
 Sean \(L_1=\{\lambda\}\) y \(L_2=\{0^n1^n\mid n>0\}\). Tomamos un testigo de cada respuesta en el destino: \(01\in L_2\), con \(n=1\), y \(\lambda\notin L_2\), porque \(n>0\). Definimos
 \[
@@ -58,7 +57,6 @@ Sean \(L_1=\{\lambda\}\) y \(L_2=\{0^n1^n\mid n>0\}\). Tomamos un testigo de cad
 \]
 Una MT inspecciona la primera celda. Si está en blanco, escribe \(01\) y termina. Si contiene un símbolo, borra los símbolos de entrada hasta el primer blanco y termina con la cinta en blanco. El recorrido es finito para toda entrada. Así \(x\in L_1\) si y solo si \(f(x)\in L_2\), que es la condición de reducción.
 
-\clearpage
 \ej{3}{¿Puede verse en una codificación que el lenguaje es vacío?}
 \textbf{Para una máquina particular, sí.} Fijemos \(\Sigma=\{0,1\}\), \(\Gamma=\{0,1,B\}\) y un solo estado de trabajo \(q_0\). En cualquiera de las tres lecturas se pasa directamente a rechazo:
 \[
