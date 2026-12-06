@@ -1,0 +1,318 @@
+\documentclass[a4paper,11pt]{article}
+\usepackage{lmodern}
+\usepackage[T1]{fontenc}
+\usepackage{babel}
+\babelprovide[main,import]{spanish}
+\usepackage{amsmath,amssymb,booktabs,enumitem,tikz,fancyhdr}
+\usetikzlibrary{arrows.meta,automata,babel}
+\usepackage[a4paper,margin=24mm,headheight=15pt]{geometry}
+\usepackage[hidelinks,pdftitle={Finales Resueltos},pdfauthor={Computabilidad y Complejidad}]{hyperref}
+\usepackage{bookmark}
+\definecolor{tinta}{HTML}{204E5B}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\sffamily Computabilidad y Complejidad}
+\fancyhead[R]{\small\sffamily Finales resueltos}
+\fancyfoot[L]{\small\sffamily\leftmark}\fancyfoot[R]{\small\sffamily\thepage}
+\setlength{\parindent}{0pt}\setlength{\parskip}{5pt}
+\setlist{nosep,topsep=3pt}
+\raggedright\raggedbottom
+\newcommand{\finalde}[2]{\clearpage\section*{#1}\markboth{#1}{}\addcontentsline{toc}{section}{#1}#2}
+\newcommand{\ej}[2]{\subsection*{\color{tinta}#1.\enspace #2}\addcontentsline{toc}{subsection}{#1. #2}}
+\newcommand{\R}{\mathrm R}
+\newcommand{\RE}{\mathrm{RE}}
+\newcommand{\coRE}{\text{co-}\mathrm{RE}}
+\newcommand{\Nat}{\mathbb N}
+\newcommand{\code}[1]{\langle #1\rangle}
+\newcommand{\Lu}{L_u}
+\tikzset{>=Stealth,st/.style={draw=tinta,thick,circle,minimum size=8mm,inner sep=2pt},boxstate/.style={draw=tinta,rounded corners=2pt,align=center,inner sep=5pt},every edge/.style={draw,->},every loop/.style={looseness=7}}
+\newcommand{\titulofig}[1]{\par{\small\itshape #1}\par}
+\begin{document}
+{\LARGE\bfseries\sffamily Finales resueltos}\par
+{\large Computabilidad y Complejidad}\par
+\smallskip
+La numeración de cada examen coincide con \emph{Finales Merged}. En los diagramas de estados, una etiqueta \(a/b,D\) indica que se lee \(a\), se escribe \(b\) y se mueve el cabezal a la derecha. \(I\) indica izquierda y \(S\), sin movimiento. Usamos \(B\) para el blanco y \(\lambda\) para la palabra vacía.
+\begingroup\setlength{\parskip}{0pt}\tableofcontents\endgroup
+
+\finalde{Septiembre de 2014}{}
+\ej{1}{¿Cómo se demuestra que un problema no es computable?}
+Para un problema de decisión, demostrar que es incomputable significa demostrar que \emph{ningún} algoritmo devuelve la respuesta correcta y termina en todas las instancias. Conviene distinguir dos objetivos.
+
+\textbf{Probar existencia sin exhibir una MT.} Las descripciones finitas de algoritmos sobre un alfabeto finito se pueden ordenar por longitud y, dentro de cada longitud, lexicográficamente. Hay a lo sumo una cantidad numerable de algoritmos y cada decisor decide un solo lenguaje. En cambio, sobre \(\Sigma=\{0,1\}\), las palabras son numerables y los lenguajes son todos sus subconjuntos. Por el teorema de Cantor,
+\[
+  |\mathcal P(\Sigma^*)|>|\Sigma^*|=\aleph_0.
+\]
+Por lo tanto hay problemas de decisión sin algoritmo. El argumento de cardinalidad por sí solo no identifica cuál es indecidible.
+
+\textbf{Probarlo para un problema concreto.} Consideremos la detención. Supongamos que existe un procedimiento total \(H(P,x)\) que responde si el programa \(P\) termina con la entrada \(x\). Construimos el programa \(D\) que consulta \(H(P,P)\), entra en un ciclo si la respuesta es sí y termina si es no. Aquí \(P\) usado como dato representa el texto del programa. Al ejecutar \(D(D)\) se obtiene
+\[
+ D(D)\text{ termina}\quad\Longleftrightarrow\quad D(D)\text{ no termina}.
+\]
+Esto prueba la indecidibilidad sin diseñar máquinas de Turing, en un lenguaje de programación efectivo que permita estas operaciones y describir sus propios programas como datos.
+
+\textbf{Versión con MT.} Sea \(K=\{\code{M,w}\mid M\text{ se detiene con }w\}\), donde los corchetes angulares denotan la codificación del par. Si una MT decidiera \(K\), otra MT podría formar \(\code{M,\code M}\), ejecutar la decisora y hacer lo contrario respecto de la parada. Al aplicar esta nueva máquina a su propio código se repite la contradicción. Para otro problema \(C\), también basta construir una reducción computable total \(K\le_m C\): una decisora de \(C\) compuesta con la reducción decidiría \(K\).
+
+\ej{2}{Reducir la palabra vacía a un lenguaje de bloques}
+Sean \(L_1=\{\lambda\}\) y \(L_2=\{0^n1^n\mid n>0\}\). Tomamos un testigo de cada respuesta en el destino: \(01\in L_2\), con \(n=1\), y \(\lambda\notin L_2\), porque \(n>0\). Definimos
+\[
+ f(x)=\begin{cases}01&x=\lambda,\\ \lambda&x\ne\lambda.\end{cases}
+\]
+Una MT inspecciona la primera celda. Si está en blanco, escribe \(01\) y termina. Si contiene un símbolo, borra los símbolos de entrada hasta el primer blanco y termina con la cinta en blanco. El recorrido es finito para toda entrada. Así \(x\in L_1\) si y solo si \(f(x)\in L_2\), que es la condición de reducción.
+
+\clearpage
+\ej{3}{¿Puede verse en una codificación que el lenguaje es vacío?}
+\textbf{Para una máquina particular, sí.} Fijemos \(\Sigma=\{0,1\}\), \(\Gamma=\{0,1,B\}\) y un solo estado de trabajo \(q_0\). En cualquiera de las tres lecturas se pasa directamente a rechazo:
+\[
+  \delta(q_0,a)=(q_R,a,D)\qquad(a\in\Gamma).
+\]
+\begin{center}\begin{tikzpicture}
+\node[st] (p) at (0,0) {\(q_0\)}; \node[st,double] (r) at (4,0) {\(q_R\)};
+\draw[->] (-.95,0)--(p); \draw[->] (p)--node[above]{\(a/a,D\quad(a\in\Gamma)\)}(r);
+\end{tikzpicture}\end{center}
+Por ejemplo, con las etiquetas de la teoría, \(q_0,q_R,D\) tienen códigos \(111,11,1\), respectivamente, y las lecturas \(B,0,1\) tienen códigos \(1,11,111\). En el orden de lectura \(B,0,1\), un código concreto es
+\[
+  \mathtt{111010110101}\;\underbrace{\mathtt{00}}_{\text{separador}}\;\mathtt{11101101101101}\;\underbrace{\mathtt{00}}_{\text{separador}}\;\mathtt{1110111011011101}.
+\]
+Cada bloque contiene, en orden, estado actual, lectura, estado siguiente, escritura y movimiento, con un cero entre campos. Las tres reglas muestran que toda entrada, incluida \(\lambda\), termina en \(q_R\) en un paso. Luego \(L(M)=\varnothing\). En general, la ausencia de un camino de \(q_0\) a \(q_A\) en el grafo basta para concluir vaciedad. La existencia de un camino dibujado no garantiza que alguna entrada permita recorrerlo.
+
+\textbf{Para una máquina arbitraria, la vaciedad es indecidible.} Sea \(E=\{\code N\mid L(N)=\varnothing\}\). Supongamos que tenemos una decisora de \(E\). Para un par válido \((\code M,w)\), construimos el código de una máquina \(N_{M,w}\) que, ante cualquier entrada \(y\), la ignora, simula \(M\) sobre el dato fijo \(w\) y acepta si esa simulación acepta. Si \(M\) rechaza, \(N_{M,w}\) rechaza. Si \(M\) diverge, la simulación continúa.
+\[
+ L(N_{M,w})=\begin{cases}
+    \Sigma^*,& M\text{ acepta }w,\\
+    \varnothing,& M\text{ rechaza }w\text{ o diverge}.
+ \end{cases}
+\]
+Construir el código solo exige insertar los datos \(M,w\) en una rutina fija de simulación. No exige ejecutar \(M(w)\). Para decidir el lenguaje universal \(\Lu\), rechazamos primero los pares inválidos. En los válidos consultamos la supuesta decisora de \(E\) sobre \(\code{N_{M,w}}\) e invertimos su respuesta. Esto decidiría \(\Lu\), que es indecidible. La prueba vale para cualquier codificación efectiva usual que permita construir y simular estas máquinas.
+
+\finalde{Noviembre de 2015}{}
+\ej{1}{Cardinalidad de los unitarios y de su complemento}
+Sea \(A=\{\{n\}\mid n\in\Nat\}\). Cada elemento de \(A\) es un \emph{conjunto} de un elemento. El complemento pedido se toma dentro de \(\mathcal P(\Nat)\).
+
+\textbf{a) \(A\) es contable.} La función \(g:\Nat\to A\), \(g(n)=\{n\}\), es inyectiva porque \(\{n\}=\{m\}\) obliga a \(n=m\). Es sobreyectiva porque cada miembro de \(A\) tiene esa forma. Luego \(g\) es una biyección.
+
+\textbf{b) \(\mathcal P(\Nat)\setminus A\) es incontable.} Si este conjunto fuera a lo sumo numerable, su unión con \(A\) también lo sería: se podrían intercalar ambas listas. Pero esa unión es \(\mathcal P(\Nat)\). Para recordar la contradicción de Cantor, dada cualquier supuesta lista \(S_0,S_1,\ldots\) de todos los subconjuntos, el conjunto \(T=\{n\mid n\notin S_n\}\) difiere de cada \(S_n\) en la pertenencia del propio \(n\). Ninguna lista los agota.
+
+\ej{2}{Una MT del modelo de aceptación y rechazo que siempre diverge}
+Interpretamos «selección» como la elección de las transiciones de la máquina. Sí existe una elección que diverge con \emph{todas} las entradas. Tomemos \(Q=\{q_0\}\) y los dos estados de parada \(q_A,q_R\) fuera de \(Q\). En el modelo con movimientos \(D,I\) basta la regla
+\[
+       \delta(q_0,a)=(q_0,a,D)\qquad\text{para cada }a\in\Gamma.
+\]
+\begin{center}\begin{tikzpicture}
+\node[st] (q) at (0,0) {\(q_0\)};
+\draw[->] (-1,0)--(q); \path (q) edge[loop right] node[right]{\(a/a,D\quad(a\in\Gamma)\)} (q);
+\end{tikzpicture}\end{center}
+Tras \(t\) pasos el cabezal avanzó \(t\) celdas y el estado sigue siendo \(q_0\). La regla incluye \(a=B\), así que continúa tanto al terminar de recorrer una entrada como al empezar con \(\lambda\). Ningún estado de parada es alcanzable. Aunque las configuraciones completas cambian, la ejecución es infinita. Si se exigiera una configuración que se repita exactamente, basta alternar dos estados con movimientos \(D,I\) que conserven cada símbolo.
+
+La afirmación probada es \(\exists M\,\forall w:\ M(w)\text{ diverge}\). Si «selección» se refiere a elegir una entrada para una MT \emph{ya fijada}, la respuesta depende de esa MT: una que siempre rechaza al primer paso carece de entradas divergentes.
+
+\ej{3}{Reducción mencionada sin enunciado}
+El apunte dice «algo sobre una reducción». Para determinar una solución hacen falta al menos los lenguajes de origen y destino y el sentido de la reducción. El criterio que habría que verificar es \(x\in A\Leftrightarrow f(x)\in C\) mediante una función total computable. \textbf{[Completar con apunte]}
+
+\finalde{Agosto de 2016}{}
+\ej{1}{Construir la MT que reduce \texorpdfstring{\(0\Sigma^*\) a \(\Lu\)}{las palabras que empiezan con cero al lenguaje universal}}
+En alfabeto binario, \(0\Sigma^*\) contiene precisamente las palabras cuyo primer bit es \(0\). El lenguaje universal \(\Lu\) contiene los pares válidos \((\code M,w)\) para los que \(M\) acepta \(w\). Fijemos la MT \(T\) con \(\delta_T(q_0,a)=(q_A,a,D)\) para todo \(a\in\{0,1,B\}\). En particular, \(T\) acepta \(\lambda\). En la codificación de la teoría el par \((\code T,\lambda)\) se escribe \(c=\code T\,000\). Es una palabra fija y pertenece a \(\Lu\). La cadena vacía no codifica un par, de modo que \(\lambda\notin\Lu\).
+
+\textbf{Función a computar.} Definimos \(f_c(0v)=c\), \(f_c(1v)=\lambda\) y \(f_c(\lambda)=\lambda\). La MT \(M_f\) debe \emph{escribir} el resultado y detenerse. El siguiente grafo indica qué se hace con la cinta en cada rama.
+\begin{center}\begin{tikzpicture}[font=\small]
+\node[st] (q) at (0,0) {\(q_0\)};
+\node[st] (e) at (2.3,.9) {\(E\)}; \node[st] (n) at (2.3,-.9) {\(N\)};
+\node[boxstate] (w) at (5.4,.9) {Escribir \(c_m,\ldots,c_1\)\\hacia la izquierda};
+\node[st,double] (h) at (8,0) {\(q_d\)};
+\draw[->] (-.8,0)--(q);
+\draw[->] (q)--node[above,sloped]{\(0/B,D\)}(e);
+\draw[->] (q)--node[below,sloped]{\(1/B,D\)}(n);
+\path (e) edge[loop above] node[above]{\(a/B,D\)} (e)
+      (n) edge[loop below] node[below]{\(a/B,D\)} (n);
+\draw[->] (e)--node[above]{\(B/B,S\)}(w);
+\draw[->] (w)--(h);
+\draw[->] (n)--node[below]{\(B/B,S\)}(h);
+\draw[->,dashed] (q)--node[fill=white,inner sep=1pt]{\(B/B,S\)}(h);
+\end{tikzpicture}\end{center}
+
+\textbf{Función de transición.} Sea \(c=c_1\cdots c_m\), con \(c_i\in\{0,1\}\). Usamos \(E\) y \(N\) para recordar el primer bit mientras borramos el resto de la entrada, y un estado \(W_i\) por cada bit fijo de salida. En la tabla \(a\) varía sobre \(\{0,1\}\). La última columna da el nuevo estado, lo escrito y el movimiento, en ese orden.
+\begin{center}\begin{tabular}{@{}lll@{}}\toprule
+Estado & Lectura & Transición \\\midrule
+\(q_0\)&\(0,\ 1,\ B\)&\((E,B,D),\ (N,B,D),\ (q_d,B,S)\), respectivamente\\
+\(E\)&\(a\)&\((E,B,D)\)\\
+\(N\)&\(a\)&\((N,B,D)\)\\
+\(E\)&\(B\)&\((W_m,B,S)\)\\
+\(N\)&\(B\)&\((q_d,B,S)\)\\
+\(W_i,\ 2\le i\le m\)&\(B\)&\((W_{i-1},c_i,I)\)\\
+\(W_1\)&\(B\)&\((q_d,c_1,S)\)\\
+\(W_i,\ 1\le i\le m\)&\(a\)&\((q_d,a,S)\) \quad (inalcanzable al escribir)\\
+\bottomrule\end{tabular}\end{center}
+
+\textbf{Corrección y parada.} Al llegar al primer blanco derecho, los estados \(E,N\) ya borraron toda la entrada. En \(N\) queda \(\lambda\). En \(W_i\) ya se escribió a la derecha el sufijo \(c_{i+1}\cdots c_m\) y la celda actual está en blanco. Escribir \(c_i\) extiende ese sufijo por la izquierda. Al parar en \(W_1\to q_d\), la cinta contiene \(c\) en el orden correcto y el cabezal apunta a su primer bit. El barrido recorre una entrada finita y el escritor hace exactamente \(m\) pasos. Por los dos valores de salida, \(x\in 0\Sigma^*\Leftrightarrow f_c(x)\in\Lu\).
+
+\clearpage
+\ej{2}{Reducir \texorpdfstring{\(\{\lambda\}\)}{el lenguaje de la palabra vacía} cuando la condición impresa es \texorpdfstring{\(n<0\)}{n < 0}}
+\textbf{Tal como está escrito, no existe la reducción.} En lenguajes formales \(0^n\) designa la concatenación de \(n\) copias del símbolo \(0\), definida para \(n\) entero no negativo. Ningún exponente admisible satisface \(n<0\). Por tanto la descripción impresa no aporta palabras y, tomando el dominio usual \(n\in\Nat_0=\{0,1,\ldots\}\), resulta \(L_2=\varnothing\).
+
+Si existiera una reducción total \(f\) de \(\{\lambda\}\) a \(\varnothing\), al aplicarla a \(x=\lambda\) obtendríamos
+\[
+       \lambda\in\{\lambda\}\ \Longrightarrow\ f(\lambda)\in\varnothing,
+\]
+lo cual es imposible para cualquier valor de \(f(\lambda)\). Interpretar el exponente como un entero negativo tampoco da una potencia de palabra definida.
+
+Si el signo que se hubiera querido escribir fuese \(n>0\), se obtendría el ejercicio 2 de septiembre de 2014: \(f(\lambda)=01\) y \(f(x)=\lambda\) para \(x\ne\lambda\). El signo es decisivo porque determina si hay un testigo positivo en el destino.
+
+\ej{3}{¿Puede la diferencia de dos incontables ser contable o incontable?}
+Las dos afirmaciones son existenciales. Para cada inciso basta exhibir una pareja y comprobar tanto la hipótesis sobre sus cardinales como el valor de la diferencia. Usaremos «contable» en el sentido de infinito numerable de la cátedra.
+
+\textbf{a) Verdadera.} Sean \(A=\mathbb R\) y \(B=\mathbb R\setminus\Nat\). El conjunto \(B\) es incontable: si fuera a lo sumo contable, también lo sería \(B\cup\Nat=\mathbb R\), por unión de dos conjuntos a lo sumo contables. Además \(A\setminus B=\Nat\), contable.
+
+\textbf{b) Verdadera.} Sean \(A=\mathbb R\) y \(B=(-\infty,0)\). El conjunto \(B\) es incontable porque \(t\mapsto -e^t\) es una biyección de \(\mathbb R\) en \(B\). Ahora \(A\setminus B=[0,\infty)\), que contiene el intervalo \((0,\infty)\), en biyección con \(\mathbb R\) mediante \(t\mapsto e^t\). Luego la diferencia también es incontable.
+
+\finalde{Final fotografiado en 2016}{La foto está fechada el 2 de diciembre. Se conserva su ubicación después del final de agosto.}
+\ej{1}{Reducción a \texorpdfstring{\(\Lu\)}{Lu} con código y separador fijados}
+Los datos son \(\Sigma=\{0,1\}\), \(s=\code M=101011\), \(s\in L(M)\), y la codificación del par usa \(00\) entre el código y la entrada. Así, \(s\,00\,01=1010110001\) codifica \((s,01)\), pero la consigna no dice que \(M\) acepte \(01\). El dato de aceptación que sí tenemos es \(M(s)\) aceptante. Por él podemos elegir
+\[
+   c=s\,00\,s=\mathtt{10101100101011}\in\Lu .
+\]
+Como antes, \(\lambda\notin\Lu\) porque carece de código de máquina y separador. La reducción total buscada es
+\[
+ f(x)=
+ \begin{cases}
+ \mathtt{10101100101011}, & x=0v,\quad v\in\{0,1\}^*,\\
+ \lambda, & x=\lambda\ \text{o}\ x=1v,\quad v\in\{0,1\}^* .
+ \end{cases}
+\]
+
+\textbf{MT y transiciones.} El control finito contiene \(q_0,E,N,W_{14},\ldots,W_1\) y el estado de parada \(q_d\). Para \(a\in\{0,1\}\), con \(\Gamma=\{0,1,B\}\), la parte de lectura y borrado es
+\[
+\begin{array}{c|ccc}
+ & 0 & 1 & B\\\hline
+ q_0 & (E,B,D)&(N,B,D)&(q_d,B,S)\\
+ E   & (E,B,D)&(E,B,D)&(W_{14},B,S)\\
+ N   & (N,B,D)&(N,B,D)&(q_d,B,S)
+\end{array}
+\]
+La rama positiva escribe la siguiente cadena, donde cada columna especifica el bit que escribe el estado \(W_i\).
+\[
+\begin{array}{c|*{14}{c}}
+ i   &1&2&3&4&5&6&7&8&9&10&11&12&13&14\\\hline
+ c_i &1&0&1&0&1&1&0&0&1&0&1&0&1&1
+\end{array}
+\]
+Para \(i=14,\ldots,2\), ponemos \(\delta(W_i,B)=(W_{i-1},c_i,I)\). Cerramos con \(\delta(W_1,B)=(q_d,1,S)\). Para completar la tabla en pares inalcanzables, \(\delta(W_i,a)=(q_d,a,S)\). El arco con puntos en el dibujo abrevia los estados \(W_{12},\ldots,W_3\), uno por bit.
+\begin{center}\begin{tikzpicture}[font=\small]
+\node[st] (e) at (0,0) {\(E\)}; \node[st] (a) at (2.1,0) {\(W_{14}\)};
+\node[st] (b) at (4.2,0) {\(W_{13}\)}; \node[st] (d) at (7.4,0) {\(W_2\)};
+\node[st] (f) at (9.4,0) {\(W_1\)}; \node[st,double] (h) at (11.4,0) {\(q_d\)};
+\draw[->] (e)--node[above]{\(B/B,S\)}(a);
+\draw[->] (a)--node[above]{\(B/1,I\)}(b);
+\draw[->,dotted,thick] (b)--(d);
+\draw[->] (d)--node[above]{\(B/0,I\)}(f);
+\draw[->] (f)--node[above]{\(B/1,S\)}(h);
+\end{tikzpicture}\end{center}
+
+\textbf{Verificación.} Por ejemplo, tanto \(0\) como \(011\) llevan a \(E\), que borra hasta el blanco. El escritor parte de una cinta blanca, va de derecha a izquierda y deja el bloque \(s\,00\,s\) con el cabezal sobre su primer bit. Para \(10\), \(N\) termina de borrar y para \(\lambda\) se para en el primer paso. En general, el barrido consume un símbolo por paso y la escritura requiere a lo sumo catorce pasos adicionales después de entrar en \(W_{14}\). Todas las entradas terminan. Las positivas dan el par aceptado conocido y las negativas una palabra inválida. Esto prueba el bicondicional exigido.
+
+\clearpage
+\ej{2}{Simular D-I-S con posición inicial del cabezal indeterminada}
+El resultado depende de qué posiciones iniciales permita el modelo. En ambos casos suponemos una cinta infinita en los dos sentidos, con la palabra escrita en un bloque y blancos \(B\) fuera de él. La equivalencia debe valer para \emph{cada} posición inicial permitida.
+
+\textbf{Si el cabezal empieza sobre algún símbolo de la palabra, sí.} Para \(\lambda\) se admite cualquier celda blanca. Dada la máquina \(M\) con estado inicial \(q_0\), agregamos a \(M'\) un estado inicial nuevo \(p\). Copiamos todas las reglas de \(M\) y añadimos
+\[
+ \delta'(p,a)=(p,a,I)\quad(a\in\Sigma),\qquad
+ \delta'(p,B)=(q_0,B,D).
+\]
+\begin{center}\begin{tikzpicture}
+\node[st] (p) at (0,0) {\(p\)}; \node[st] (q) at (3.4,0) {\(q_0\)};
+\node[boxstate] (m) at (6.8,0) {Simular \(M\)};
+\draw[->] (-.9,0)--(p); \path (p) edge[loop above] node[above]{\(a/a,I\quad(a\in\Sigma)\)}(p);
+\draw[->] (p)--node[above]{\(B/B,D\)}(q); \draw[->] (q)--(m);
+\end{tikzpicture}\end{center}
+Desde el símbolo de posición \(j\) se hacen \(j\) movimientos a la izquierda hasta el blanco anterior y uno a la derecha. La cinta se conserva y la configuración en \(q_0\) coincide con la inicial de \(M\). Con \(\lambda\), toda la cinta está en blanco y trasladar el origen una celda conserva la computación. Las transiciones sobre símbolos auxiliares en \(p\) son inalcanzables y pueden completarse enviando a rechazo. A partir de \(q_0\) se preservan aceptación, rechazo y divergencia. Si el nuevo modelo solo admite \(D,I\), cada pausa de \(M\) se simula escribiendo, moviendo a la derecha y volviendo a la izquierda en un estado auxiliar que conserva el símbolo vecino.
+
+\textbf{Si el cabezal puede empezar en cualquier blanco exterior, en general es imposible.} Tomemos como contraejemplo una MT que decide \(\{\lambda\}\). Si existiera una reconocedora equivalente en el nuevo modelo, en la cinta blanca tendría que aceptar después de algún número finito \(t\) de pasos. Hasta esa aceptación habría visitado solo un intervalo finito de celdas. Situemos un único \(0\) fuera de él, manteniendo la misma posición inicial del cabezal. Esta es una configuración permitida para la entrada \(0\). Por inducción en los pasos, la máquina observa los mismos símbolos y reproduce las mismas escrituras y estados hasta aceptar. Pero \(0\notin\{\lambda\}\). La contradicción impide una simulación general. Buscar en ambas direcciones permitiría hallar una palabra no vacía, pero jamás certificaría en tiempo finito que toda la cinta estaba en blanco.
+
+\ej{3}{Diferencia de conjuntos incontables}
+\textbf{a) Verdadera.} Sean \(A=\mathbb R\) y \(B=\mathbb R\setminus\mathbb Z\). Ambos son incontables: \(B\) contiene el intervalo \((0,1)\), en biyección con \(\mathbb R\) mediante \(x\mapsto\tan(\pi(x-\tfrac12))\). La diferencia es \(\mathbb Z\), enumerada por \(0,1,-1,2,-2,\ldots\).
+
+\textbf{b) Verdadera.} Sean \(A=(0,2)\) y \(B=(0,1)\). Ambos contienen un intervalo abierto no vacío y son incontables. Su diferencia \([1,2)\) contiene \((1,2)\), que por traslación tiene la misma cardinalidad que \((0,1)\). La diferencia es, por lo tanto, incontable.
+
+\finalde{Coloquio oral de 2025}{Esta mesa tuvo modalidad de coloquio oral. Las ocho respuestas siguen las preguntas reconstruidas a partir del relato.}
+\ej{1}{Clases de lenguajes y relaciones entre ellas}
+Fijado un alfabeto finito no vacío \(\Sigma\), un lenguaje es un subconjunto de \(\Sigma^*\). Por eso el universo del dibujo es \(\mathcal P(\Sigma^*)\). El complemento de \(L\) es \(\overline L=\Sigma^*\setminus L\).
+\begin{itemize}
+\item \(L\in\R\) (recursivo o decidible) si existe una MT que, para toda entrada, termina y acepta exactamente las palabras de \(L\).
+\item \(L\in\RE\) (recursivamente enumerable o reconocible) si existe una MT que acepta toda palabra de \(L\) y ninguna palabra exterior. Fuera de \(L\) puede rechazar o divergir.
+\item \(L\in\coRE\) si \(\overline L\in\RE\). Hay una MT que acepta exactamente las palabras que quedan fuera de \(L\).
+\end{itemize}
+\begin{center}\begin{tikzpicture}[font=\small]
+\draw[rounded corners,thick] (-4.7,-1.65) rectangle (4.7,1.85);
+\node[anchor=west] at (-4.55,1.55) {\(\mathcal P(\Sigma^*)\)};
+\draw[thick,draw=tinta] (-1.15,0) ellipse (2.5 and 1.15);
+\draw[thick,draw=tinta] (1.15,0) ellipse (2.5 and 1.15);
+\node at (-2.4,.45) {\(\RE\)}; \node at (2.4,.45) {\(\coRE\)};
+\node at (0,0) {\(\R\)}; \node at (-2.4,-.35) {\(\Lu\)}; \node at (2.4,-.35) {\(\overline{\Lu}\)};
+\end{tikzpicture}\end{center}
+\textbf{Por qué la intersección es exactamente \(\R\).} Un decisor de \(L\) también es un reconocedor. Al intercambiar aceptación y rechazo se obtiene un decisor de \(\overline L\), pues el original termina siempre. Así \(L\in\RE\cap\coRE\). Recíprocamente, si hay reconocedores de \(L\) y de \(\overline L\), simular un paso de cada uno alternadamente sobre la misma entrada. Aceptar si acepta el primero y rechazar si acepta el segundo. Exactamente uno debe aceptar en tiempo finito. Esta alternancia evita quedar atrapado en el que diverge. Así \(L\in\R\).
+
+La máquina universal reconoce \(\Lu\) simulando el par codificado. Si hubiera una decisora \(U\) para \(\Lu\), podríamos construir \(D\) que, con un código \(s\), consulta a \(U\) si la máquina de código \(s\) acepta \(s\) e invierte la respuesta. Con \(s=\code D\) se contradice la especificación. Luego \(\Lu\in\RE\setminus\R\) y su complemento ocupa la región simétrica. También hay lenguajes fuera de ambas clases: cada clase tiene a lo sumo tantos elementos como descripciones finitas de MT, mientras que \(\mathcal P(\Sigma^*)\) es incontable.
+
+\ej{2}{Una reconocedora que se detiene siempre}
+Sí, para \emph{algún} lenguaje de \(\RE\). Por ejemplo, \(\{\lambda\}\) tiene una MT que acepta al ver \(B\) inicialmente y rechaza ante cualquier símbolo de entrada. Termina siempre y reconoce ese lenguaje. En general, un \(L\in\RE\) admite una reconocedora total exactamente cuando \(L\in\R\), por definición de decisora. Por eso la existencia del ejemplo no se puede extender a todo \(L\in\RE\): hacerlo para \(\Lu\) decidiría el lenguaje universal.
+
+\clearpage
+\ej{3}{Unicidad de la máquina y equivalencia}
+Un lenguaje puede tener muchas reconocedoras. Por ejemplo, a cualquier MT \(M\) se le puede agregar un estado inicial que, en una celda \(a\), preserve \(a\), dé un paso a la derecha y pase a un estado auxiliar. Este conserva el símbolo vecino, vuelve a la izquierda y entra en \(q_0\). Después de esos dos pasos, para cualquier entrada, incluso \(\lambda\), se recuperan el estado, la cinta y la posición iniciales de \(M\). La nueva MT tiene más estados y ejecuta dos pasos adicionales, pero acepta exactamente \(L(M)\).
+
+Formalmente, dos MT sobre el mismo alfabeto son equivalentes si \(L(M_1)=L(M_2)\). Para probar la equivalencia de \emph{modelos}, se requieren simulaciones en ambos sentidos para toda máquina. Por ejemplo, D-I está incluido en D-I-S porque puede omitir las pausas. En el otro sentido, para cada regla \(\delta(q,a)=(p,b,S)\) se toma un estado auxiliar \(r\) propio de esa regla y se reemplaza la pausa por
+\[
+ \delta'(q,a)=(r,b,D),\qquad
+ \delta'(r,c)=(p,c,I)\quad(c\in\Gamma).
+\]
+El segundo paso restaura el cabezal y conserva la celda vecina. Los dos pasos dejan el mismo resultado que la pausa incluso si \(p\) es un estado de parada. Las reglas con movimiento se copian. Repetir la simulación en cada paso prueba la equivalencia de los dos modelos.
+
+\ej{4}{¿Se detiene toda reconocedora de un lenguaje decidible?}
+No. La definición de \(\R\) garantiza la existencia de \emph{una} decisora. Para refutar la afirmación universal basta dar otra reconocedora del mismo lenguaje que diverja alguna vez. Sea \(L=\{\lambda\}\) con \(\Sigma=\{0,1\}\); ya exhibimos una decisora en la pregunta 2. Construimos esta segunda máquina:
+\[
+\begin{aligned}
+ \delta(q_0,B)&=(q_A,B,D),\\
+ \delta(q_0,a)&=(q_\infty,a,D) &&(a\in\{0,1\}),\\
+ \delta(q_\infty,z)&=(q_\infty,z,D) &&(z\in\Gamma=\{0,1,B\}).
+\end{aligned}
+\]
+\begin{center}\begin{tikzpicture}
+\node[st] (q) at (0,0) {\(q_0\)}; \node[st,double] (a) at (3.5,.7) {\(q_A\)};
+\node[st] (d) at (3.5,-.7) {\(q_\infty\)};
+\draw[->] (-1,0)--(q); \draw[->] (q)--node[above,sloped]{\(B/B,D\)}(a);
+\draw[->] (q)--node[below,sloped]{\(a/a,D\)}(d);
+\path (d) edge[loop right] node[right]{\(z/z,D\)}(d);
+\end{tikzpicture}\end{center}
+Con \(\lambda\) acepta de inmediato. Con cualquier palabra no vacía entra en \(q_\infty\) y avanza para siempre, incluso al leer blanco. Su lenguaje es exactamente \(\{\lambda\}\) y no es una decisora.
+
+\ej{5}{Reducción computable y uso en computabilidad}
+\(A\le_m C\) significa que existe una función total computable \(f:\Sigma_A^*\to\Sigma_C^*\) tal que \(x\in A\Leftrightarrow f(x)\in C\) para toda palabra \(x\). Un procedimiento para \(C\) sirve para \(A\): primero se computa \(f(x)\), luego se ejecuta el procedimiento para \(C\) sobre esa salida. Si este es un decisor, ambas etapas terminan y la respuesta es correcta. Si solo es un reconocedor, se conserva la aceptación exactamente en las instancias positivas.
+
+Por contraposición, de \(A\notin\R\) y \(A\le_m C\) se deduce \(C\notin\R\). Para demostrar la dificultad de \(C\), se transforma \emph{hacia} \(C\). Reducir un lenguaje fácil a \(C\) por sí solo no demuestra que \(C\) sea difícil, como ilustra la reducción de \(0\Sigma^*\) a \(\Lu\) de agosto de 2016.
+
+\clearpage
+\ej{6}{Reducciones polinomiales}
+Una reducción polinomial \(A\le_p C\) exige la misma equivalencia \(x\in A\Leftrightarrow f(x)\in C\), y además una MT determinista que \emph{compute y escriba} \(f(x)\) en tiempo polinomial en \(|x|\). Toda reducción polinomial es computable. La mera computabilidad de una transformación no garantiza esa cota.
+
+Se usan para comparar la complejidad temporal de problemas. Si la transformación cuesta \(p(n)\) pasos, la longitud \(m\) de su salida queda acotada por un polinomio en \(n\). Si \(C\) tiene una decisora de tiempo \(q(m)\) polinomial, transformar y luego decidir también toma tiempo polinomial en \(n\). Luego \(A\le_p C\) y \(C\in\mathrm P\) implican \(A\in\mathrm P\).
+
+Una aplicación es la NP-completitud. Si \(A\) ya es NP-completo y \(A\le_p C\), todo problema de NP se reduce polinomialmente a \(C\) por composición, de modo que \(C\) es NP-difícil. Para concluir que \(C\) es NP-completo, también se debe acreditar \(C\in\mathrm{NP}\).
+
+\ej{7}{Definiciones de P y NP}
+\textbf{P.} Un lenguaje está en \(\mathrm P\) si existe una MT determinista que lo decide y un polinomio \(p\) tal que, para cada entrada \(x\), la máquina se detiene en a lo sumo \(p(|x|)\) pasos. Es una cota de peor caso y cubre las entradas positivas y negativas.
+
+\textbf{NP.} Un lenguaje está en \(\mathrm{NP}\) si existe una MT no determinista y un polinomio \(p\) que acota la longitud de \emph{cada} rama en \emph{cada} entrada \(x\) por \(p(|x|)\). Se acepta si alguna rama acepta. Una entrada negativa tiene todas sus ramas rechazantes.
+
+Equivalentemente, existe un verificador determinista polinomial \(V\) y un polinomio \(r\) tales que
+\[
+   x\in L \quad\Longleftrightarrow\quad
+   \exists y:\ |y|\le r(|x|)\ \land\ V(x,y)\text{ acepta}.
+\]
+Una rama aceptante se puede describir con sus elecciones, en un certificado de longitud polinomial, y verificar simulando la rama. Recíprocamente, una máquina no determinista puede elegir un certificado de la longitud permitida y correr el verificador. Por ejemplo, en satisfacibilidad, el certificado es una asignación de verdad; evaluar la fórmula comprueba si esa asignación la satisface.
+
+\ej{8}{Ubicación de P y NP en el mapa}
+\[
+          \mathrm P\ \subseteq\ \mathrm{NP}\ \subseteq\ \R
+                     \ =\ \RE\cap\coRE .
+\]
+Una MT determinista es un caso particular con una sola rama, lo que prueba la primera inclusión. Para la segunda, fijemos un verificador \(V\) y la cota \(r\) de la pregunta anterior. Una MT determinista enumera todos los certificados sobre el alfabeto finito de longitud a lo sumo \(r(|x|)\). Acepta cuando encuentra uno válido y rechaza cuando agota la lista. La lista es finita y cada verificación termina. El procedimiento puede tardar tiempo exponencial, pero decide el lenguaje. Por eso ambas clases están en la zona central del mapa. La inclusión \(\mathrm P\subseteq\mathrm{NP}\) por sí sola no establece si son iguales.
+
+\end{document}
